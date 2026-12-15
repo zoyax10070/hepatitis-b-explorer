@@ -165,6 +165,19 @@
       font-size: calc(22px / var(--scene-scale));
     }
     #game-container.phase-two-active .status-strip { font-size: calc(22px / var(--scene-scale)); }
+    #game-container.phase-three-active .topbar {
+      flex-basis: max(56px, calc(48px / var(--scene-scale)));
+      min-height: max(56px, calc(48px / var(--scene-scale)));
+    }
+    #game-container.phase-three-active .brand { font-size: calc(28px / var(--scene-scale)); }
+    #game-container.phase-three-active .utility-button {
+      width: auto;
+      height: max(44px, calc(48px / var(--scene-scale)));
+      min-height: max(44px, calc(48px / var(--scene-scale)));
+      padding: 0 calc(16px / var(--scene-scale));
+      font-size: calc(18px / var(--scene-scale));
+    }
+    #game-container.phase-three-active .status-strip { font-size: calc(18px / var(--scene-scale)); }
 
     .game-frame {
       display: flex;
@@ -233,6 +246,12 @@
       min-height: max(92px, calc(100px / var(--scene-scale)));
       flex-basis: max(92px, calc(100px / var(--scene-scale)));
     }
+    #game-container.phase-three-active .action-row {
+      height: max(80px, calc(80px / var(--scene-scale)));
+      min-height: max(80px, calc(80px / var(--scene-scale)));
+      flex-basis: max(80px, calc(80px / var(--scene-scale)));
+      padding: 0 calc(18px / var(--scene-scale));
+    }
 
     .action-note {
       max-width: 560px;
@@ -241,6 +260,24 @@
       font-size: 19px;
       line-height: 1.5;
     }
+
+    .transmission-actions {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .transmission-actions[hidden] { display: none; }
+    .transmission-choice-button {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 64px;
+      background: var(--green);
+      color: var(--paper);
+      font: 700 16px var(--mono);
+    }
+    .transmission-choice-button.risk-choice { background: var(--red); }
 
     .primary-button { background: var(--green); color: var(--paper); }
     .primary-button { min-width: 192px; min-height: 64px; padding: 12px 20px; }
@@ -268,6 +305,20 @@
     #game-container.phase-two-active .primary-button {
       min-height: max(64px, calc(60px / var(--scene-scale)));
       font-size: calc(22px / var(--scene-scale));
+    }
+    #game-container.phase-three-active .action-note {
+      max-width: calc(100% - 220px);
+      font-size: calc(18px / var(--scene-scale));
+      line-height: 1.5;
+    }
+    #game-container.phase-three-active .primary-button {
+      min-height: max(44px, calc(48px / var(--scene-scale)));
+      font-size: calc(18px / var(--scene-scale));
+    }
+    #game-container.phase-three-active .transmission-choice-button {
+      min-height: max(44px, calc(48px / var(--scene-scale)));
+      padding: 0 calc(12px / var(--scene-scale));
+      font-size: calc(18px / var(--scene-scale));
     }
     .sr-only {
       position: absolute;
@@ -706,6 +757,10 @@
                     <canvas id="game-canvas" tabindex="0" role="application" aria-label="Liver Defenders title screen. In Phase 1, use arrow keys to move the focus marker and Enter or Space to select, drop or explore."></canvas>
                   </div>
                   <div class="action-row">
+                    <div class="transmission-actions" id="transmission-actions" role="group" aria-label="Choose a transmission risk" hidden="hidden">
+                      <button class="transmission-choice-button" id="transmission-no-risk" type="button">NO RISK</button>
+                      <button class="transmission-choice-button risk-choice" id="transmission-risk" type="button">BLOOD/FLUID RISK</button>
+                    </div>
                     <p class="action-note" id="action-note">A 15-minute science mission about liver cells and hepatitis B.</p>
                     <button class="primary-button" id="action-button" type="button">Start the lab</button>
                   </div>
@@ -784,7 +839,7 @@
     const phases = [
       { title: "Zoom In", tag: "PHASE 1", badge: "Zoom Explorer", fact: "Cells group into tissues, tissues group into organs, and organs group into systems.", clue: "This phase takes about 2 minutes. Drag the liver onto the system it belongs to." },
       { title: "Build a Hepatocyte", tag: "PHASE 2", badge: "Cell Builder", fact: "Hepatocytes are the main working cells in the liver.", clue: "This phase takes about 2 minutes. Place each cell part where it belongs." },
-      { title: "Transmission Triage", tag: "PHASE 3", fact: "Hepatitis B can spread through infected blood and some body fluids.", clue: "Clue: it does not spread through sharing food or casual contact." },
+      { title: "Transmission Triage", tag: "PHASE 3", badge: "Risk Spotter", fact: "Hepatitis B spreads through blood and some body fluids.", clue: "This phase takes about 2 minutes. Sort each situation by its risk." },
       { title: "Liver Tissue Defense", tag: "PHASE 4", fact: "Immune cells help the body find and respond to infections.", clue: "Clue: antibodies can recognize matching antigens." },
       { title: "Tissue Inspector", tag: "PHASE 5", fact: "Tissue is a group of similar cells working together.", clue: "Clue: look for how cells connect and share a job." },
       { title: "Lab Report", tag: "PHASE 6", fact: "You explored liver cells, tissue, and the body's defenses.", clue: "Clue: use the glossary to review any new science words." }
@@ -795,7 +850,7 @@
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
     const GAME_LAYOUT_SCALE = .75;
-    const state = { screen: "title", phase: 0, badges: new Set(), paused: false, hepatocyteSeed: null };
+    const state = { screen: "title", phase: 0, badges: new Set(), paused: false, hepatocyteSeed: null, labBudget: 0 };
     const pointerState = { active: false, start: null, current: null };
     const zoomPhase = {
       step: 0,
@@ -829,6 +884,31 @@
       activationScale: 1,
       animationPausedAt: null
     };
+    const transmissionScenarios = [
+      { text: "Sharing a water bottle", risk: false, explanation: "Hepatitis B does not spread through shared bottles; it targets liver cells." },
+      { text: "Hugging a friend", risk: false, explanation: "Hepatitis B does not spread through hugs; it targets liver cells." },
+      { text: "Sitting next to someone", risk: false, explanation: "Sitting together is casual contact; hepatitis B targets liver cells." },
+      { text: "Sharing a meal", risk: false, explanation: "Shared food does not spread hepatitis B; it targets liver cells." },
+      { text: "Shaking hands", risk: false, explanation: "Handshakes do not spread hepatitis B; it targets liver cells." },
+      { text: "Sharing a bathroom", risk: false, explanation: "Sharing a bathroom does not spread hepatitis B; it targets liver cells." },
+      { text: "Sharing a razor", risk: true, explanation: "A shared razor can carry blood; hepatitis B can then target liver cells." },
+      { text: "Sharing a toothbrush", risk: true, explanation: "A shared toothbrush may carry blood; hepatitis B targets liver cells." },
+      { text: "Using an unsterile piercing or tattoo needle", risk: true, explanation: "An unsterile needle can carry infected blood to liver cells." },
+      { text: "Touching someone else's open wound when you have a cut on your hand", risk: true, explanation: "Blood entering a cut can spread hepatitis B to liver cells." }
+    ];
+    const transmissionTriage = {
+      scenarios: [],
+      currentIndex: 0,
+      labBudget: 0,
+      correctCount: 0,
+      feedbackType: null,
+      hint: "",
+      roundExpired: false,
+      roundRemainingMs: 15000,
+      roundDeadline: 0,
+      lastDisplayedSecond: 15,
+      complete: false
+    };
     const gameContainer = document.getElementById("game-container");
     const canvas = document.getElementById("game-canvas");
     const context = canvas.getContext("2d");
@@ -840,6 +920,9 @@
     const badgeSummary = document.getElementById("badge-summary");
     const actionNote = document.getElementById("action-note");
     const actionButton = document.getElementById("action-button");
+    const transmissionActions = document.getElementById("transmission-actions");
+    const transmissionNoRiskButton = document.getElementById("transmission-no-risk");
+    const transmissionRiskButton = document.getElementById("transmission-risk");
     const pauseButton = document.getElementById("pause-button");
     const fullscreenButton = document.getElementById("fullscreen-button");
     const printCertificateButton = document.getElementById("print-certificate-button");
@@ -850,6 +933,7 @@
     let resolutionQuery;
     let resizeFrame = 0;
     let hepatocyteAnimationFrame = 0;
+    let transmissionTimerInterval = 0;
 
     const colors = {
       ink: "#141815",
@@ -1757,8 +1841,50 @@
       }
     }
 
+    function transmissionTimeRemaining() {
+      if (transmissionTimerInterval && transmissionTriage.roundDeadline) {
+        return Math.max(0, transmissionTriage.roundDeadline - Date.now());
+      }
+      return transmissionTriage.roundRemainingMs;
+    }
+
     function renderTransmissionTriage(width, height) {
-      renderPhaseCard(width, height, 2);
+      context.fillStyle = colors.ink;
+      context.fillRect(0, 0, width, height);
+
+      if (transmissionTriage.complete) {
+        zoomPanel(8, 8, width - 16, height - 16, colors.paper);
+        context.textAlign = "center";
+        zoomTextLine("RISK SPOTTER BADGE EARNED", width / 2, height * .24, 20, colors.green, "Space Mono", 700);
+        zoomTextLine(`TOTAL LAB BUDGET: $${transmissionTriage.labBudget}`, width / 2, height * .51, 24, colors.ink, "Space Mono", 700);
+        zoomTextLine("THREE ROUNDS COMPLETE", width / 2, height * .76, 18, colors.ink, "Space Mono", 700);
+        context.textAlign = "left";
+        return;
+      }
+
+      const scenario = transmissionTriage.scenarios[transmissionTriage.currentIndex];
+      const card = { x: 8, y: 4, width: width - 16, height: height - 8 };
+      zoomPanel(card.x, card.y, card.width, card.height, colors.paper);
+      zoomTextLine(
+        "Hepatitis B spreads through blood and some body fluids.",
+        card.x + 16 / gameScale,
+        card.y + 6 / gameScale,
+        18,
+        colors.ink,
+        "IBM Plex Sans",
+        600
+      );
+      zoomWrapText(
+        transmissionTriage.feedbackType ? scenario.explanation : scenario.text,
+        card.x + 16 / gameScale,
+        card.y + 31 / gameScale,
+        card.width - 32 / gameScale,
+        18,
+        colors.ink,
+        "IBM Plex Sans",
+        600
+      );
+      context.textAlign = "left";
     }
 
     function renderLiverTissueDefense(width, height) {
@@ -2064,6 +2190,137 @@
       syncHepatocyteAnimation();
     }
 
+    function beginTransmissionPhase() {
+      if (transmissionTimerInterval) window.clearInterval(transmissionTimerInterval);
+      transmissionTimerInterval = 0;
+      const shuffled = transmissionScenarios.slice();
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+      }
+      transmissionTriage.scenarios = shuffled.slice(0, 9);
+      transmissionTriage.currentIndex = 0;
+      transmissionTriage.labBudget = 0;
+      transmissionTriage.correctCount = 0;
+      transmissionTriage.feedbackType = null;
+      transmissionTriage.hint = "";
+      transmissionTriage.roundExpired = false;
+      transmissionTriage.roundRemainingMs = 15000;
+      transmissionTriage.roundDeadline = 0;
+      transmissionTriage.lastDisplayedSecond = 15;
+      transmissionTriage.complete = false;
+      state.labBudget = 0;
+    }
+
+    function finishTransmissionPhase() {
+      transmissionTriage.complete = true;
+      state.badges.add(2);
+      state.labBudget = transmissionTriage.labBudget;
+      liveMessage.textContent = `Risk Spotter badge earned. Lab Budget total: $${state.labBudget}.`;
+    }
+
+    function advanceTransmissionScenario() {
+      transmissionTriage.currentIndex += 1;
+      transmissionTriage.feedbackType = null;
+      transmissionTriage.hint = "";
+
+      if (transmissionTriage.currentIndex >= transmissionTriage.scenarios.length) {
+        finishTransmissionPhase();
+        updateInterface();
+        return;
+      }
+
+      if (transmissionTriage.currentIndex % 3 === 0) {
+        transmissionTriage.roundExpired = false;
+        transmissionTriage.roundRemainingMs = 15000;
+        transmissionTriage.roundDeadline = 0;
+        transmissionTriage.lastDisplayedSecond = 15;
+      } else if (transmissionTriage.roundExpired) {
+        transmissionTriage.feedbackType = "unanswered";
+        transmissionTriage.hint = "This card was not answered. No Lab Budget is lost.";
+        liveMessage.textContent = transmissionTriage.hint;
+      }
+      updateInterface();
+      if (transmissionTriage.feedbackType) actionButton.focus();
+      else transmissionNoRiskButton.focus();
+    }
+
+    function expireTransmissionRound() {
+      if (transmissionTriage.roundExpired) return;
+      transmissionTriage.roundExpired = true;
+      transmissionTriage.roundRemainingMs = 0;
+      transmissionTriage.roundDeadline = 0;
+      if (transmissionTimerInterval) window.clearInterval(transmissionTimerInterval);
+      transmissionTimerInterval = 0;
+      if (!transmissionTriage.feedbackType) {
+        transmissionTriage.feedbackType = "unanswered";
+        transmissionTriage.hint = "This card was not answered. No Lab Budget is lost.";
+        liveMessage.textContent = transmissionTriage.hint;
+      } else {
+        liveMessage.textContent = "Round time is up. Unanswered cards do not reduce your Lab Budget.";
+      }
+      updateInterface();
+      actionButton.focus();
+    }
+
+    function updateTransmissionTimer() {
+      const remaining = transmissionTimeRemaining();
+      const seconds = Math.ceil(remaining / 1000);
+      if (seconds !== transmissionTriage.lastDisplayedSecond) {
+        transmissionTriage.lastDisplayedSecond = seconds;
+        updateInterface();
+      }
+      if (remaining <= 0) expireTransmissionRound();
+    }
+
+    function syncTransmissionTimer() {
+      const active = state.screen === "phase"
+        && state.phase === 2
+        && !state.paused
+        && !document.hidden
+        && !transmissionTriage.roundExpired
+        && !transmissionTriage.complete;
+      if (!active) {
+        if (transmissionTimerInterval) {
+          transmissionTriage.roundRemainingMs = transmissionTimeRemaining();
+          window.clearInterval(transmissionTimerInterval);
+          transmissionTimerInterval = 0;
+          transmissionTriage.roundDeadline = 0;
+        }
+        return;
+      }
+      if (transmissionTimerInterval) return;
+      transmissionTriage.roundDeadline = Date.now() + transmissionTriage.roundRemainingMs;
+      transmissionTriage.lastDisplayedSecond = Math.ceil(transmissionTriage.roundRemainingMs / 1000);
+      transmissionTimerInterval = window.setInterval(updateTransmissionTimer, 200);
+    }
+
+    function answerTransmissionScenario(choice) {
+      if (transmissionTriage.complete || transmissionTriage.feedbackType || transmissionTriage.roundExpired) return;
+      if (transmissionTimeRemaining() <= 0) {
+        expireTransmissionRound();
+        return;
+      }
+      const scenario = transmissionTriage.scenarios[transmissionTriage.currentIndex];
+      const riskChoice = choice === 1;
+      if (riskChoice === scenario.risk) {
+        transmissionTriage.feedbackType = "correct";
+        transmissionTriage.labBudget += 50;
+        transmissionTriage.correctCount += 1;
+        state.labBudget = transmissionTriage.labBudget;
+        transmissionTriage.hint = "";
+        liveMessage.textContent = `Correct. $50 added. ${scenario.explanation}`;
+      } else {
+        transmissionTriage.feedbackType = "wrong";
+        transmissionTriage.hint = scenario.risk
+          ? "Blood exposure can carry the virus."
+          : "This is casual contact, not blood exposure.";
+        liveMessage.textContent = `Not quite, try again. Clue: ${transmissionTriage.hint} ${scenario.explanation}`;
+      }
+      updateInterface();
+      actionButton.focus();
+    }
+
     function zoomRecapComplete() {
       return zoomPhase.assignments.size === recapLabels.length;
     }
@@ -2303,6 +2560,15 @@
       const inGame = state.screen !== "title";
       gameContainer.classList.toggle("phase-one-active", state.screen === "phase" && state.phase === 0);
       gameContainer.classList.toggle("phase-two-active", state.screen === "phase" && state.phase === 1);
+      gameContainer.classList.toggle("phase-three-active", state.screen === "phase" && state.phase === 2);
+      const choosingTransmissionAnswer = state.screen === "phase"
+        && state.phase === 2
+        && !state.paused
+        && !transmissionTriage.complete
+        && !transmissionTriage.feedbackType;
+      transmissionActions.hidden = !choosingTransmissionAnswer;
+      actionNote.hidden = choosingTransmissionAnswer;
+      actionButton.hidden = choosingTransmissionAnswer;
       actionNote.classList.toggle(
         "function-card",
         state.screen === "phase" && state.phase === 1 && !state.paused && hepatocyteBuild.lastPlaced !== null
@@ -2345,6 +2611,36 @@
         const lastPlaced = hepatocyteParts.find((part) => part.id === hepatocyteBuild.lastPlaced);
         actionNote.textContent = lastPlaced ? lastPlaced.function : hepatocyteBuild.hint;
         actionButton.textContent = complete ? "Continue" : "Check cell";
+      } else if (state.phase === 2) {
+        phaseLabel.textContent = "PHASE 3 OF 6";
+        if (transmissionTriage.complete) {
+          progressLabel.textContent = "3 ROUNDS DONE";
+          badgeSummary.textContent = `LAB BUDGET: $${state.labBudget}`;
+          badgeSummary.setAttribute("aria-label", `Lab Budget $${state.labBudget}`);
+          actionNote.textContent = `Risk Spotter badge earned. Lab Budget total: $${state.labBudget}.`;
+          actionButton.textContent = "Continue";
+        } else {
+          const round = Math.floor(transmissionTriage.currentIndex / 3) + 1;
+          const card = transmissionTriage.currentIndex % 3 + 1;
+          const seconds = Math.ceil(transmissionTimeRemaining() / 1000);
+          progressLabel.textContent = `R${round}/3 C${card}/3`;
+          badgeSummary.textContent = `${seconds} SEC / LAB $${transmissionTriage.labBudget}`;
+          badgeSummary.setAttribute("aria-label", `Lab Budget $${transmissionTriage.labBudget}, ${seconds} seconds remaining`);
+        }
+        if (!transmissionTriage.complete && transmissionTriage.feedbackType) {
+          actionNote.textContent = transmissionTriage.feedbackType === "wrong"
+            ? `Not quite, try again. Clue: ${transmissionTriage.hint}`
+            : transmissionTriage.feedbackType === "correct"
+              ? "Correct. $50 added to Lab Budget."
+              : "This card was unanswered. No Lab Budget is lost.";
+          actionButton.textContent = transmissionTriage.currentIndex === 8
+            ? "Finish phase"
+            : transmissionTriage.currentIndex % 3 === 2 ? "Next round" : "Next card";
+        } else if (!transmissionTriage.complete) {
+          actionNote.textContent = transmissionTriage.hint
+            || "Hepatitis B spreads through blood and some body fluids, then targets liver cells.";
+          actionButton.textContent = "Choose an answer";
+        }
       } else {
         const phase = phases[state.phase];
         phaseLabel.textContent = `${phase.tag} OF 6`;
@@ -2358,10 +2654,13 @@
             ? `Phase 1, Zoom In. ${zoomPhase.hint} Use arrow keys to move the focus marker and Enter or Space to select, drop or explore.`
             : state.phase === 1
               ? `Phase 2, Build a Hepatocyte. ${hepatocyteBuild.hint} Tab to focus, Enter or Space to pick up and drop a cell part, and use arrow keys to move it.`
-              : `Phase ${state.phase + 1}: ${phases[state.phase].title}`);
+              : state.phase === 2
+                ? `Phase 3, Transmission Triage. ${transmissionTriage.complete ? "Risk Spotter badge earned." : transmissionTriage.feedbackType ? transmissionTriage.scenarios[transmissionTriage.currentIndex].explanation : transmissionTriage.scenarios[transmissionTriage.currentIndex]?.text || "Choose a scenario answer."} Tab to focus NO RISK or BLOOD/FLUID RISK, then press Enter or Space.`
+                : `Phase ${state.phase + 1}: ${phases[state.phase].title}`);
       draw();
       syncZoomAnimation();
       syncHepatocyteAnimation();
+      syncTransmissionTimer();
     }
 
     function startGame() {
@@ -2370,6 +2669,9 @@
       state.badges.clear();
       state.paused = false;
       state.hepatocyteSeed = null;
+      state.labBudget = 0;
+      if (transmissionTimerInterval) window.clearInterval(transmissionTimerInterval);
+      transmissionTimerInterval = 0;
       hepatocyteBuild.placed.clear();
       hepatocyteBuild.draggingItem = null;
       hepatocyteBuild.pointer = null;
@@ -2420,8 +2722,26 @@
         }
         state.badges.add(1);
         state.phase = 2;
+        beginTransmissionPhase();
         liveMessage.textContent = "Cell Builder badge earned. Phase 3: Transmission Triage.";
         updateInterface();
+        transmissionNoRiskButton.focus();
+        return;
+      }
+      if (state.phase === 2) {
+        if (transmissionTriage.complete) {
+          state.badges.add(2);
+          state.labBudget = transmissionTriage.labBudget;
+          state.phase = 3;
+          liveMessage.textContent = `Risk Spotter badge earned. Phase 4: Liver Tissue Defense. Lab Budget: $${state.labBudget}.`;
+          updateInterface();
+        } else if (transmissionTriage.feedbackType) {
+          advanceTransmissionScenario();
+        } else {
+          transmissionTriage.hint = "Choose NO RISK or BLOOD/FLUID RISK to continue.";
+          liveMessage.textContent = transmissionTriage.hint;
+          updateInterface();
+        }
         return;
       }
       state.badges.add(state.phase);
@@ -2501,6 +2821,8 @@
     }
 
     actionButton.addEventListener("click", advancePhase);
+    transmissionNoRiskButton.addEventListener("click", () => answerTransmissionScenario(0));
+    transmissionRiskButton.addEventListener("click", () => answerTransmissionScenario(1));
     pauseButton.addEventListener("click", togglePause);
     fullscreenButton.addEventListener("click", toggleFullscreen);
     printCertificateButton.addEventListener("click", () => window.print());
@@ -2576,6 +2898,7 @@
       syncZoomAnimation();
     });
     document.addEventListener("visibilitychange", syncHepatocyteAnimation);
+    document.addEventListener("visibilitychange", syncTransmissionTimer);
     if (zoomMotionQuery.addEventListener) {
       zoomMotionQuery.addEventListener("change", () => {
         if (zoomMotionQuery.matches && zoomPhase.transition) {
