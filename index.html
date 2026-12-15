@@ -745,7 +745,7 @@
     "use strict";
 
     const phases = [
-      { title: "Zoom In", tag: "PHASE 1", badge: "Zoom Explorer", fact: "Cells group into tissues, tissues group into organs, and organs group into systems.", clue: "This phase takes about 3 minutes. Drag the liver onto the system it belongs to." },
+      { title: "Zoom In", tag: "PHASE 1", badge: "Zoom Explorer", fact: "Cells group into tissues, tissues group into organs, and organs group into systems.", clue: "This phase takes about 2 minutes. Drag the liver onto the system it belongs to." },
       { title: "Build a Hepatocyte", tag: "PHASE 2", fact: "Hepatocytes are the main working cells in the liver.", clue: "Clue: each cell has parts with different jobs." },
       { title: "Transmission Triage", tag: "PHASE 3", fact: "Hepatitis B can spread through infected blood and some body fluids.", clue: "Clue: it does not spread through sharing food or casual contact." },
       { title: "Liver Tissue Defense", tag: "PHASE 4", fact: "Immune cells help the body find and respond to infections.", clue: "Clue: antibodies can recognize matching antigens." },
@@ -768,7 +768,7 @@
       draggingItem: null,
       keyboardCursor: { x: 360, y: 242 },
       keyboardFocus: false,
-      hint: "About 3 minutes. Drag liver to its system.",
+      hint: "About 2 minutes. Drag liver to its system.",
       transition: null,
       animationPausedAt: null
     };
@@ -1800,7 +1800,7 @@
       zoomPhase.draggingItem = null;
       zoomPhase.transition = null;
       zoomPhase.animationPausedAt = null;
-      zoomPhase.hint = "About 3 minutes. Drag liver to its system.";
+      zoomPhase.hint = "About 2 minutes. Drag liver to its system.";
       liveMessage.textContent = `Phase 1: ${phases[0].title}.`;
       updateInterface();
     }
