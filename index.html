@@ -1,32 +1,1253 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hepatitis B and Your Liver Cells: Coming Soon</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141815">
+  <title>Liver Defenders - A Liver Cell Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    body {
+    :root {
+      color-scheme: dark;
+      --ink: #141815;
+      --paper: #F2EFE9;
+      --green: #2D6A4F;
+      --red: #D64045;
+      --line: 2px solid var(--ink);
+      --shadow: 3px 3px 0 var(--ink);
+      --mono: "Space Mono", "Courier New", monospace;
+      --sans: "IBM Plex Sans", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
       margin: 0;
-      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--sans);
+    }
+
+    button {
+      min-height: 60px;
+      border: var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 10px 16px;
+      color: var(--ink);
+      font: 700 20px var(--mono);
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--paper);
+      outline-offset: 4px;
+    }
+
+    button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    button:disabled { cursor: default; opacity: .7; }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--ink);
+    }
+
+    #lab-scene {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .game-screen-html {
+      position: relative;
+      width: 960px;
+      height: 540px;
+      overflow: hidden;
+      border-radius: 34px;
+      background: var(--ink);
+    }
+
+    .game-layout {
+      position: relative;
+      display: flex;
+      width: 1280px;
+      height: 720px;
+      flex-direction: column;
+      padding: 32px;
+      transform: scale(.75);
+      transform-origin: top left;
+    }
+
+    @keyframes powerBlink {
+      0%, 49% { opacity: .35; }
+      50%, 100% { opacity: 1; }
+    }
+
+    #power-light { animation: powerBlink 2.4s steps(2, end) infinite; }
+
+    #game-container:fullscreen,
+    #game-container:-webkit-full-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--ink);
+    }
+
+    .topbar {
+      flex: 0 0 64px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      margin: 0;
+      font: 700 24px var(--mono);
+      letter-spacing: -.06em;
+    }
+
+    .brand span { color: var(--green); }
+
+    .top-actions { display: flex; flex-wrap: nowrap; gap: 12px; }
+    .utility-button {
+      width: auto;
+      height: 44px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: var(--paper);
+      font: 700 16px var(--mono);
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .utility-button[aria-pressed="true"] { background: var(--green); color: var(--paper); }
+
+    .game-frame {
+      display: flex;
+      min-height: 0;
+      flex: 1 1 auto;
+      flex-direction: column;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    .status-strip {
+      display: grid;
+      height: 68px;
+      flex: 0 0 68px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 18px;
+      border-bottom: 2px solid var(--paper);
+      font: 700 16px var(--mono);
+    }
+
+    .status-copy { display: grid; gap: 8px; min-width: 0; }
+    .status-label { display: flex; justify-content: space-between; gap: 12px; }
+    .progress-track { height: 12px; border: 2px solid var(--paper); }
+    .progress-track, .progress-fill { border-radius: 10px; }
+    .progress-fill { width: 0; height: 100%; background: var(--green); }
+    .badge-summary { color: var(--paper); white-space: nowrap; }
+
+    .canvas-wrap { position: relative; min-height: 0; flex: 1 1 auto; }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--ink);
+      touch-action: none;
+    }
+
+    .action-row {
+      height: 92px;
+      flex: 0 0 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 24px;
+      border-top: 2px solid var(--paper);
+      border-radius: 0 0 10px 10px;
+      background: var(--ink);
+    }
+
+    .action-note {
+      max-width: 560px;
+      margin: 0;
+      color: var(--paper);
+      font-size: 19px;
+      line-height: 1.5;
+    }
+
+    .primary-button { background: var(--green); color: var(--paper); }
+    .primary-button { min-width: 192px; min-height: 64px; padding: 12px 20px; }
+    .primary-button:hover:not(:disabled) { background: #34795a; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    dialog {
+      position: fixed;
+      top: var(--screen-center-y, 50%);
+      left: 50%;
+      width: 620px;
+      max-height: 640px;
+      margin: 0;
+      padding: 0;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      transform: translate(-50%, -50%) scale(var(--scene-scale, 1));
+      transform-origin: center;
+    }
+
+    dialog::backdrop { background: rgba(20, 24, 21, .82); }
+    .dialog-inner { padding: 22px; }
+    .dialog-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .dialog-heading h2 { margin: 0; font: 700 24px var(--mono); }
+    .dialog-close { min-width: 60px; background: var(--green); color: var(--paper); }
+    .glossary-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
+    .glossary-list div { padding: 12px; border: var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+    .glossary-list dt { margin-bottom: 5px; font: 700 24px var(--mono); }
+    .glossary-list dd { margin: 0; font-size: 19px; line-height: 1.5; }
+
+    #certificate { display: none; }
+
+    .certificate-page {
+      width: 8.5in;
+      height: 11in;
+      padding: .65in;
+      background: #fff;
+      color: #141815;
+      font-family: var(--sans);
+    }
+
+    .certificate-border {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      font-family: Arial, Helvetica, sans-serif;
-      background: #eef6f3;
-      color: #1f3b34;
+      border: 4px double #141815;
+      padding: .6in;
       text-align: center;
     }
-    main { padding: 24px; }
-    h1 { font-size: 2.2rem; margin-bottom: 8px; }
-    p { font-size: 1.1rem; margin: 4px 0; }
+
+    .certificate-kicker {
+      font: 700 14pt var(--mono);
+      letter-spacing: .12em;
+    }
+
+    .certificate-border h1 {
+      margin: .55in 0 .25in;
+      font: 700 34pt var(--mono);
+    }
+
+    .certificate-border p {
+      max-width: 5.8in;
+      font-size: 18pt;
+      line-height: 1.5;
+    }
+
+    .certificate-award {
+      margin-top: .55in;
+      border-top: 2px solid #141815;
+      padding-top: .2in;
+      font: 700 14pt var(--mono);
+    }
+
+    @media print {
+      @page { size: letter portrait; margin: 0; }
+      html, body {
+        width: 8.5in;
+        height: 11in;
+        overflow: visible;
+        background: #fff;
+      }
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .app-shell { display: none !important; }
+      dialog { display: none !important; }
+      body.certificate-ready #certificate {
+        display: block !important;
+        width: 8.5in;
+        height: 11in;
+        margin: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation: none !important;
+      }
+      #power-light, #clock-second { animation: none !important; }
+      #clock-second { display: none !important; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Hepatitis B and Your Liver Cells</h1>
-    <p>An interactive experience about how hepatitis B affects cells and tissues.</p>
-    <p>Coming soon!</p>
+  <main class="app-shell" id="game-container">
+    <svg id="lab-scene" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-labelledby="scene-title scene-description">
+      <title id="scene-title">Liver Defenders vintage medical laboratory</title>
+      <desc id="scene-description">A warm, illustrated medical lab with a CRT monitor, digestive system poster, specimen jars, clock, clipboard, microscope and test tubes.</desc>
+      <defs>
+        <pattern id="subway-tiles" width="200" height="120" patternUnits="userSpaceOnUse">
+          <rect width="200" height="120" fill="#C9BFA5"/>
+          <rect x="4" y="4" width="92" height="52" rx="8" fill="#F4EFE2"/>
+          <rect x="104" y="4" width="92" height="52" rx="8" fill="#F4EFE2"/>
+          <rect x="-46" y="64" width="92" height="52" rx="8" fill="#F4EFE2"/>
+          <rect x="54" y="64" width="92" height="52" rx="8" fill="#F4EFE2"/>
+          <rect x="154" y="64" width="92" height="52" rx="8" fill="#F4EFE2"/>
+        </pattern>
+        <pattern id="screen-scanlines" width="2" height="5" patternUnits="userSpaceOnUse">
+          <path d="M0 1.5 H2" fill="none" stroke="#141815" stroke-width="1"/>
+        </pattern>
+        <clipPath id="screen-mask">
+          <rect x="480" y="225" width="960" height="540" rx="34"/>
+        </clipPath>
+      </defs>
+      <g id="wall">
+        <rect width="1920" height="1080" fill="#E8DFC8"/>
+        <rect x="0" y="700" width="1920" height="200" fill="url(#subway-tiles)"/>
+        <path d="M0 696 H1920 V710 H0 Z" fill="#141815" opacity=".18"/>
+        <rect x="0" y="684" width="1920" height="20" rx="9" fill="#3E8E8A" stroke="#141815" stroke-width="3"/>
+        <rect x="0" y="686" width="1920" height="5" rx="2.5" fill="#79B7AE"/>
+        <rect x="0" y="82" width="1920" height="12" rx="6" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
+        <rect x="0" y="79" width="1920" height="5" rx="2.5" fill="#F4EFE2"/>
+      </g>
+      <g id="chart" transform="translate(-15 -40)">
+        <rect x="29" y="114" width="360" height="520" rx="14" fill="#141815" opacity=".18"/>
+        <rect x="25" y="110" width="360" height="520" rx="14" fill="#E8DFC8" stroke="#141815" stroke-width="3"/>
+        <rect x="36" y="121" width="338" height="50" rx="10" fill="#3E8E8A" stroke="#141815" stroke-width="3"/>
+        <path d="M45 127 H365 Q370 127 370 133 V141 H40 V132 Q40 127 45 127 Z" fill="#79B7AE"/>
+        <text x="205" y="154" text-anchor="middle" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="1">DIGESTIVE SYSTEM</text>
+        <g id="poster-illustration" transform="translate(34 0) scale(.85 1)">
+        <path d="M190 190 C189 199 188 206 181 212 C159 214 145 226 142 246 C140 263 148 285 151 300 L155 332 C156 347 152 363 148 381 L143 415 C140 434 148 452 160 467 L172 488 C176 510 181 536 188 550 Q194 566 205 568 Q216 566 222 550 C229 536 234 510 238 488 L250 467 C262 452 270 434 267 415 L262 381 C258 363 254 347 255 332 L259 300 C262 285 270 263 268 246 C265 226 251 214 229 212 C222 206 221 199 220 190 Z" fill="#F4EFE2" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M205 213 C203 231 204 249 205 267 C206 282 203 292 201 294" fill="none" stroke="#C8602B" stroke-width="10" stroke-linecap="round"/>
+        <path d="M205 215 C204 235 205 252 205 269" fill="none" stroke="#F2EFE9" stroke-width="2" stroke-linecap="round"/>
+        <path d="M148 278 Q162 252 190 259 Q210 261 222 277 L218 312 Q196 325 164 319 Q143 313 141 296 Q141 285 148 278 Z" fill="#A8402F" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M151 282 Q171 267 195 271" fill="none" stroke="#D66A54" stroke-width="4" stroke-linecap="round"/>
+        <path d="M185 315 C193 311 200 316 200 324 C200 334 194 342 190 345 C183 340 180 332 181 324 Q181 318 185 315 Z" fill="#3E8E8A" stroke="#141815" stroke-width="3"/>
+        <path d="M183 345 Q198 339 222 345 Q237 349 245 357" fill="none" stroke="#D9A441" stroke-width="10" stroke-linecap="round"/>
+        <path d="M205 268 C215 262 228 265 236 275 C244 286 240 299 232 308 C226 315 226 328 215 333 C206 336 199 329 201 320 C203 311 211 306 213 298 C215 291 210 284 205 279 Z" fill="#C8602B" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M155 487 V417 C155 393 164 390 181 390 H229 C246 390 255 399 255 420 V473 C255 493 244 504 226 504 H205" fill="none" stroke="#141815" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M155 487 V417 C155 393 164 390 181 390 H229 C246 390 255 399 255 420 V473 C255 493 244 504 226 504 H205" fill="none" stroke="#3E8E8A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M205 500 V526" fill="none" stroke="#141815" stroke-width="18" stroke-linecap="round"/>
+        <path d="M205 500 V526" fill="none" stroke="#3E8E8A" stroke-width="12" stroke-linecap="round"/>
+        <path d="M174 413 C182 398 218 399 229 412 C238 425 211 432 184 422 C163 414 164 439 185 443 C205 447 234 434 235 451 C236 468 208 475 185 461 C165 449 164 474 184 480 C198 485 216 477 224 468" fill="none" stroke="#D9A441" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g id="poster-leaders" transform="translate(34 0) scale(.85 1)" fill="none" stroke="#141815" stroke-width="3">
+          <path d="M145 222 L183 225"/>
+          <path d="M105 309 L145 299" stroke-width="5" stroke-linecap="round"/>
+          <path d="M288 300 L239 293"/>
+          <path d="M288 347 L198 335"/>
+          <path d="M114 433 L155 421"/>
+          <path d="M288 449 L229 445"/>
+          <path d="M288 383 L235 352"/>
+        </g>
+        <text x="35" y="225" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="-.6">ESOPHAGUS</text>
+        <text x="35" y="317" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="24" font-weight="700">LIVER</text>
+        <text x="280" y="304" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">STOMACH</text>
+        <text x="280" y="344" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">GALL</text>
+        <text x="280" y="366" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">BLADDER</text>
+        <text x="35" y="437" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">LARGE</text>
+        <text x="35" y="459" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">INTESTINE</text>
+        <text x="280" y="453" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">SMALL</text>
+        <text x="280" y="475" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">INTESTINE</text>
+        <text x="280" y="388" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">PANCREAS</text>
+        <text x="200" y="603" text-anchor="middle" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="1">FIELD ANATOMY / 04</text>
+      </g>
+      <g id="clock">
+        <circle cx="1770" cy="145" r="67" fill="#141815" opacity=".2" transform="translate(4 4)"/>
+        <circle cx="1770" cy="145" r="67" fill="#D9A441" stroke="#141815" stroke-width="3"/>
+        <circle cx="1770" cy="145" r="54" fill="#F2EFE9" stroke="#141815" stroke-width="3"/>
+        <g id="clock-ticks" fill="none" stroke="#141815" stroke-linecap="round">
+          <g stroke-width="3">
+            <path d="M1770 91 V96"/>
+            <path d="M1770 91 V96" transform="rotate(90 1770 145)"/>
+            <path d="M1770 91 V96" transform="rotate(180 1770 145)"/>
+            <path d="M1770 91 V96" transform="rotate(270 1770 145)"/>
+          </g>
+          <g stroke-width="2">
+            <path d="M1770 92 V96" transform="rotate(30 1770 145)"/>
+            <path d="M1770 92 V96" transform="rotate(60 1770 145)"/>
+            <path d="M1770 92 V96" transform="rotate(120 1770 145)"/>
+            <path d="M1770 92 V96" transform="rotate(150 1770 145)"/>
+            <path d="M1770 92 V96" transform="rotate(210 1770 145)"/>
+            <path d="M1770 92 V96" transform="rotate(240 1770 145)"/>
+            <path d="M1770 92 V96" transform="rotate(300 1770 145)"/>
+            <path d="M1770 92 V96" transform="rotate(330 1770 145)"/>
+          </g>
+        </g>
+        <g fill="#141815" font-family="Space Mono,monospace" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">
+          <text x="1770" y="105">12</text>
+          <text x="1810" y="145">3</text>
+          <text x="1770" y="185">6</text>
+          <text x="1730" y="145">9</text>
+        </g>
+        <path id="clock-hour" d="M1770 145 V125" fill="none" stroke="#141815" stroke-width="6" stroke-linecap="round"/>
+        <path id="clock-minute" d="M1770 145 V116" fill="none" stroke="#141815" stroke-width="4" stroke-linecap="round"/>
+        <path id="clock-second" d="M1770 145 V120" fill="none" stroke="#A8402F" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="1770" cy="145" r="6" fill="#D9A441" stroke="#141815" stroke-width="2"/>
+      </g>
+      <g id="clipboard">
+        <rect x="1574" y="354" width="300" height="360" rx="14" fill="#141815" opacity=".2"/>
+        <rect x="1570" y="350" width="300" height="360" rx="14" fill="#D9A441" stroke="#141815" stroke-width="3"/>
+        <rect x="1585" y="367" width="270" height="330" rx="10" fill="#E8DFC8" stroke="#141815" stroke-width="3"/>
+        <rect x="1668" y="337" width="104" height="35" rx="9" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
+        <rect x="1680" y="341" width="80" height="7" rx="3.5" fill="#F4EFE2"/>
+        <text x="1720" y="409" text-anchor="middle" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="1">LAB FORM</text>
+        <text x="1610" y="444" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">LIVER DEFENDERS</text>
+        <g stroke="#141815" stroke-width="3" fill="none">
+          <rect x="1610" y="469" width="18" height="18" rx="4"/>
+          <path d="M1645 480 H1828"/>
+          <rect x="1610" y="510" width="18" height="18" rx="4"/>
+          <path d="M1645 521 H1828"/>
+          <rect x="1610" y="551" width="18" height="18" rx="4"/>
+          <path d="M1645 562 H1828"/>
+          <rect x="1610" y="592" width="18" height="18" rx="4"/>
+          <path d="M1645 603 H1828"/>
+          <rect x="1610" y="633" width="18" height="18" rx="4"/>
+          <path d="M1645 644 H1828"/>
+        </g>
+        <text x="1610" y="678" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">NOTES</text>
+      </g>
+      <g id="shelf" transform="translate(-8 0)">
+        <rect x="24" y="765" width="352" height="16" rx="8" fill="#141815" opacity=".2"/>
+        <rect x="20" y="758" width="352" height="16" rx="8" fill="#8A5A33" stroke="#141815" stroke-width="3"/>
+        <rect x="28" y="760" width="336" height="5" rx="2.5" fill="#C58D5B"/>
+        <rect x="39" y="774" width="14" height="26" rx="7" fill="#D8CFB8" stroke="#141815" stroke-width="3"/>
+        <rect x="347" y="774" width="14" height="26" rx="7" fill="#D8CFB8" stroke="#141815" stroke-width="3"/>
+        <g id="specimen-jars" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#141815">
+          <g id="jar-01">
+            <rect x="25" y="637" width="86" height="116" rx="14" fill="#141815" opacity=".2"/>
+            <rect x="21" y="633" width="86" height="116" rx="14" fill="#D8CFB8" stroke="#141815" stroke-width="3"/>
+            <path d="M25 668 Q64 662 103 668 V742 Q64 748 25 742 Z" fill="#C8602B"/>
+            <rect x="30" y="646" width="5" height="55" rx="2.5" fill="#F2EFE9" opacity=".7"/>
+            <rect x="40" y="615" width="48" height="24" rx="8" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
+            <rect x="45" y="619" width="38" height="5" rx="2.5" fill="#F4EFE2"/>
+            <rect x="25" y="642" width="78" height="50" rx="7" fill="#F4EFE2" stroke="#141815" stroke-width="2"/>
+            <text x="64" y="662" textLength="74" lengthAdjust="spacingAndGlyphs">SPECIMEN</text>
+            <text x="64" y="686">01</text>
+          </g>
+          <g id="jar-02">
+            <rect x="113" y="637" width="86" height="116" rx="14" fill="#141815" opacity=".2"/>
+            <rect x="109" y="633" width="86" height="116" rx="14" fill="#D8CFB8" stroke="#141815" stroke-width="3"/>
+            <path d="M113 668 Q152 662 191 668 V742 Q152 748 113 742 Z" fill="#3E8E8A"/>
+            <rect x="118" y="646" width="5" height="55" rx="2.5" fill="#F2EFE9" opacity=".7"/>
+            <rect x="128" y="615" width="48" height="24" rx="8" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
+            <rect x="133" y="619" width="38" height="5" rx="2.5" fill="#F4EFE2"/>
+            <rect x="113" y="642" width="78" height="50" rx="7" fill="#F4EFE2" stroke="#141815" stroke-width="2"/>
+            <text x="152" y="662" textLength="74" lengthAdjust="spacingAndGlyphs">SPECIMEN</text>
+            <text x="152" y="686">02</text>
+          </g>
+          <g id="jar-03">
+            <rect x="201" y="637" width="86" height="116" rx="14" fill="#141815" opacity=".2"/>
+            <rect x="197" y="633" width="86" height="116" rx="14" fill="#D8CFB8" stroke="#141815" stroke-width="3"/>
+            <path d="M201 668 Q240 662 279 668 V742 Q240 748 201 742 Z" fill="#D9A441"/>
+            <rect x="206" y="646" width="5" height="55" rx="2.5" fill="#F2EFE9" opacity=".7"/>
+            <rect x="216" y="615" width="48" height="24" rx="8" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
+            <rect x="221" y="619" width="38" height="5" rx="2.5" fill="#F4EFE2"/>
+            <rect x="201" y="642" width="78" height="50" rx="7" fill="#F4EFE2" stroke="#141815" stroke-width="2"/>
+            <text x="240" y="662" textLength="74" lengthAdjust="spacingAndGlyphs">SPECIMEN</text>
+            <text x="240" y="686">03</text>
+          </g>
+          <g id="jar-04">
+            <rect x="289" y="637" width="86" height="116" rx="14" fill="#141815" opacity=".2"/>
+            <rect x="285" y="633" width="86" height="116" rx="14" fill="#D8CFB8" stroke="#141815" stroke-width="3"/>
+            <path d="M289 668 Q328 662 367 668 V742 Q328 748 289 742 Z" fill="#A8402F"/>
+            <rect x="294" y="646" width="5" height="55" rx="2.5" fill="#F2EFE9" opacity=".7"/>
+            <rect x="304" y="615" width="48" height="24" rx="8" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
+            <rect x="309" y="619" width="38" height="5" rx="2.5" fill="#F4EFE2"/>
+            <rect x="289" y="642" width="78" height="50" rx="7" fill="#F4EFE2" stroke="#141815" stroke-width="2"/>
+            <text x="328" y="662" textLength="74" lengthAdjust="spacingAndGlyphs">SPECIMEN</text>
+            <text x="328" y="686">04</text>
+          </g>
+        </g>
+      </g>
+      <g id="bench">
+        <path d="M0 900 Q0 890 14 890 H1906 Q1920 890 1920 900 V1080 H0 Z" fill="#141815" opacity=".2" transform="translate(4 4)"/>
+        <path d="M0 900 Q0 890 14 890 H1906 Q1920 890 1920 900 V1080 H0 Z" fill="#8A5A33" stroke="#141815" stroke-width="3"/>
+        <path d="M0 906 Q0 898 13 898 H1907 Q1920 898 1920 906" fill="none" stroke="#C58D5B" stroke-width="6" stroke-linecap="round"/>
+        <path d="M0 1000 H1920 V1080 H0 Z" fill="#5E3B20" stroke="#141815" stroke-width="3"/>
+        <path d="M0 1024 H1920 M0 1052 H1920" fill="none" stroke="#141815" stroke-width="3"/>
+        <path d="M0 1008 H1920" fill="none" stroke="#8A5A33" stroke-width="5"/>
+        <g fill="#8A5A33" stroke="#141815" stroke-width="3">
+          <rect x="50" y="1010" width="210" height="16" rx="8"/>
+          <rect x="288" y="1010" width="210" height="16" rx="8"/>
+          <rect x="1650" y="1010" width="210" height="16" rx="8"/>
+        </g>
+        <g fill="#D9A441" stroke="#141815" stroke-width="3">
+          <circle cx="278" cy="1018" r="7"/>
+          <circle cx="516" cy="1018" r="7"/>
+          <circle cx="1876" cy="1018" r="7"/>
+        </g>
+      </g>
+      <g id="bench-items">
+        <g id="test-tube-rack">
+          <rect x="21" y="920" width="294" height="16" rx="8" fill="#141815" opacity=".2"/>
+          <rect x="17" y="914" width="294" height="16" rx="8" fill="#D9A441" stroke="#141815" stroke-width="3"/>
+          <rect x="31" y="941" width="266" height="16" rx="8" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
+          <g id="test-tubes">
+            <g fill="#D8CFB8" stroke="#141815" stroke-width="3">
+              <path d="M37 812 H79 V892 Q58 917 37 892 Z"/>
+              <path d="M91 812 H133 V892 Q112 917 91 892 Z"/>
+              <path d="M145 812 H187 V892 Q166 917 145 892 Z"/>
+              <path d="M199 812 H241 V892 Q220 917 199 892 Z"/>
+              <path d="M253 812 H295 V892 Q274 917 253 892 Z"/>
+            </g>
+            <g fill="#C8602B">
+              <path d="M41 865 H75 V890 Q58 910 41 890 Z"/>
+            </g>
+            <g fill="#3E8E8A">
+              <path d="M95 851 H129 V890 Q112 910 95 890 Z"/>
+            </g>
+            <g fill="#D9A441">
+              <path d="M149 872 H183 V890 Q166 910 149 890 Z"/>
+            </g>
+            <g fill="#A8402F">
+              <path d="M203 843 H237 V890 Q220 910 203 890 Z"/>
+            </g>
+            <g fill="#79B7AE">
+              <path d="M257 859 H291 V890 Q274 910 257 890 Z"/>
+            </g>
+            <g fill="#B9AE92" stroke="#141815" stroke-width="3">
+              <rect x="33" y="804" width="50" height="14" rx="7"/>
+              <rect x="87" y="804" width="50" height="14" rx="7"/>
+              <rect x="141" y="804" width="50" height="14" rx="7"/>
+              <rect x="195" y="804" width="50" height="14" rx="7"/>
+              <rect x="249" y="804" width="50" height="14" rx="7"/>
+            </g>
+          </g>
+        </g>
+        <g id="flask" transform="translate(-30 0)">
+          <path d="M350 811 H384 V844 L406 889 Q409 899 397 899 H337 Q325 899 330 889 L350 844 Z" fill="#141815" opacity=".2" transform="translate(4 4)"/>
+          <path d="M350 807 H384 V840 L406 885 Q409 895 397 895 H337 Q325 895 330 885 L350 840 Z" fill="#D8CFB8" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M340 872 Q368 864 397 872 L405 889 Q407 896 397 896 H337 Q327 896 330 889 Z" fill="#79B7AE" stroke="#141815" stroke-width="3"/>
+          <rect x="348" y="794" width="38" height="20" rx="8" fill="#D9A441" stroke="#141815" stroke-width="3"/>
+          <path d="M356 824 V840 M365 824 V840 M374 824 V840" stroke="#F4EFE2" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g id="microscope" transform="translate(0 14)">
+          <path d="M1746 867 Q1758 849 1781 849 H1887 Q1900 849 1907 867 L1910 880 H1740 Z" fill="#141815" opacity=".2" transform="translate(4 4)"/>
+          <path d="M1742 863 Q1754 845 1777 845 H1883 Q1896 845 1903 863 L1906 876 H1736 Z" fill="#D9A441" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M1776 844 L1800 785 Q1810 760 1836 754 L1865 767 Q1879 775 1882 792 L1870 803 Q1860 784 1846 784 L1824 797 L1804 846 Z" fill="#B9AE92" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M1818 783 L1840 735 L1870 749 L1851 793 Z" fill="#D9A441" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M1837 740 L1850 716 L1883 729 L1870 754 Z" fill="#B9AE92" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="1844" y="705" width="47" height="22" rx="9" transform="rotate(18 1844 705)" fill="#D9A441" stroke="#141815" stroke-width="3"/>
+          <path d="M1830 800 H1883 L1893 811 H1823 Z" fill="#3E8E8A" stroke="#141815" stroke-width="3"/>
+          <rect x="1840" y="815" width="10" height="29" rx="5" fill="#C8602B" stroke="#141815" stroke-width="3"/>
+          <rect x="1840" y="807" width="58" height="9" rx="4.5" fill="#D9A441" stroke="#141815" stroke-width="3"/>
+          <rect x="1801" y="826" width="68" height="12" rx="6" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
+          <circle cx="1802" cy="804" r="10" fill="#D9A441" stroke="#141815" stroke-width="3"/>
+          <circle cx="1799" cy="801" r="4" fill="#F0C86F"/>
+        </g>
+      </g>
+      <g id="monitor">
+        <g id="monitor-cable" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1498 820 Q1538 825 1540 851 T1595 880 H1648" stroke="#141815" stroke-width="14" opacity=".55"/>
+          <path d="M1498 816 Q1538 821 1540 847 T1595 876 H1648" stroke="#5E3B20" stroke-width="8"/>
+        </g>
+        <g id="monitor-stand">
+          <path d="M746 857 H1174 L1202 906 H718 Z" fill="#141815" opacity=".2" transform="translate(4 4)"/>
+          <path d="M756 852 H1164 L1192 899 H728 Z" fill="#B9AE92" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M780 862 H1140 L1152 890 H768 Z" fill="#D8CFB8" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="692" y="893" width="536" height="22" rx="10" fill="#141815" opacity=".2" transform="translate(4 4)"/>
+          <rect x="688" y="889" width="536" height="22" rx="10" fill="#5E3B20" stroke="#141815" stroke-width="3"/>
+          <rect x="704" y="891" width="504" height="7" rx="3.5" fill="#8A5A33"/>
+        </g>
+        <g id="monitor-back">
+          <path d="M432 164 Q450 137 484 132 H1475 Q1510 137 1538 168 V819 Q1512 849 1476 861 H430 Q392 848 374 819 V207 Q394 177 432 164 Z" fill="#141815" opacity=".18" transform="translate(4 4)"/>
+          <path d="M432 160 Q450 133 484 128 H1475 Q1510 133 1538 164 V815 Q1512 845 1476 857 H430 Q392 844 374 815 V203 Q394 173 432 160 Z" fill="#A69A7C" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M432 160 Q450 133 484 128 H1475 Q1510 133 1538 164 V815 Q1512 845 1476 857 H430 Q392 844 374 815 V203 Q394 173 432 160 Z" fill="#B9AE92" stroke="#141815" stroke-width="3" stroke-linejoin="round" transform="translate(13 0)"/>
+        </g>
+        <g id="monitor-casing">
+          <path d="M430 160 Q448 145 470 145 H1482 Q1508 145 1520 168 V835 Q1504 860 1477 860 H443 Q416 860 400 835 V185 Q412 163 430 160 Z" fill="#141815" opacity=".2" transform="translate(4 4)"/>
+          <path d="M430 160 Q448 145 470 145 H1482 Q1508 145 1520 168 V835 Q1504 860 1477 860 H443 Q416 860 400 835 V185 Q412 163 430 160 Z" fill="#D8CFB8" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M431 166 Q449 151 471 151 H1481 Q1502 151 1514 171 V195 H406 V185 Q414 166 431 166 Z" fill="#EEE8D9"/>
+          <path d="M1490 205 H1517 V817 Q1507 838 1484 844 H1464 V824 H1490 Z" fill="#B9AE92" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M422 811 H454 V850 Q432 848 418 834 Z" fill="#B9AE92" stroke="#141815" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+        <g id="monitor-screen">
+          <rect x="462" y="207" width="996" height="576" rx="42" fill="#141815" stroke="#141815" stroke-width="3"/>
+          <rect x="470" y="215" width="980" height="560" rx="38" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
+          <rect x="480" y="225" width="960" height="540" rx="34" fill="#141815" stroke="#141815" stroke-width="3"/>
+          <foreignObject x="480" y="225" width="960" height="540">
+            <div class="game-screen-html" xmlns="http://www.w3.org/1999/xhtml">
+              <div class="game-layout" id="game-layout">
+                <header class="topbar">
+                  <h1 class="brand">LIVER <span>DEFENDERS</span></h1>
+                  <nav class="top-actions" aria-label="Game tools">
+                    <button class="utility-button" id="glossary-button" type="button">Glossary</button>
+                    <button class="utility-button" id="pause-button" type="button" aria-pressed="false" hidden="hidden">Pause</button>
+                    <button class="utility-button" id="fullscreen-button" type="button" aria-pressed="false">Fullscreen</button>
+                    <button class="utility-button" id="print-certificate-button" type="button" hidden="hidden">Print certificate</button>
+                  </nav>
+                </header>
+
+                <section class="game-frame" aria-label="Liver Defenders game">
+                  <div class="status-strip" id="status-strip" hidden="hidden">
+                    <div class="status-copy">
+                      <div class="status-label">
+                        <span id="phase-label">PHASE 1 OF 6</span>
+                        <span id="progress-label">0 / 6 BADGES</span>
+                      </div>
+                      <div class="progress-track" role="progressbar" aria-label="Phase progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+                        <div class="progress-fill" id="progress-fill"></div>
+                      </div>
+                    </div>
+                    <div class="badge-summary" id="badge-summary" aria-label="Badges earned">BADGES: 0 / 6</div>
+                  </div>
+                  <div class="canvas-wrap">
+                    <canvas id="game-canvas" role="img" aria-label="Liver Defenders title screen"></canvas>
+                  </div>
+                  <div class="action-row">
+                    <p class="action-note" id="action-note">A 15-minute science mission about liver cells and hepatitis B.</p>
+                    <button class="primary-button" id="action-button" type="button">Start the lab</button>
+                  </div>
+                </section>
+                <p class="sr-only" id="live-message" aria-live="polite" aria-atomic="true"></p>
+              </div>
+            </div>
+          </foreignObject>
+          <rect x="480" y="225" width="960" height="540" rx="34" fill="url(#screen-scanlines)" opacity=".10" clip-path="url(#screen-mask)" pointer-events="none"/>
+        </g>
+        <g id="monitor-controls">
+          <rect x="510" y="798" width="200" height="48" rx="10" fill="#141815" opacity=".2" transform="translate(4 4)"/>
+          <rect x="506" y="794" width="200" height="48" rx="10" fill="#D8CFB8" stroke="#141815" stroke-width="3"/>
+          <rect x="515" y="801" width="182" height="7" rx="3.5" fill="#F4EFE2"/>
+          <text x="606" y="827" text-anchor="middle" fill="#141815" font-family="Space Mono,monospace" font-size="19" font-weight="700" letter-spacing="1">LIVER LAB</text>
+          <g id="monitor-vents" fill="#5E3B20" stroke="#141815" stroke-width="2">
+            <rect x="753" y="809" width="12" height="30" rx="6"/>
+            <rect x="774" y="809" width="12" height="30" rx="6"/>
+            <rect x="795" y="809" width="12" height="30" rx="6"/>
+            <rect x="816" y="809" width="12" height="30" rx="6"/>
+            <rect x="837" y="809" width="12" height="30" rx="6"/>
+            <rect x="858" y="809" width="12" height="30" rx="6"/>
+            <rect x="879" y="809" width="12" height="30" rx="6"/>
+          </g>
+          <g id="monitor-knobs">
+            <circle cx="1274" cy="817" r="27" fill="#141815" opacity=".2" transform="translate(4 4)"/>
+            <circle cx="1270" cy="813" r="27" fill="#D9A441" stroke="#141815" stroke-width="3"/>
+            <circle cx="1270" cy="813" r="17" fill="#D8CFB8" stroke="#141815" stroke-width="3"/>
+            <path d="M1270 812 L1278 799" stroke="#141815" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="1350" cy="817" r="27" fill="#141815" opacity=".2" transform="translate(4 4)"/>
+            <circle cx="1346" cy="813" r="27" fill="#D9A441" stroke="#141815" stroke-width="3"/>
+            <circle cx="1346" cy="813" r="17" fill="#D8CFB8" stroke="#141815" stroke-width="3"/>
+            <path d="M1346 812 L1354 799" stroke="#141815" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g id="power-switch">
+            <rect x="1403" y="786" width="49" height="60" rx="10" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
+            <rect x="1414" y="796" width="27" height="37" rx="8" fill="#5E3B20" stroke="#141815" stroke-width="3"/>
+            <path d="M1428 825 L1428 805" stroke="#D9A441" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <circle id="power-light" cx="1482" cy="815" r="12" fill="#A8402F" stroke="#141815" stroke-width="3"/>
+          <circle cx="1478" cy="811" r="4" fill="#E79057"/>
+        </g>
+      </g>
+    </svg>
+    <dialog id="glossary-dialog" aria-labelledby="glossary-title">
+      <div class="dialog-inner">
+        <div class="dialog-heading">
+          <h2 id="glossary-title">Lab glossary</h2>
+          <button class="dialog-close" id="close-glossary" type="button" aria-label="Close glossary">Close</button>
+        </div>
+        <dl class="glossary-list">
+          <div><dt>Hepatocyte</dt><dd>A liver cell that does many jobs to keep your body healthy.</dd></div>
+          <div><dt>Antibody</dt><dd>A protein your immune system uses to recognize a target.</dd></div>
+          <div><dt>Antigen</dt><dd>A marker that the immune system can recognize.</dd></div>
+          <div><dt>Tissue</dt><dd>A group of similar cells working together.</dd></div>
+        </dl>
+      </div>
+    </dialog>
   </main>
+
+  <section id="certificate" aria-label="Liver Defenders completion certificate">
+    <div class="certificate-page">
+      <div class="certificate-border">
+        <div class="certificate-kicker">LIVER DEFENDERS / FIELD GUIDE</div>
+        <h1>Lab Certificate</h1>
+        <p>This certificate recognizes completion of the Liver Defenders science mission.</p>
+        <p>For exploring liver cells, tissue, and the body's defenses.</p>
+        <div class="certificate-award">SIX PHASES COMPLETE</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    "use strict";
+
+    const phases = [
+      { title: "Zoom In", tag: "PHASE 1", fact: "Your liver is made of many tiny working cells.", clue: "Clue: zoom in to see how small parts form a bigger system." },
+      { title: "Build a Hepatocyte", tag: "PHASE 2", fact: "Hepatocytes are the main working cells in the liver.", clue: "Clue: each cell has parts with different jobs." },
+      { title: "Transmission Triage", tag: "PHASE 3", fact: "Hepatitis B can spread through infected blood and some body fluids.", clue: "Clue: it does not spread through sharing food or casual contact." },
+      { title: "Liver Tissue Defense", tag: "PHASE 4", fact: "Immune cells help the body find and respond to infections.", clue: "Clue: antibodies can recognize matching antigens." },
+      { title: "Tissue Inspector", tag: "PHASE 5", fact: "Tissue is a group of similar cells working together.", clue: "Clue: look for how cells connect and share a job." },
+      { title: "Lab Report", tag: "PHASE 6", fact: "You explored liver cells, tissue, and the body's defenses.", clue: "Clue: use the glossary to review any new science words." }
+    ];
+
+    const GAME_WIDTH = 1280;
+    const GAME_HEIGHT = 720;
+    const SCENE_WIDTH = 1920;
+    const SCENE_HEIGHT = 1080;
+    const GAME_LAYOUT_SCALE = .75;
+    const state = { screen: "title", phase: 0, badges: new Set(), paused: false };
+    const pointerState = { active: false, start: null, current: null };
+    const gameContainer = document.getElementById("game-container");
+    const canvas = document.getElementById("game-canvas");
+    const context = canvas.getContext("2d");
+    const statusStrip = document.getElementById("status-strip");
+    const phaseLabel = document.getElementById("phase-label");
+    const progressLabel = document.getElementById("progress-label");
+    const progressFill = document.getElementById("progress-fill");
+    const progressTrack = document.querySelector(".progress-track");
+    const badgeSummary = document.getElementById("badge-summary");
+    const actionNote = document.getElementById("action-note");
+    const actionButton = document.getElementById("action-button");
+    const pauseButton = document.getElementById("pause-button");
+    const fullscreenButton = document.getElementById("fullscreen-button");
+    const printCertificateButton = document.getElementById("print-certificate-button");
+    const glossaryDialog = document.getElementById("glossary-dialog");
+    const liveMessage = document.getElementById("live-message");
+    let sceneScale = 1;
+    let gameScale = GAME_LAYOUT_SCALE;
+    let resolutionQuery;
+    let resizeFrame = 0;
+
+    const colors = {
+      ink: "#141815",
+      paper: "#F2EFE9",
+      green: "#2D6A4F",
+      red: "#D64045",
+      gold: "#E0A030"
+    };
+
+    function screenToGame(clientX, clientY) {
+      const bounds = canvas.getBoundingClientRect();
+      return {
+        x: (clientX - bounds.left) * GAME_WIDTH / bounds.width,
+        y: (clientY - bounds.top) * GAME_HEIGHT / bounds.height
+      };
+    }
+
+    function resizeGame() {
+      const viewportWidth = Math.max(1, window.innerWidth);
+      const viewportHeight = Math.max(1, window.innerHeight);
+      sceneScale = Math.min(viewportWidth / SCENE_WIDTH, viewportHeight / SCENE_HEIGHT);
+      gameScale = GAME_LAYOUT_SCALE * sceneScale;
+      const sceneTop = (viewportHeight - SCENE_HEIGHT * sceneScale) / 2;
+      document.documentElement.style.setProperty("--scene-scale", String(sceneScale));
+      document.documentElement.style.setProperty("--screen-center-y", `${sceneTop + 490 * sceneScale}px`);
+
+      const pixelRatio = (window.devicePixelRatio || 1) * gameScale;
+      const logicalWidth = canvas.clientWidth || GAME_WIDTH;
+      const logicalHeight = canvas.clientHeight || 480;
+      canvas.width = Math.round(logicalWidth * pixelRatio);
+      canvas.height = Math.round(logicalHeight * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      draw();
+    }
+
+    function scheduleResizeGame() {
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        resizeGame();
+      });
+    }
+
+    function watchDevicePixelRatio() {
+      if (!window.matchMedia) return;
+      if (resolutionQuery) resolutionQuery.removeEventListener("change", handleResolutionChange);
+      resolutionQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      resolutionQuery.addEventListener("change", handleResolutionChange, { once: true });
+    }
+
+    function handleResolutionChange() {
+      scheduleResizeGame();
+      watchDevicePixelRatio();
+    }
+
+    function panel(x, y, width, height, fill = colors.paper) {
+      context.beginPath();
+      context.roundRect(x + 3, y + 3, width, height, 10);
+      context.fillStyle = colors.ink;
+      context.fill();
+      context.beginPath();
+      context.roundRect(x, y, width, height, 10);
+      context.fillStyle = fill;
+      context.fill();
+      context.beginPath();
+      context.roundRect(x + 1, y + 1, width - 2, height - 2, 10);
+      context.strokeStyle = colors.ink;
+      context.lineWidth = 2;
+      context.stroke();
+    }
+
+    function textLine(text, x, y, size, color = colors.ink, font = "IBM Plex Sans", weight = 400) {
+      context.fillStyle = color;
+      context.font = `${weight} ${size}px "${font}"`;
+      context.textBaseline = "top";
+      context.fillText(text, x, y);
+    }
+
+    function wrapText(text, x, y, maxWidth, lineHeight, size = 18, color = colors.ink, font = "IBM Plex Sans", weight = 400) {
+      context.fillStyle = color;
+      context.font = `${weight} ${size}px "${font}"`;
+      context.textBaseline = "top";
+      const words = text.split(" ");
+      let line = "";
+      let row = 0;
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (context.measureText(test).width > maxWidth && line) {
+          context.fillText(line, x, y + row * lineHeight);
+          line = word;
+          row += 1;
+        } else {
+          line = test;
+        }
+      }
+      if (line) context.fillText(line, x, y + row * lineHeight);
+      return row + 1;
+    }
+
+    function drawHexagon(cx, cy, radius, label) {
+      context.beginPath();
+      for (let point = 0; point < 6; point += 1) {
+        const angle = Math.PI / 3 * point - Math.PI / 6;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius;
+        if (point === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+      context.fillStyle = colors.green;
+      context.fill();
+      context.strokeStyle = colors.ink;
+      context.lineWidth = 2;
+      context.stroke();
+      context.fillStyle = colors.paper;
+      context.font = '700 14px "Space Mono"';
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(label, cx, cy);
+      context.textAlign = "left";
+    }
+
+    function drawVirus(cx, cy, radius, label) {
+      context.beginPath();
+      for (let point = 0; point < 24; point += 1) {
+        const angle = Math.PI * 2 * point / 24;
+        const length = point % 2 === 0 ? radius : radius * 0.73;
+        const x = cx + Math.cos(angle) * length;
+        const y = cy + Math.sin(angle) * length;
+        if (point === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+      context.fillStyle = colors.red;
+      context.fill();
+      context.strokeStyle = colors.ink;
+      context.lineWidth = 2;
+      context.stroke();
+      context.fillStyle = colors.paper;
+      context.font = '700 14px "Space Mono"';
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(label, cx, cy);
+      context.textAlign = "left";
+    }
+
+    function drawImmuneCell(cx, cy, radius, label) {
+      context.beginPath();
+      context.arc(cx, cy, radius, 0, Math.PI * 2);
+      context.fillStyle = colors.gold;
+      context.fill();
+      context.strokeStyle = colors.ink;
+      context.lineWidth = 2;
+      context.stroke();
+      context.beginPath();
+      context.moveTo(cx - 8, cy);
+      context.lineTo(cx, cy - 8);
+      context.lineTo(cx + 8, cy);
+      context.lineTo(cx, cy + 8);
+      context.closePath();
+      context.fillStyle = colors.ink;
+      context.fill();
+      context.fillStyle = colors.ink;
+      context.font = '700 14px "Space Mono"';
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(label, cx, cy + radius + 14);
+      context.textAlign = "left";
+    }
+
+    function drawBadgeNotebook(x, y, width, height = 105) {
+      panel(x, y, width, height);
+      textLine("LAB NOTEBOOK", x + 14, y + 12, 24, colors.ink, "Space Mono", 700);
+      for (let index = 0; index < phases.length; index += 1) {
+        const col = index % 3;
+        const row = Math.floor(index / 3);
+        const bx = x + 18 + col * (width - 36) / 3;
+        const by = y + (height > 105 ? 56 : 49) + row * (height > 105 ? 34 : 28);
+        context.fillStyle = state.badges.has(index) ? colors.green : colors.paper;
+        context.fillRect(bx, by, 15, 15);
+        context.strokeStyle = colors.ink;
+        context.lineWidth = 2;
+        context.strokeRect(bx + 1, by + 1, 13, 13);
+        if (state.badges.has(index)) {
+          context.fillStyle = colors.ink;
+          context.fillRect(bx + 4, by + 4, 7, 7);
+        }
+        textLine(String(index + 1).padStart(2, "0"), bx + 21, by - 1, 16, colors.ink, "Space Mono", 700);
+      }
+    }
+
+    function renderTitleScreen(width, height) {
+      context.fillStyle = colors.ink;
+      context.fillRect(0, 0, width, height);
+      const cardWidth = Math.min(1120, width - 64);
+      const cardHeight = Math.min(480, height - 48);
+      const cardX = (width - cardWidth) / 2;
+      const cardY = (height - cardHeight) / 2;
+      panel(cardX, cardY, cardWidth, cardHeight);
+      textLine("FIELD GUIDE  /  LIVER LAB", cardX + 30, cardY + 24, 16, colors.green, "Space Mono", 700);
+      textLine("LIVER DEFENDERS", cardX + 30, cardY + 68, 60, colors.ink, "Space Mono", 700);
+      wrapText("A science mission for curious minds in Grades 7 and 8.", cardX + 32, cardY + 154, cardWidth - 390, 30, 20);
+      wrapText("Explore liver cells, meet the immune system, and earn six lab badges.", cardX + 32, cardY + 198, cardWidth - 390, 30, 20);
+      textLine("15 MINUTES  /  CLICK TO EXPLORE", cardX + 32, cardY + cardHeight - 42, 16, colors.ink, "Space Mono", 700);
+      drawHexagon(cardX + cardWidth - 360, cardY + 78, 40, "CELL");
+      drawVirus(cardX + cardWidth - 360, cardY + 158, 26, "HBV");
+      drawBadgeNotebook(cardX + cardWidth - 292, cardY + 158, 260, 132);
+    }
+
+    function renderZoomIn(width, height) {
+      renderPhaseCard(width, height, 0);
+    }
+
+    function renderBuildHepatocyte(width, height) {
+      renderPhaseCard(width, height, 1);
+    }
+
+    function renderTransmissionTriage(width, height) {
+      renderPhaseCard(width, height, 2);
+    }
+
+    function renderLiverTissueDefense(width, height) {
+      renderPhaseCard(width, height, 3);
+    }
+
+    function renderTissueInspector(width, height) {
+      renderPhaseCard(width, height, 4);
+    }
+
+    function renderLabReport(width, height) {
+      renderPhaseCard(width, height, 5);
+    }
+
+    function renderMissionComplete(width, height) {
+      context.fillStyle = colors.ink;
+      context.fillRect(0, 0, width, height);
+      const cardWidth = Math.min(720, width - 36);
+      const cardX = (width - cardWidth) / 2;
+      const cardY = Math.max(24, (height - 420) / 2);
+      panel(cardX, cardY, cardWidth, Math.min(420, height - 48));
+      textLine("LAB REPORT  /  FINAL ENTRY", cardX + 28, cardY + 28, 16, colors.green, "Space Mono", 700);
+      wrapText("MISSION COMPLETE", cardX + 28, cardY + 72, cardWidth - 56, 38, cardWidth < 470 ? 24 : 34, colors.ink, "Space Mono", 700);
+      wrapText("You explored liver cells, tissue, and the body's defenses.", cardX + 28, cardY + 142, cardWidth - 56, 30, 19);
+      wrapText("Six badges. One strong science team.", cardX + 28, cardY + 200, cardWidth - 56, 30, 19, colors.green, "IBM Plex Sans", 600);
+      drawBadgeNotebook(cardX + 28, cardY + 252, Math.min(cardWidth - 56, 300));
+    }
+
+    function renderPhaseCard(width, height, index) {
+      const phase = phases[index];
+      context.fillStyle = colors.ink;
+      context.fillRect(0, 0, width, height);
+      const compact = width < 600;
+      const outer = compact ? 18 : 30;
+      const gap = 18;
+      const notebookWidth = compact ? width - outer * 2 : Math.max(220, Math.min(270, width * .27));
+      const cardWidth = compact ? width - outer * 2 : width - outer * 2 - notebookWidth - gap;
+      const cardX = outer;
+      const cardY = 26;
+      const cardHeight = compact ? Math.max(260, height - 168) : height - 52;
+      panel(cardX, cardY, cardWidth, cardHeight);
+      textLine(phase.tag, cardX + 22, cardY + 20, 16, colors.green, "Space Mono", 700);
+      wrapText(phase.title, cardX + 22, cardY + 54, cardWidth - 44, 35, compact ? 24 : 30, colors.ink, "Space Mono", 700);
+      context.fillStyle = colors.ink;
+      context.fillRect(cardX + 22, cardY + 101, Math.min(112, cardWidth - 44), 3);
+      wrapText("PLACEHOLDER PHASE", cardX + 22, cardY + 124, cardWidth - 44, 22, 16, colors.red, "Space Mono", 700);
+      const factY = cardY + 166;
+      const factRows = wrapText(phase.fact, cardX + 22, factY, cardWidth - 44, 30, 19, colors.ink, "IBM Plex Sans", 600);
+      wrapText(phase.clue, cardX + 22, factY + factRows * 30 + 14, cardWidth - 44, 30, 19, colors.green, "IBM Plex Sans", 500);
+      if (!compact) {
+        drawHexagon(cardX + cardWidth - 76, cardY + cardHeight - 80, 36, "CELL");
+        drawVirus(cardX + cardWidth - 162, cardY + cardHeight - 80, 24, "HBV");
+      }
+      if (index === 3) {
+        drawImmuneCell(
+          compact ? cardX + cardWidth - 44 : cardX + cardWidth - 246,
+          cardY + cardHeight - (compact ? 45 : 80),
+          compact ? 15 : 20,
+          "T CELL"
+        );
+      }
+      if (compact) {
+        drawBadgeNotebook(outer, height - 126, notebookWidth);
+      } else {
+        drawBadgeNotebook(cardX + cardWidth + gap, cardY, notebookWidth);
+      }
+    }
+
+    const phaseRenderers = [
+      renderZoomIn,
+      renderBuildHepatocyte,
+      renderTransmissionTriage,
+      renderLiverTissueDefense,
+      renderTissueInspector,
+      renderLabReport
+    ];
+
+    function renderPause(width, height) {
+      context.fillStyle = colors.ink;
+      context.fillRect(0, 0, width, height);
+      const cardWidth = Math.min(440, width - 36);
+      const cardX = (width - cardWidth) / 2;
+      const cardY = Math.max(30, height / 2 - 100);
+      panel(cardX, cardY, cardWidth, 190);
+      textLine("LAB PAUSED", cardX + 24, cardY + 24, 24, colors.ink, "Space Mono", 700);
+      wrapText("Take a breath. Your progress and badges are saved.", cardX + 24, cardY + 76, cardWidth - 48, 30, 19);
+      textLine("Select Resume when you are ready.", cardX + 24, cardY + 130, 16, colors.green, "IBM Plex Sans", 600);
+    }
+
+    function draw() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+      context.clearRect(0, 0, width, height);
+      if (state.paused) renderPause(width, height);
+      else if (state.screen === "title") renderTitleScreen(width, height);
+      else if (state.screen === "complete") renderMissionComplete(width, height);
+      else phaseRenderers[state.phase](width, height);
+    }
+
+    function updateInterface() {
+      const inGame = state.screen !== "title";
+      statusStrip.hidden = false;
+      pauseButton.hidden = !inGame || state.screen === "complete";
+      pauseButton.textContent = state.paused ? "Resume" : "Pause";
+      pauseButton.setAttribute("aria-pressed", String(state.paused));
+      const earned = state.badges.size;
+      const currentPhase = state.screen === "complete" ? phases.length : state.screen === "title" ? 1 : state.phase + 1;
+      const missionComplete = state.screen === "complete";
+      printCertificateButton.hidden = !missionComplete;
+      document.body.classList.toggle("certificate-ready", missionComplete);
+      badgeSummary.textContent = `BADGES: ${earned} / 6`;
+      progressTrack.setAttribute("aria-valuenow", String(currentPhase));
+      progressFill.style.width = `${currentPhase / phases.length * 100}%`;
+      progressLabel.textContent = `PHASE ${currentPhase} / 6`;
+      if (state.screen === "title") {
+        phaseLabel.textContent = "READY / PHASE 1 OF 6";
+        actionNote.textContent = "A 15-minute science mission about liver cells and hepatitis B.";
+        actionButton.textContent = "Start the lab";
+      } else if (state.paused) {
+        actionNote.textContent = "Your place is saved. Resume when you are ready.";
+        actionButton.textContent = "Resume";
+      } else if (state.screen === "complete") {
+        phaseLabel.textContent = "MISSION COMPLETE";
+        actionNote.textContent = "You earned all six badges. Great work, Lab Defender.";
+        actionButton.textContent = "Play again";
+      } else {
+        const phase = phases[state.phase];
+        phaseLabel.textContent = `${phase.tag} OF 6`;
+        actionNote.textContent = `${phase.clue} No penalties. Try again or open the glossary.`;
+        actionButton.textContent = "Complete phase";
+      }
+      canvas.setAttribute("aria-label", state.screen === "title"
+        ? "Liver Defenders title screen"
+        : state.paused ? "Game paused" : state.screen === "complete"
+          ? "Mission complete" : `Phase ${state.phase + 1}: ${phases[state.phase].title}`);
+      draw();
+    }
+
+    function startGame() {
+      state.screen = "phase";
+      state.phase = 0;
+      state.badges.clear();
+      state.paused = false;
+      liveMessage.textContent = `Phase 1: ${phases[0].title}.`;
+      updateInterface();
+    }
+
+    function advancePhase() {
+      if (state.screen === "title") {
+        startGame();
+        return;
+      }
+      if (state.paused) {
+        togglePause();
+        return;
+      }
+      if (state.screen === "complete") {
+        startGame();
+        return;
+      }
+      state.badges.add(state.phase);
+      if (state.phase === phases.length - 1) {
+        state.screen = "complete";
+        liveMessage.textContent = "Mission complete. You earned all six phase badges.";
+      } else {
+        state.phase += 1;
+        liveMessage.textContent = `Badge earned. Phase ${state.phase + 1}: ${phases[state.phase].title}.`;
+      }
+      updateInterface();
+    }
+
+    function togglePause() {
+      if (state.screen === "title" || state.screen === "complete") return;
+      state.paused = !state.paused;
+      liveMessage.textContent = state.paused ? "Game paused." : "Game resumed.";
+      updateInterface();
+    }
+
+    async function toggleFullscreen() {
+      try {
+        const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fullscreenElement === gameContainer) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (!exit) throw new Error("Fullscreen exit is not supported");
+          await exit.call(document);
+        } else {
+          const request = gameContainer.requestFullscreen || gameContainer.webkitRequestFullscreen;
+          if (!request) throw new Error("Fullscreen is not supported");
+          await request.call(gameContainer);
+        }
+      } catch {
+        liveMessage.textContent = "Fullscreen is not available. Use your browser's fullscreen control.";
+      }
+    }
+
+    function updateFullscreenButton() {
+      const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+      const isFullscreen = fullscreenElement === gameContainer;
+      fullscreenButton.textContent = isFullscreen ? "Exit fullscreen" : "Fullscreen";
+      fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+    }
+
+    function handleFullscreenChange() {
+      updateFullscreenButton();
+      scheduleResizeGame();
+    }
+
+    const clockMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const clockHourHand = document.getElementById("clock-hour");
+    const clockMinuteHand = document.getElementById("clock-minute");
+    const clockSecondHand = document.getElementById("clock-second");
+    let clockTimer = 0;
+
+    function updateLabClock() {
+      const now = new Date();
+      const reduceMotion = clockMotionQuery.matches;
+      const minute = now.getMinutes() + (reduceMotion ? 0 : now.getSeconds() / 60);
+      const hour = (now.getHours() % 12) + minute / 60;
+      clockHourHand.setAttribute("transform", `rotate(${hour * 30} 1770 145)`);
+      clockMinuteHand.setAttribute("transform", `rotate(${minute * 6} 1770 145)`);
+      clockSecondHand.setAttribute("transform", `rotate(${now.getSeconds() * 6} 1770 145)`);
+      clockSecondHand.style.display = reduceMotion ? "none" : "";
+    }
+
+    function scheduleLabClock() {
+      window.clearInterval(clockTimer);
+      updateLabClock();
+      clockTimer = window.setInterval(updateLabClock, clockMotionQuery.matches ? 60000 : 1000);
+    }
+
+    if (clockMotionQuery.addEventListener) {
+      clockMotionQuery.addEventListener("change", scheduleLabClock);
+    } else {
+      clockMotionQuery.addListener(scheduleLabClock);
+    }
+
+    actionButton.addEventListener("click", advancePhase);
+    pauseButton.addEventListener("click", togglePause);
+    fullscreenButton.addEventListener("click", toggleFullscreen);
+    printCertificateButton.addEventListener("click", () => window.print());
+    document.getElementById("glossary-button").addEventListener("click", () => {
+      glossaryDialog.showModal();
+      document.getElementById("close-glossary").focus();
+    });
+    document.getElementById("close-glossary").addEventListener("click", () => glossaryDialog.close());
+    glossaryDialog.addEventListener("click", (event) => {
+      if (event.target === glossaryDialog) glossaryDialog.close();
+    });
+    canvas.addEventListener("pointerdown", (event) => {
+      pointerState.active = true;
+      pointerState.start = screenToGame(event.clientX, event.clientY);
+      pointerState.current = pointerState.start;
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      pointerState.current = screenToGame(event.clientX, event.clientY);
+    });
+    canvas.addEventListener("pointerup", (event) => {
+      pointerState.current = screenToGame(event.clientX, event.clientY);
+      pointerState.active = false;
+      pointerState.start = null;
+    });
+    canvas.addEventListener("pointercancel", () => {
+      pointerState.active = false;
+      pointerState.start = null;
+    });
+    window.addEventListener("resize", scheduleResizeGame);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.fonts.ready.then(scheduleResizeGame);
+    watchDevicePixelRatio();
+    resizeGame();
+    updateFullscreenButton();
+    updateInterface();
+    scheduleLabClock();
+  </script>
 </body>
 </html>
- 
