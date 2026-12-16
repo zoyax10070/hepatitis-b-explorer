@@ -217,6 +217,12 @@
       font-size: max(13px, calc(13px / var(--game-scale, 1)));
       line-height: 1.15;
     }
+    .phase-one-active .status-strip,
+    .phase-one-active .action-note,
+    .phase-one-active .utility-button,
+    .phase-one-active .primary-button {
+      font-size: max(14px, calc(14px / var(--game-scale, 1)));
+    }
 
     .transmission-actions {
       display: flex;
@@ -838,6 +844,7 @@
       discovered: new Set(),
       assignments: new Map(),
       draggingItem: null,
+      selectionMode: null,
       keyboardCursor: { x: 360, y: 242 },
       keyboardFocus: false,
       hint: "About 2 minutes. Drag liver to its system.",
@@ -1255,10 +1262,10 @@
     ];
     const recapLabels = ["Cell", "Tissue", "Organ", "System"];
     const recapTargets = [
-      { label: "DIGESTIVE SYSTEM", answer: "System" },
-      { label: "LIVER", answer: "Organ" },
-      { label: "LIVER TISSUE", answer: "Tissue" },
-      { label: "HEPATOCYTE", answer: "Cell" }
+      { label: "One hepatocyte", answer: "Cell" },
+      { label: "Liver tissue", answer: "Tissue" },
+      { label: "The liver", answer: "Organ" },
+      { label: "Digestive system", answer: "System" }
     ];
     const zoomMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let zoomAnimationFrame = 0;
@@ -1293,7 +1300,7 @@
 
     function zoomTextWidth(text, screenSize, font = "Space Mono", weight = 700) {
       context.save();
-      context.font = `${weight} ${Math.max(sharedTextSize(screenSize, font), 13 / gameScale)}px "${font}"`;
+      context.font = `${weight} ${Math.max(screenSize, 14 / gameScale)}px "${font}"`;
       const width = context.measureText(text).width;
       context.restore();
       return width;
@@ -1302,6 +1309,21 @@
     function zoomWrapText(text, x, y, maxWidth, screenSize = 18, color = colors.ink, font = "IBM Plex Sans", weight = 400) {
       const size = Math.max(sharedTextSize(screenSize, font), 13 / gameScale);
       return drawWrappedText(text, x, y, maxWidth, size * 1.5, screenSize, color, font, weight);
+    }
+
+    function drawZoomText(text, x, y, maxWidth, size = 14, color = colors.paper, font = "IBM Plex Sans", weight = 400, alignment = "left") {
+      const actualSize = Math.max(size, 14 / gameScale);
+      const fontDefinition = `${weight} ${actualSize}px "${font}"`;
+      const lines = wrapText(text, maxWidth, fontDefinition);
+      const lineHeight = actualSize * 1.2;
+      context.save();
+      context.font = fontDefinition;
+      context.fillStyle = color;
+      context.textAlign = alignment;
+      context.textBaseline = "top";
+      lines.forEach((line, index) => context.fillText(line, x, y + index * lineHeight));
+      context.restore();
+      return lines.length * lineHeight;
     }
 
     const zoomScaleNames = ["Body", "System", "Organ", "Tissue", "Cell"];
@@ -1345,16 +1367,16 @@
         context.lineWidth = 1;
         context.strokeStyle = active ? colors.ink : colors.paper;
         context.stroke();
-        context.textAlign = "center";
-        textLine(name.toUpperCase(), x + itemWidth / 2, tracker.y + 7, 13,
-          colors.paper, "Space Mono", 700, itemWidth - 8);
+        drawZoomText(name.toUpperCase(), x + itemWidth / 2, tracker.y + 6, itemWidth - 8,
+          14, colors.paper, "Space Mono", 700, "center");
       });
       context.textAlign = "left";
+      if (!title) return layout;
 
       const card = layout.fact;
       const padding = 14;
-      const titleSize = Math.max(20, 13 / gameScale);
-      const bodySize = Math.max(16, 13 / gameScale);
+      const titleSize = Math.max(20, 14 / gameScale);
+      const bodySize = Math.max(16, 14 / gameScale);
       const textWidth = card.width - padding * 2;
       const titleFont = `700 ${titleSize}px "Space Mono"`;
       const bodyFont = `500 ${bodySize}px "IBM Plex Sans"`;
@@ -1467,18 +1489,27 @@
     }
 
     function drawZoomTag(x, y, text, width = 72 / gameScale) {
-      const height = 32 / gameScale;
+      const height = Math.max(30, 22 / gameScale);
       zoomPanel(x, y, width, height);
-      zoomTextLine(text, x + 9 / gameScale, y + 7 / gameScale, 14,
-        colors.ink, "Space Mono", 700);
+      drawZoomText(text, x + width / 2, y + 6, width - 8, 14,
+        colors.ink, "Space Mono", 700, "center");
+    }
+
+    function zoomTaskLayout(width, height) {
+      const layout = zoomLayout(width, height);
+      const leftWidth = Math.min(224, width * .34);
+      return {
+        main: { x: 0, y: layout.main.y, width: leftWidth, height: layout.main.height },
+        task: { x: leftWidth + 12, y: layout.main.y, width: width - leftWidth - 12, height: layout.main.height }
+      };
     }
 
     function bodyIllustrationLayout(width, height) {
-      const layout = zoomLayout(width, height);
-      const scale = Math.min((layout.main.width * .37 - 24) / 270, (layout.main.height - 66) / 132);
+      const layout = zoomTaskLayout(width, height);
+      const scale = Math.min((layout.main.width - 24) / 270, (layout.main.height - 70) / 132);
       return {
-        centerX: layout.main.x + layout.main.width * .19,
-        centerY: layout.main.y + layout.main.height * .45,
+        centerX: layout.main.x + layout.main.width / 2 - 22 * scale,
+        centerY: layout.main.y + layout.main.height * .47,
         scale
       };
     }
@@ -1487,8 +1518,8 @@
       let liverX = cx;
       let liverY = cy;
       if (movingLiver && zoomPhase.draggingItem === "liver"
-        && (pointerState.active || zoomPhase.keyboardFocus)) {
-        const pointer = pointerState.active
+        && (pointerState.current || zoomPhase.keyboardFocus)) {
+        const pointer = zoomPhase.selectionMode === "pointer" && pointerState.current
           ? zoomPositionFromGame(pointerState.current) : zoomPhase.keyboardCursor;
         liverX = pointer.x;
         liverY = pointer.y;
@@ -1510,17 +1541,21 @@
     }
 
     function systemTargetBounds(width, height, index) {
-      const main = zoomLayout(width, height).main;
+      const task = zoomTaskLayout(width, height).task;
       const gap = 8;
-      const gridX = main.x + main.width * .4;
-      const gridWidth = main.width - main.width * .4;
-      const itemWidth = (gridWidth - gap) / 2;
-      const itemHeight = Math.min(92, (main.height - 32 - gap) / 2);
+      const message = zoomPhase.bodySolved
+        ? "The liver is an organ in the digestive system."
+        : "Drag the liver onto the system it belongs to.";
+      const size = Math.max(16, 14 / gameScale);
+      const lines = wrapText(message, task.width - 20, `500 ${size}px "IBM Plex Sans"`).length;
+      const headerHeight = Math.max(38, lines * size * 1.2 + 12);
+      const itemWidth = (task.width - gap) / 2;
+      const itemHeight = (task.height - headerHeight - gap - 4) / 2;
       const row = Math.floor(index / 2);
       const col = index % 2;
       return {
-        x: gridX + col * (itemWidth + gap),
-        y: main.y + (main.height - itemHeight * 2 - gap) / 2 + row * (itemHeight + gap),
+        x: task.x + col * (itemWidth + gap),
+        y: task.y + headerHeight + row * (itemHeight + gap),
         width: itemWidth,
         height: itemHeight
       };
@@ -1604,31 +1639,60 @@
     }
 
     function drawBodyScale(width, height, renderedStep = zoomPhase.step) {
-      drawZoomHeader(width, height, "BODY",
-        "The liver is an organ. Find the system it belongs to.", renderedStep);
+      drawZoomHeader(width, height, null, "", renderedStep);
+      const layout = zoomTaskLayout(width, height);
       const body = bodyIllustrationLayout(width, height);
-      drawBodyIllustration(body.centerX, body.centerY, body.scale, true);
-      const systems = ["RESPIRATORY", "DIGESTIVE", "CIRCULATORY", "NERVOUS"];
+      const tray = layout.main;
+      context.strokeStyle = colors.paper;
+      context.lineWidth = 2;
+      context.strokeRect(tray.x + 8, tray.y + 16, tray.width - 16, tray.height - 32);
+      if (!zoomPhase.bodySolved && !zoomPhase.draggingItem) {
+        drawBodyIllustration(body.centerX, body.centerY, body.scale, true);
+      }
+      const message = zoomPhase.bodySolved
+        ? "The liver is an organ in the digestive system."
+        : "Drag the liver onto the system it belongs to.";
+      if (zoomPhase.bodySolved) {
+        const factHeight = systemTargetBounds(width, height, 0).y - layout.task.y - 4;
+        panel(layout.task.x, layout.task.y, layout.task.width, factHeight);
+      }
+      drawZoomText(message, layout.task.x + 10, layout.task.y + 6, layout.task.width - 20,
+        16, zoomPhase.bodySolved ? colors.ink : colors.paper);
+      const systems = ["DIGESTIVE", "RESPIRATORY", "CIRCULATORY", "NERVOUS"];
+      const cursor = zoomPhase.selectionMode === "pointer" ? pointerState.current
+        : zoomPhase.keyboardFocus ? zoomPhase.keyboardCursor : null;
       systems.forEach((system, index) => {
         const box = systemTargetBounds(width, height, index);
-        const solved = index === 1 && zoomPhase.bodySolved;
+        const solved = index === 0 && zoomPhase.bodySolved;
         zoomPanel(box.x, box.y, box.width, box.height, solved ? colors.green : colors.paper);
-        const labelSize = Math.max(13, 13 / gameScale);
+        if (zoomPhase.draggingItem === "liver" && cursor && pointInRect(cursor, box)) {
+          context.strokeStyle = colors.red;
+          context.lineWidth = 4;
+          context.strokeRect(box.x + 2, box.y + 2, box.width - 4, box.height - 4);
+        }
+        const labelSize = Math.max(16, 14 / gameScale);
         const labelFont = `700 ${labelSize}px "Space Mono"`;
-        const labelLines = wrapText(system, box.width - 8, labelFont);
+        const iconSize = Math.min(48, box.height - 12);
+        const labelX = box.x + 12 + iconSize + 8;
+        const labelLines = wrapText(system, box.width - (labelX - box.x) - 8, labelFont);
         const labelHeight = labelLines.length * labelSize * 1.15;
-        const iconSize = Math.min(34, box.height - labelHeight - 14);
-        drawSystemIcon(system, box.x + box.width / 2, box.y + 6 + iconSize / 2,
-          iconSize, solved);
+        if (solved) {
+          context.fillStyle = colors.paper;
+          context.fillRect(box.x + 12, box.y + (box.height - iconSize) / 2, iconSize, iconSize);
+          drawLiver(box.x + 12 + iconSize / 2, box.y + box.height / 2, iconSize / 300);
+        } else drawSystemIcon(system, box.x + 12 + iconSize / 2, box.y + box.height / 2, iconSize, false);
         context.save();
-        context.textAlign = "center";
+        context.textAlign = "left";
         context.textBaseline = "top";
         context.font = labelFont;
         context.fillStyle = solved ? colors.paper : colors.ink;
         labelLines.forEach((line, lineIndex) =>
-          context.fillText(line, box.x + box.width / 2, box.y + box.height - labelHeight - 4 + lineIndex * labelSize * 1.15));
+          context.fillText(line, labelX, box.y + (box.height - labelHeight) / 2 + lineIndex * labelSize * 1.15));
         context.restore();
       });
+      if (zoomPhase.draggingItem === "liver") {
+        drawBodyIllustration(body.centerX, body.centerY, body.scale, true);
+      }
     }
 
     function zoomLabelColumnWidth(main) {
@@ -1638,7 +1702,10 @@
     function drawZoomCallout(main, text, side, y, anchor) {
       const labelWidth = zoomLabelColumnWidth(main) - 8;
       const x = side === "left" ? main.x + 4 : main.x + main.width - 4;
-      const textWidth = Math.min(labelWidth, zoomTextWidth(text, 13));
+      const textWidth = Math.min(labelWidth, zoomTextWidth(text, 14));
+      const fontSize = Math.max(14, 14 / gameScale);
+      const labelLines = wrapText(text, labelWidth, `700 ${fontSize}px "Space Mono"`);
+      y = Math.min(y, main.y + main.height - labelLines.length * fontSize * 1.2 - 4);
       const lineEnd = side === "left" ? x + textWidth + 4 : x - textWidth - 4;
       context.save();
       context.strokeStyle = colors.paper;
@@ -1651,13 +1718,13 @@
       context.beginPath();
       context.arc(anchor.x, anchor.y, 3, 0, Math.PI * 2);
       context.fill();
-      context.textAlign = side === "left" ? "left" : "right";
-      textLine(text, x, y, 13, colors.paper, "Space Mono", 700, labelWidth, 16);
+      drawZoomText(text, x, y, labelWidth, 14, colors.paper, "Space Mono", 700,
+        side === "left" ? "left" : "right");
       context.restore();
     }
 
     function drawDigestiveTorso(main) {
-      const scale = Math.min((main.width - zoomLabelColumnWidth(main) * 2 - 16) / 166, (main.height - 32) / 217);
+      const scale = Math.min((main.width - 210) / 166, (main.height - 16) / 217);
       const cx = main.x + main.width / 2;
       const cy = main.y + main.height / 2;
       context.save();
@@ -1723,20 +1790,24 @@
       context.restore();
 
       const anchors = {
+        esophagus: { x: cx, y: cy - 70 * scale },
         liver: { x: cx - 28 * scale, y: cy - 35 * scale },
+        gallbladder: { x: cx - 8 * scale, y: cy - 13 * scale },
         stomach: { x: cx + 31 * scale, y: cy - 27 * scale },
         large: { x: cx + 42 * scale, y: cy + 53 * scale },
         small: { x: cx - 2 * scale, y: cy + 61 * scale }
       };
-      drawZoomCallout(main, "LIVER", "left", main.y + main.height * .25, anchors.liver);
-      drawZoomCallout(main, "SMALL INTESTINE", "left", main.y + main.height * .70, anchors.small);
+      drawZoomCallout(main, "ESOPHAGUS", "left", main.y + main.height * .06, anchors.esophagus);
+      drawZoomCallout(main, "LIVER", "left", main.y + main.height * .32, anchors.liver);
+      drawZoomCallout(main, "SMALL INTESTINE", "left", main.y + main.height * .72, anchors.small);
       drawZoomCallout(main, "STOMACH", "right", main.y + main.height * .25, anchors.stomach);
-      drawZoomCallout(main, "LARGE INTESTINE", "right", main.y + main.height * .70, anchors.large);
+      drawZoomCallout(main, "GALLBLADDER", "right", main.y + main.height * .48, anchors.gallbladder);
+      drawZoomCallout(main, "LARGE INTESTINE", "right", main.y + main.height * .72, anchors.large);
     }
 
     function drawDigestiveSystemScale(width, height, renderedStep = zoomPhase.step) {
       const layout = drawZoomHeader(width, height, "DIGESTIVE SYSTEM",
-        "Liver is in the digestive system. Cells form tissues. Tissues form organs. Organs form systems.",
+        "The liver is an organ in the digestive system. It filters blood, makes bile and stores energy.",
         renderedStep);
       drawDigestiveTorso(layout.main);
     }
@@ -1744,8 +1815,8 @@
     function liverScaleGeometry(width, height) {
       const layout = zoomLayout(width, height);
       const scale = Math.min(
-        (layout.main.width - zoomLabelColumnWidth(layout.main) * 2 - 16) / (liverShapeBounds.right - liverShapeBounds.left),
-        (layout.main.height - 32) / (liverShapeBounds.bottom - liverShapeBounds.top)
+        layout.main.width * .6 / (liverShapeBounds.right - liverShapeBounds.left),
+        (layout.main.height - 80) / (liverShapeBounds.bottom - liverShapeBounds.top)
       );
       return {
         layout,
@@ -1756,21 +1827,19 @@
     }
 
     function liverDiscoveryPoints(width, height) {
-      const { layout } = liverScaleGeometry(width, height);
-      const cx = layout.main.x + layout.main.width / 2;
-      const y = layout.main.y + 20;
+      const { cx, cy, scale } = liverScaleGeometry(width, height);
       return [
-        { x: cx - 36, y },
-        { x: cx, y },
-        { x: cx + 36, y }
+        { x: cx + 59 * scale, y: cy - 20 * scale },
+        { x: cx - 10 * scale, y: cy + 51 * scale },
+        { x: cx + 51 * scale, y: cy + 54 * scale }
       ];
     }
 
     function drawLiverCallouts(main, cx, cy, scale) {
-      drawZoomCallout(main, "LEFT LOBE", "left", main.y + main.height * .25, { x: cx - 65 * scale, y: cy - 22 * scale });
-      drawZoomCallout(main, "BLOOD VESSELS", "left", main.y + main.height * .68, { x: cx - 10 * scale, y: cy + 53 * scale });
-      drawZoomCallout(main, "RIGHT LOBE", "right", main.y + main.height * .25, { x: cx + 72 * scale, y: cy - 25 * scale });
-      drawZoomCallout(main, "GALLBLADDER", "right", main.y + main.height * .68, { x: cx + 51 * scale, y: cy + 58 * scale });
+      drawZoomCallout(main, "LEFT LOBE", "left", main.y + 3, { x: cx - 65 * scale, y: cy - 22 * scale });
+      drawZoomCallout(main, "BLOOD VESSELS", "left", main.y + main.height - 24, { x: cx - 10 * scale, y: cy + 53 * scale });
+      drawZoomCallout(main, "RIGHT LOBE", "right", main.y + 3, { x: cx + 72 * scale, y: cy - 25 * scale });
+      drawZoomCallout(main, "GALLBLADDER", "right", main.y + main.height - 24, { x: cx + 51 * scale, y: cy + 58 * scale });
     }
 
     function drawLiverScale(width, height, now, renderedStep = zoomPhase.step) {
@@ -1784,9 +1853,9 @@
       liverDiscoveryPoints(width, height).forEach((point, index) => {
         const found = zoomPhase.discovered.has(index);
         const pulse = zoomMotionQuery.matches ? 0 : (Math.sin(now / 220) + 1) / 2;
-        const radius = 11;
+        const radius = 18;
         context.beginPath();
-        context.arc(point.x, point.y, radius + pulse * 3, 0, Math.PI * 2);
+        context.arc(point.x, point.y, radius + pulse * 4, 0, Math.PI * 2);
         context.strokeStyle = found ? colors.green : colors.paper;
         context.lineWidth = 2;
         context.stroke();
@@ -1799,7 +1868,8 @@
         context.stroke();
         context.textAlign = "center";
         context.textBaseline = "middle";
-        textLine(String(index + 1), point.x, point.y, 13, colors.paper, "Space Mono", 700, radius * 2, 0, "middle");
+        drawZoomText(String(index + 1), point.x, point.y - Math.max(14, 14 / gameScale) / 2,
+          radius * 2, 14, colors.paper, "Space Mono", 700, "center");
         context.textAlign = "left";
       });
     }
@@ -1855,7 +1925,7 @@
 
     function drawLiverTissueScale(width, height, renderedStep = zoomPhase.step) {
       const layout = drawZoomHeader(width, height, "LIVER TISSUE",
-        "Hepatocytes are the main liver cells. Thousands of hepatocytes form liver tissue.", renderedStep);
+        "Thousands of hepatocytes form liver tissue. Cells group into tissues.", renderedStep);
       const main = layout.main;
       const cx = main.x + main.width / 2;
       const cy = main.y + main.height / 2;
@@ -1939,86 +2009,89 @@
       context.stroke();
     }
 
-    function recapGroupBounds(width, height, index) {
-      const layout = zoomLayout(width, height);
-      const gap = 6;
-      const inset = 4;
-      const itemWidth = (layout.main.width - inset * 2 - gap * 3) / 4;
-      return {
-        x: layout.main.x + inset + index * (itemWidth + gap),
-        y: layout.main.y + Math.max(100, layout.main.height - 108),
-        width: itemWidth,
-        height: 102
-      };
-    }
-
     function recapTargetBounds(width, height, index) {
-      const group = recapGroupBounds(width, height, index);
+      const task = zoomTaskLayout(width, height).task;
+      const top = task.y + 46;
+      const gap = 4;
+      const itemHeight = (task.height - 50 - gap * 3) / 4;
       return {
-        x: group.x,
-        y: group.y,
-        width: group.width,
-        height: 60
+        x: task.x,
+        y: top + index * (itemHeight + gap),
+        width: task.width,
+        height: itemHeight
       };
     }
 
     function recapChipBounds(width, height, index) {
-      const group = recapGroupBounds(width, height, index);
+      const task = zoomTaskLayout(width, height).task;
+      const gap = 6;
+      const itemWidth = (task.width - gap * 3) / 4;
       return {
-        x: group.x,
-        y: group.y + 64,
-        width: group.width,
+        x: task.x + index * (itemWidth + gap),
+        y: task.y,
+        width: itemWidth,
         height: 38
       };
     }
 
+    function drawRecapThumbnail(index, cx, cy, size) {
+      if (index === 0) drawZoomHexCell(cx, cy, size * .42);
+      else if (index === 1) {
+        [-1, 1].forEach(row => [-1, 1].forEach(col =>
+          drawZoomHexCell(cx + col * size * .21, cy + row * size * .21, size * .22)));
+      } else if (index === 2) drawLiver(cx, cy, size / 290);
+      else drawSystemIcon("DIGESTIVE", cx, cy, size, false);
+    }
+
     function drawHepatocyteScale(width, height, renderedStep = zoomPhase.step) {
-      const layout = drawZoomHeader(width, height, "HEPATOCYTE",
-        "Match each word to its zoom view. Hepatitis B targets liver cells.", renderedStep);
+      drawZoomHeader(width, height, null, "", renderedStep);
+      const layout = zoomTaskLayout(width, height);
       const main = layout.main;
       const cellX = main.x + main.width / 2;
-      const cellY = main.y + 34;
-      drawZoomHexCell(cellX, cellY, 30);
-      zoomCenteredTextLine("HEPATOCYTE", cellX, cellY + 33,
-        16, colors.paper, "Space Mono", 700);
+      const cellY = main.y + main.height / 2;
+      const cellRadius = Math.min((main.width - 24) / 1.732, (main.height - 24) / 2);
+      drawHepatocyte(cellX, cellY, cellRadius, { showLabels: false });
       recapTargets.forEach((target, index) => {
         const box = recapTargetBounds(width, height, index);
-        const group = recapGroupBounds(width, height, index);
         const matched = zoomPhase.assignments.has(target.answer);
-        zoomPanel(group.x, group.y, group.width, group.height);
+        zoomPanel(box.x, box.y, box.width, box.height, colors.paper);
         context.beginPath();
-        context.roundRect(box.x + 4, box.y + 3,
-          box.width - 8, box.height - 6, 7);
-        context.fillStyle = matched ? colors.green : colors.paper;
-        context.fill();
-        context.setLineDash([5 / gameScale, 4 / gameScale]);
-        context.lineWidth = 2 / gameScale;
-        context.strokeStyle = matched ? colors.paper : colors.green;
+        context.roundRect(box.x + 3, box.y + 3, box.width - 6, box.height - 6, 7);
+        context.setLineDash([5, 4]);
+        context.lineWidth = 2;
+        context.strokeStyle = colors.green;
         context.stroke();
         context.setLineDash([]);
-        context.save();
-        context.textAlign = "center";
-        const labelSize = Math.max(13, 13 / gameScale);
-        textLine(target.label, box.x + box.width / 2, box.y + 5, 13,
-          matched ? colors.paper : colors.green, "Space Mono", 700, box.width - 10, labelSize * 1.15);
-        textLine(matched ? "MATCHED" : "DROP HERE", box.x + box.width / 2,
-          box.y + box.height - labelSize - 5, 13,
-          matched ? colors.paper : colors.ink, "IBM Plex Sans", 700, box.width - 8);
-        context.restore();
+        const iconSize = Math.min(32, box.height - 10);
+        drawRecapThumbnail(index, box.x + 26, box.y + box.height / 2, iconSize);
+        const captionSize = Math.max(14, 14 / gameScale);
+        const captionWidth = box.width - 165;
+        const lines = wrapText(target.label, captionWidth, `600 ${captionSize}px "IBM Plex Sans"`);
+        drawZoomText(target.label, box.x + 50, box.y + (box.height - lines.length * captionSize * 1.2) / 2,
+          captionWidth, 14, colors.ink, "IBM Plex Sans", 600);
+        if (matched) {
+          const chipWidth = 100;
+          const chipHeight = Math.min(34, box.height - 6);
+          const chipX = box.x + box.width - chipWidth - 8;
+          const chipY = box.y + (box.height - chipHeight) / 2;
+          zoomPanel(chipX, chipY, chipWidth, chipHeight, colors.green);
+          drawZoomText(target.answer.toUpperCase(), chipX + chipWidth / 2, chipY + 7, chipWidth - 8,
+            14, colors.paper, "Space Mono", 700, "center");
+        }
       });
       recapLabels.forEach((label, index) => {
         if (zoomPhase.assignments.has(label)) return;
         const box = recapChipBounds(width, height, index);
         const dragging = zoomPhase.draggingItem === label;
-        const pointer = pointerState.active ? zoomPositionFromGame(pointerState.current)
+        const pointer = zoomPhase.selectionMode === "pointer" && pointerState.current ? zoomPositionFromGame(pointerState.current)
           : zoomPhase.keyboardFocus ? zoomPhase.keyboardCursor : null;
         const x = dragging && pointer ? pointer.x - box.width / 2 : box.x;
         const y = dragging && pointer ? pointer.y - box.height / 2 : box.y;
         zoomPanel(x, y, box.width, box.height, colors.paper);
         context.save();
         context.textAlign = "center";
-        textLine(label.toUpperCase(), x + box.width / 2, y + 9,
-          13, colors.ink, "Space Mono", 700, box.width - 8);
+        drawZoomText(label.toUpperCase(), x + box.width / 2, y + 9, box.width - 8,
+          14, colors.ink, "Space Mono", 700, "center");
         context.restore();
       });
       if (zoomPhase.keyboardFocus) {
@@ -3829,14 +3902,15 @@
     function handleZoomDrop(position) {
       const item = zoomPhase.draggingItem;
       zoomPhase.draggingItem = null;
+      zoomPhase.selectionMode = null;
       if (!item) return;
       if (zoomPhase.step === 0 && item === "liver") {
-        const target = systemTargetBounds(PHASE_WIDTH, PHASE_HEIGHT, 1);
+        const target = systemTargetBounds(PHASE_WIDTH, PHASE_HEIGHT, 0);
         if (pointInRect(position, target)) {
           zoomPhase.bodySolved = true;
           zoomPhase.hint = "Correct. Liver is in the digestive system.";
         } else {
-          zoomPhase.hint = "Not quite, try again. Find the system that helps digest food.";
+          zoomPhase.hint = "Not quite. Hint: this system helps digest food.";
         }
       } else if (zoomPhase.step === 4 && recapLabels.includes(item)) {
         const targetIndex = recapTargets.findIndex((target, index) =>
@@ -3844,6 +3918,7 @@
         );
         if (targetIndex >= 0 && recapTargets[targetIndex].answer === item) {
           zoomPhase.assignments.set(item, targetIndex);
+          if (zoomRecapComplete()) state.badges.add(0);
           zoomPhase.hint = zoomRecapComplete()
             ? "Hepatitis B is a virus that targets these exact cells."
             : "Correct. Now match another label.";
@@ -3857,14 +3932,16 @@
 
     function startZoomDragAt(position) {
       if (zoomPhase.transition) return;
-      if (zoomPhase.step === 0 && pointInRect(position, bodyLiverBounds(PHASE_WIDTH, PHASE_HEIGHT))) {
+      if (zoomPhase.step === 0 && !zoomPhase.bodySolved
+        && pointInRect(position, bodyLiverBounds(PHASE_WIDTH, PHASE_HEIGHT))) {
         zoomPhase.draggingItem = "liver";
         zoomPhase.hint = "Move the liver to a system card.";
         return;
       }
       if (zoomPhase.step === 4) {
         const index = recapLabels.findIndex((label, itemIndex) =>
-          pointInRect(position, recapChipBounds(PHASE_WIDTH, PHASE_HEIGHT, itemIndex))
+          !zoomPhase.assignments.has(label)
+          && pointInRect(position, recapChipBounds(PHASE_WIDTH, PHASE_HEIGHT, itemIndex))
         );
         if (index >= 0) {
           zoomPhase.draggingItem = recapLabels[index];
@@ -3891,11 +3968,16 @@
       return true;
     }
 
-    function handleZoomCanvasPointerUp(start, end) {
+    function handleZoomCanvasPointerUp(start, end, wasSelected) {
       const zoomStart = start ? zoomPositionFromGame(start) : null;
       const zoomEnd = zoomPositionFromGame(end);
       if (zoomPhase.draggingItem) {
-        handleZoomDrop(zoomEnd);
+        const moved = zoomStart && Math.hypot(zoomStart.x - zoomEnd.x, zoomStart.y - zoomEnd.y) > 8;
+        if (wasSelected || moved) handleZoomDrop(zoomEnd);
+        else {
+          liveMessage.textContent = `Selected ${zoomPhase.draggingItem}. Select its destination.`;
+          draw();
+        }
         return;
       }
       if (zoomPhase.step === 2 && zoomStart
@@ -3912,6 +3994,7 @@
       }
       startZoomDragAt(point);
       if (zoomPhase.draggingItem) {
+        zoomPhase.selectionMode = "keyboard";
         zoomPhase.hint = `Selected ${zoomPhase.draggingItem.toLowerCase()}. Arrows move it. Enter drops it.`;
         liveMessage.textContent = zoomPhase.hint;
         draw();
@@ -3965,6 +4048,7 @@
       } else if (event.key === "Escape" && zoomPhase.draggingItem) {
         event.preventDefault();
         zoomPhase.draggingItem = null;
+        zoomPhase.selectionMode = null;
         zoomPhase.hint = "Selection cleared. Choose a label or liver to try again.";
         liveMessage.textContent = zoomPhase.hint;
         updateInterface();
@@ -4057,7 +4141,8 @@
         actionNote.textContent = "You earned all six badges. Great work, Lab Defender.";
         actionButton.textContent = "Play again";
       } else if (state.phase === 0) {
-        actionNote.textContent = zoomPhase.hint.startsWith("Not quite") ? zoomPhase.hint : "";
+        actionNote.textContent = zoomPhase.hint.startsWith("Not quite")
+          || (zoomPhase.step === 4 && zoomRecapComplete()) ? zoomPhase.hint : "";
         actionButton.textContent = zoomPhase.step === 4 ? "Continue" : "Zoom in";
       } else if (state.phase === 1) {
         const complete = hepatocyteBuild.placed.size === hepatocytePartIds.length;
@@ -4152,6 +4237,7 @@
       zoomPhase.discovered.clear();
       zoomPhase.assignments.clear();
       zoomPhase.draggingItem = null;
+      zoomPhase.selectionMode = null;
       zoomPhase.transition = null;
       zoomPhase.animationPausedAt = null;
       zoomPhase.hint = "About 2 minutes. Drag liver to its system.";
@@ -4337,31 +4423,36 @@
       pointerState.current = pointerState.start;
       canvas.setPointerCapture(event.pointerId);
       if (state.screen === "phase" && state.phase === 0 && !state.paused) {
+        pointerState.zoomWasSelected = Boolean(zoomPhase.draggingItem);
         zoomPhase.keyboardCursor = zoomPositionFromGame(pointerState.start);
         zoomPhase.keyboardFocus = document.activeElement === canvas;
-        startZoomDragAt(zoomPhase.keyboardCursor);
+        if (!pointerState.zoomWasSelected) {
+          startZoomDragAt(zoomPhase.keyboardCursor);
+          if (zoomPhase.draggingItem) zoomPhase.selectionMode = "pointer";
+        }
         draw();
       }
     });
     canvas.addEventListener("pointermove", (event) => {
       pointerState.current = screenToGame(event.clientX, event.clientY);
-      if (pointerState.active && state.screen === "phase" && state.phase === 0) draw();
+      if ((pointerState.active || zoomPhase.selectionMode === "pointer")
+        && state.screen === "phase" && state.phase === 0) draw();
     });
     canvas.addEventListener("pointerup", (event) => {
       pointerState.current = screenToGame(event.clientX, event.clientY);
       const start = pointerState.start;
       if (state.screen === "phase" && state.phase === 0 && !state.paused) {
-        handleZoomCanvasPointerUp(start, pointerState.current);
+        handleZoomCanvasPointerUp(start, pointerState.current, pointerState.zoomWasSelected);
       }
       pointerState.active = false;
       pointerState.start = null;
-      zoomPhase.draggingItem = null;
       if (state.screen === "phase" && state.phase === 0) draw();
     });
     canvas.addEventListener("pointercancel", () => {
       pointerState.active = false;
       pointerState.start = null;
       zoomPhase.draggingItem = null;
+      zoomPhase.selectionMode = null;
       draw();
     });
     canvas.addEventListener("keydown", handleZoomKeyboard);
