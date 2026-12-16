@@ -339,7 +339,9 @@
       background: var(--paper);
       box-shadow: 3px 3px 0 var(--ink);
       color: var(--ink);
-      white-space: nowrap;
+      font-size: max(18px, calc(18px / var(--scene-scale)));
+      line-height: 1.35;
+      white-space: normal;
     }
     #game-container.phase-two-active .primary-button {
       min-height: max(64px, calc(60px / var(--scene-scale)));
@@ -895,7 +897,7 @@
 
     const phases = [
       { title: "Zoom In", tag: "PHASE 1", badge: "Zoom Explorer", fact: "Cells group into tissues, tissues group into organs, and organs group into systems.", clue: "This phase takes about 2 minutes. Drag the liver onto the system it belongs to." },
-      { title: "Build a Hepatocyte", tag: "PHASE 2", badge: "Cell Builder", fact: "Hepatocytes are the main working cells in the liver.", clue: "This phase takes about 2 minutes. Place each cell part where it belongs." },
+      { title: "Build a Hepatocyte", tag: "PHASE 2", badge: "Cell Builder", fact: "Hepatocytes are the main working cells in the liver.", clue: "This phase takes about 3 minutes. Place each organelle in its zone." },
       { title: "Transmission Triage", tag: "PHASE 3", badge: "Risk Spotter", fact: "Hepatitis B spreads through blood and some body fluids.", clue: "This phase takes about 2 minutes. Sort each situation by its risk." },
       { title: "Liver Tissue Defense", tag: "PHASE 4", badge: "Cell Defender", fact: "Immune cells help the body find and respond to infections.", clue: "This phase takes about 6 minutes. Protect liver tissue through four waves." },
       { title: "Tissue Inspector", tag: "PHASE 5", fact: "Tissue is a group of similar cells working together.", clue: "Clue: look for how cells connect and share a job." },
@@ -933,10 +935,34 @@
       animationPausedAt: null
     };
     const hepatocyteParts = [
-      { id: "membrane", label: "CELL MEMBRANE", function: "The Gatekeeper: controls what enters and leaves the cell." },
-      { id: "nucleus", label: "NUCLEUS", function: "Control Centre: holds DNA and the cell's instructions." },
-      { id: "mitochondria", label: "MITOCHONDRIA", function: "Power Plants: release energy for cell jobs." },
-      { id: "cytoplasm", label: "CYTOPLASM", function: "Workspace: jelly-like fluid for organelles." }
+      {
+        id: "membrane",
+        label: "CELL MEMBRANE",
+        role: "THE GATEKEEPER",
+        function: "The Gatekeeper: Controls what enters and leaves the cell.",
+        hint: "Look for the outer edge of the cell."
+      },
+      {
+        id: "nucleus",
+        label: "NUCLEUS",
+        role: "CONTROL CENTRE",
+        function: "Control Centre: Holds DNA, the cell's instructions.",
+        hint: "The control centre sits near the middle."
+      },
+      {
+        id: "mitochondria",
+        label: "MITOCHONDRIA",
+        role: "POWER PLANTS",
+        function: "Power Plants: Release energy for the cell.",
+        hint: "Power plants work next to the control centre."
+      },
+      {
+        id: "cytoplasm",
+        label: "CYTOPLASM",
+        role: "THE WORKSPACE",
+        function: "The Workspace: Jelly-like fluid where jobs get done and organelles sit.",
+        hint: "Think of the fluid that fills the whole cell."
+      }
     ];
     const hepatocytePartIds = hepatocyteParts.map((part) => part.id);
     const hepatocyteBuild = {
@@ -945,9 +971,10 @@
       pointer: null,
       keyboardCursor: { x: 700, y: 180 },
       keyboardFocus: false,
-      hint: "About 2 minutes. Drag each part to its place.",
+      hint: "About 3 minutes. Drag each organelle to its dashed outline.",
       lastPlaced: null,
       bounce: null,
+      placementStartedAt: null,
       activationStartedAt: null,
       activationScale: 1,
       animationPausedAt: null
@@ -1669,130 +1696,379 @@
       }
     }
 
+    function traceRoundedHexagon(cx, cy, radius, cornerRadius = 12 / gameScale) {
+      const vertices = Array.from({ length: 6 }, (_, index) => {
+        const angle = Math.PI / 3 * index - Math.PI / 6;
+        return { x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius };
+      });
+      const corner = Math.min(cornerRadius, radius * .16);
+      const corners = vertices.map((vertex, index) => {
+        const previous = vertices[(index + vertices.length - 1) % vertices.length];
+        const next = vertices[(index + 1) % vertices.length];
+        const previousLength = Math.hypot(previous.x - vertex.x, previous.y - vertex.y);
+        const nextLength = Math.hypot(next.x - vertex.x, next.y - vertex.y);
+        return {
+          vertex,
+          before: {
+            x: vertex.x + (previous.x - vertex.x) * corner / previousLength,
+            y: vertex.y + (previous.y - vertex.y) * corner / previousLength
+          },
+          after: {
+            x: vertex.x + (next.x - vertex.x) * corner / nextLength,
+            y: vertex.y + (next.y - vertex.y) * corner / nextLength
+          }
+        };
+      });
+      context.beginPath();
+      context.moveTo(corners[0].before.x, corners[0].before.y);
+      corners.forEach((point, index) => {
+        context.quadraticCurveTo(point.vertex.x, point.vertex.y, point.after.x, point.after.y);
+        const next = corners[(index + 1) % corners.length];
+        context.lineTo(next.before.x, next.before.y);
+      });
+      context.closePath();
+    }
+
+    function hepatocyteLayout(cell) {
+      const radius = cell.radius;
+      return {
+        nucleus: { x: cell.x, y: cell.y - radius * .1, radius: radius * .22 },
+        mitochondria: [
+          { x: cell.x - radius * .4, y: cell.y + radius * .08, angle: -.45 },
+          { x: cell.x + radius * .4, y: cell.y + radius * .08, angle: .45 },
+          { x: cell.x, y: cell.y + radius * .43, angle: Math.PI / 2 }
+        ]
+      };
+    }
+
+    function withHepatocytePop(id, center, options, drawPart) {
+      let progress = null;
+      if (Number.isFinite(options.activationProgress)) {
+        progress = options.activationProgress;
+      } else if (options.placementAnimation?.id === id) {
+        const duration = zoomMotionQuery.matches ? 100 : 360;
+        progress = Math.min(1, (performance.now() - options.placementAnimation.startedAt) / duration);
+      }
+      const scale = progress === null ? 1 : 1 + Math.sin(progress * Math.PI) * .12;
+      context.save();
+      context.translate(center.x, center.y);
+      context.scale(scale, scale);
+      context.translate(-center.x, -center.y);
+      drawPart();
+      context.restore();
+    }
+
     function drawHepatocyte(cx, cy, radius, options = {}) {
       const placed = options.placedParts || new Set(hepatocytePartIds);
+      const cell = { x: cx, y: cy, radius };
+      const layout = hepatocyteLayout(cell);
+      const nucleus = layout.nucleus;
+      const mitochondria = layout.mitochondria;
       const activationScale = options.activationScale ?? 1;
-      const innerRadius = radius - 10 / gameScale;
-      const nucleus = { x: cx, y: cy - 26 / gameScale, radius: 18 / gameScale };
-      const mitochondria = { x: cx + 24 / gameScale, y: cy };
-      const cytoplasm = { x: cx - 24 / gameScale, y: cy };
-      const cytoplasmTarget = {
-        x: cytoplasm.x - 22 / gameScale,
-        y: cytoplasm.y - 22 / gameScale,
-        width: 44 / gameScale,
-        height: 44 / gameScale
-      };
+      const showLabels = options.showLabels !== false;
+      const lineWidth = 2 / gameScale;
 
       context.save();
+      context.textAlign = "center";
       context.translate(cx, cy);
       context.scale(activationScale, activationScale);
       context.translate(-cx, -cy);
 
-      traceCellHexagon(cx, cy, radius - 2 / gameScale);
-      const activeCell = placed.size === hepatocytePartIds.length;
-      context.fillStyle = placed.has("cytoplasm")
-        ? activeCell ? colors.green : colors.paper
-        : colors.ink;
-      context.fill();
-      context.strokeStyle = colors.paper;
-      context.lineWidth = 2 / gameScale;
-      context.stroke();
-
-      if (placed.has("membrane")) {
-        traceCellHexagon(cx, cy, radius - 2 / gameScale);
-        traceCellHexagon(cx, cy, innerRadius);
-        context.fillStyle = colors.green;
-        context.fill("evenodd");
+      const drawCellBase = () => {
+        traceRoundedHexagon(cx, cy, radius - lineWidth);
+        context.fillStyle = placed.has("cytoplasm") ? colors.paper : colors.ink;
+        context.fill();
         context.strokeStyle = colors.ink;
-        context.lineWidth = 2 / gameScale;
-        traceCellHexagon(cx, cy, radius - 2 / gameScale);
+        context.lineWidth = lineWidth;
         context.stroke();
-        traceCellHexagon(cx, cy, innerRadius);
-        context.stroke();
+      };
+      if (placed.has("cytoplasm")) {
+        withHepatocytePop("cytoplasm", cell, options, drawCellBase);
       } else {
-        traceCellHexagon(cx, cy, innerRadius);
-        context.strokeStyle = colors.green;
-        context.lineWidth = 3 / gameScale;
-        context.setLineDash([6 / gameScale, 5 / gameScale]);
-        context.stroke();
-        context.setLineDash([]);
+        drawCellBase();
       }
 
       if (placed.has("cytoplasm")) {
-        zoomTextLine("CYTO", cx - radius * .22, cy + radius * .02, 14,
-          activeCell ? colors.paper : colors.ink, "Space Mono", 700);
+        withHepatocytePop("cytoplasm", cell, options, () => {
+          const ribosomes = [
+            [-.52, -.24], [-.36, -.42], [-.18, -.56], [.16, -.56], [.38, -.4],
+            [.54, -.2], [-.59, .04], [-.42, .2], [-.22, .34], [.23, .27],
+            [.45, .13], [.57, .38], [-.35, .58], [-.08, .68], [.26, .58]
+          ];
+          context.fillStyle = colors.green;
+          ribosomes.forEach(([x, y]) => {
+            context.beginPath();
+            context.arc(cx + radius * x, cy + radius * y, 2 / gameScale, 0, Math.PI * 2);
+            context.fill();
+          });
+          context.strokeStyle = colors.green;
+          context.lineWidth = lineWidth;
+          [[-.48, -.06, -.41, -.1], [.38, -.05, .46, -.09], [-.12, .48, -.04, .45], [.38, .48, .45, .45]]
+            .forEach(([x1, y1, x2, y2]) => {
+              context.beginPath();
+              context.moveTo(cx + radius * x1, cy + radius * y1);
+              context.lineTo(cx + radius * x2, cy + radius * y2);
+              context.stroke();
+            });
+        });
+        if (showLabels) {
+          zoomTextLine("CYTOPLASM", cx - radius * .48, cy + radius * .49, 14, colors.ink, "Space Mono", 700);
+        }
       } else {
-        context.beginPath();
-        context.roundRect(cytoplasmTarget.x, cytoplasmTarget.y, cytoplasmTarget.width, cytoplasmTarget.height, 8 / gameScale);
-        context.setLineDash([5 / gameScale, 4 / gameScale]);
+        traceRoundedHexagon(cx, cy, radius * .78);
+        context.setLineDash([6 / gameScale, 5 / gameScale]);
         context.strokeStyle = colors.green;
-        context.lineWidth = 2 / gameScale;
+        context.lineWidth = lineWidth;
         context.stroke();
         context.setLineDash([]);
+        if (showLabels) {
+          zoomTextLine("CYTOPLASM", cx - radius * .48, cy + radius * .49, 14, colors.green, "Space Mono", 700);
+        }
       }
 
-      if (placed.has("nucleus")) {
-        context.beginPath();
-        context.arc(nucleus.x, nucleus.y, nucleus.radius, 0, Math.PI * 2);
-        context.fillStyle = colors.green;
-        context.fill();
-        context.strokeStyle = colors.ink;
-        context.lineWidth = 2 / gameScale;
-        context.stroke();
-        zoomTextLine("DNA", nucleus.x, nucleus.y - 7 / gameScale, 14, colors.paper, "Space Mono", 700);
+      if (placed.has("membrane")) {
+        withHepatocytePop("membrane", cell, options, () => {
+          [radius - 2 / gameScale, radius - 13 / gameScale].forEach((ringRadius) => {
+            traceRoundedHexagon(cx, cy, ringRadius);
+            context.strokeStyle = colors.ink;
+            context.lineWidth = 6 / gameScale;
+            context.stroke();
+            traceRoundedHexagon(cx, cy, ringRadius);
+            context.strokeStyle = colors.green;
+            context.lineWidth = 4 / gameScale;
+            context.stroke();
+          });
+          const channels = [
+            { x: -.65, y: -.58, angle: -.52, receptor: false },
+            { x: .65, y: -.58, angle: .52, receptor: false },
+            { x: -.68, y: .44, angle: .52, receptor: true },
+            { x: .68, y: .44, angle: -.52, receptor: true }
+          ];
+          channels.forEach(({ x, y, angle, receptor }) => {
+            context.save();
+            context.translate(cx + radius * x, cy + radius * y);
+            context.rotate(angle);
+            context.fillStyle = colors.paper;
+            context.strokeStyle = colors.ink;
+            context.lineWidth = lineWidth;
+            if (receptor) {
+              context.beginPath();
+              context.arc(0, 0, 7 / gameScale, 0, Math.PI * 2);
+              context.fill();
+              context.stroke();
+              context.beginPath();
+              context.arc(0, 0, 2 / gameScale, 0, Math.PI * 2);
+              context.fillStyle = colors.green;
+              context.fill();
+            } else {
+              context.beginPath();
+              context.roundRect(-5 / gameScale, -11 / gameScale, 10 / gameScale, 22 / gameScale, 2 / gameScale);
+              context.fill();
+              context.stroke();
+              context.fillStyle = colors.green;
+              context.fillRect(-2 / gameScale, -6 / gameScale, 4 / gameScale, 12 / gameScale);
+            }
+            context.restore();
+          });
+        });
+        if (showLabels) {
+          zoomTextLine("CELL MEMBRANE", cx, cy - radius * .63, 14, colors.green, "Space Mono", 700);
+        }
       } else {
-        context.beginPath();
-        context.arc(nucleus.x, nucleus.y, nucleus.radius, 0, Math.PI * 2);
-        context.setLineDash([5 / gameScale, 4 / gameScale]);
+        traceRoundedHexagon(cx, cy, radius - 2 / gameScale);
+        context.setLineDash([6 / gameScale, 5 / gameScale]);
         context.strokeStyle = colors.green;
-        context.lineWidth = 2 / gameScale;
+        context.lineWidth = lineWidth;
         context.stroke();
         context.setLineDash([]);
+        if (showLabels) {
+          zoomTextLine("CELL MEMBRANE", cx, cy - radius * .63, 14, colors.green, "Space Mono", 700);
+        }
       }
 
       if (placed.has("mitochondria")) {
-        drawCellMitochondrion(mitochondria.x, mitochondria.y, 30 / gameScale, 18 / gameScale, colors.green);
-        zoomTextLine("M", mitochondria.x - 4 / gameScale, mitochondria.y - 7 / gameScale, 14, colors.paper, "Space Mono", 700);
+        withHepatocytePop("mitochondria", cell, options, () => {
+          mitochondria.forEach((spot) => {
+            const width = radius * .34;
+            const height = radius * .15;
+            context.save();
+            context.translate(spot.x, spot.y);
+            context.rotate(spot.angle);
+            context.beginPath();
+            context.roundRect(-width / 2, -height / 2, width, height, height / 2);
+            context.fillStyle = colors.green;
+            context.fill();
+            context.strokeStyle = colors.ink;
+            context.lineWidth = lineWidth;
+            context.stroke();
+            context.strokeStyle = colors.paper;
+            context.lineWidth = lineWidth;
+            for (let fold = 0; fold < 4; fold += 1) {
+              const y = -height * .3 + fold * height * .2;
+              context.beginPath();
+              context.moveTo(-width * .3, y);
+              context.lineTo(-width * .12, y - height * .16);
+              context.lineTo(width * .06, y + height * .12);
+              context.lineTo(width * .23, y - height * .12);
+              context.lineTo(width * .32, y);
+              context.stroke();
+            }
+            context.restore();
+          });
+        });
+        if (showLabels) {
+          zoomTextLine("MITOCHONDRIA x3", cx, cy + radius * .72, 14, colors.green, "Space Mono", 700);
+        }
       } else {
-        context.beginPath();
-        context.roundRect(
-          mitochondria.x - 22 / gameScale,
-          mitochondria.y - 22 / gameScale,
-          44 / gameScale,
-          44 / gameScale,
-          22 / gameScale
-        );
-        context.setLineDash([5 / gameScale, 4 / gameScale]);
-        context.strokeStyle = colors.green;
-        context.lineWidth = 2 / gameScale;
-        context.stroke();
-        context.setLineDash([]);
+        mitochondria.forEach(({ x, y, angle }) => {
+          context.save();
+          context.translate(x, y);
+          context.rotate(angle);
+          context.beginPath();
+          context.roundRect(-radius * .19, -radius * .09, radius * .38, radius * .18, radius * .09);
+          context.setLineDash([5 / gameScale, 4 / gameScale]);
+          context.strokeStyle = colors.green;
+          context.lineWidth = lineWidth;
+          context.stroke();
+          context.setLineDash([]);
+          context.restore();
+        });
+        if (showLabels) {
+          zoomTextLine("MITOCHONDRIA x3", cx, cy + radius * .72, 14, colors.green, "Space Mono", 700);
+        }
       }
 
-      if (options.showLabels !== false) {
-        context.textAlign = "center";
-        context.textAlign = "left";
-        zoomTextLine("MEMBRANE", cx + radius + 5 / gameScale, cy - 8 / gameScale, 14, colors.paper, "Space Mono", 700);
-        context.textAlign = "left";
+      if (placed.has("nucleus")) {
+        withHepatocytePop("nucleus", nucleus, options, () => {
+          context.beginPath();
+          context.arc(nucleus.x, nucleus.y, nucleus.radius, 0, Math.PI * 2);
+          context.fillStyle = colors.green;
+          context.fill();
+          context.strokeStyle = colors.ink;
+          context.lineWidth = lineWidth;
+          context.stroke();
+          context.beginPath();
+          context.arc(nucleus.x, nucleus.y, nucleus.radius * .78, 0, Math.PI * 2);
+          context.strokeStyle = colors.paper;
+          context.lineWidth = lineWidth;
+          context.stroke();
+          for (let pore = 0; pore < 8; pore += 1) {
+            const angle = Math.PI * 2 * pore / 8;
+            context.beginPath();
+            context.arc(
+              nucleus.x + Math.cos(angle) * nucleus.radius * .89,
+              nucleus.y + Math.sin(angle) * nucleus.radius * .89,
+              2.5 / gameScale,
+              0,
+              Math.PI * 2
+            );
+            context.fillStyle = colors.paper;
+            context.fill();
+            context.strokeStyle = colors.ink;
+            context.lineWidth = lineWidth;
+            context.stroke();
+          }
+          context.beginPath();
+          context.arc(nucleus.x + nucleus.radius * .13, nucleus.y + nucleus.radius * .18, nucleus.radius * .2, 0, Math.PI * 2);
+          context.fillStyle = colors.ink;
+          context.fill();
+          context.strokeStyle = colors.paper;
+          context.lineWidth = lineWidth;
+          [-.33, .38].forEach((offset) => {
+            context.beginPath();
+            context.moveTo(nucleus.x - nucleus.radius * .42, nucleus.y + nucleus.radius * offset);
+            context.quadraticCurveTo(
+              nucleus.x - nucleus.radius * .1,
+              nucleus.y + nucleus.radius * (offset - .16),
+              nucleus.x + nucleus.radius * .18,
+              nucleus.y + nucleus.radius * offset
+            );
+            context.quadraticCurveTo(
+              nucleus.x + nucleus.radius * .34,
+              nucleus.y + nucleus.radius * (offset + .14),
+              nucleus.x + nucleus.radius * .43,
+              nucleus.y + nucleus.radius * (offset - .02)
+            );
+            context.stroke();
+          });
+        });
+        if (showLabels) {
+          zoomTextLine("NUCLEUS", nucleus.x, nucleus.y - nucleus.radius - 6 / gameScale, 14, colors.green, "Space Mono", 700);
+        }
+      } else {
+        context.beginPath();
+        context.arc(nucleus.x, nucleus.y, nucleus.radius, 0, Math.PI * 2);
+        context.setLineDash([5 / gameScale, 4 / gameScale]);
+        context.strokeStyle = colors.green;
+        context.lineWidth = lineWidth;
+        context.stroke();
+        context.setLineDash([]);
+        if (showLabels) {
+          zoomTextLine("NUCLEUS", nucleus.x, nucleus.y - nucleus.radius - 6 / gameScale, 14, colors.green, "Space Mono", 700);
+        }
       }
+
+      if (options.placementAnimation && Number.isFinite(options.placementProgress)) {
+        const progress = options.placementProgress;
+        context.save();
+        context.globalAlpha = 1 - progress * .65;
+        context.strokeStyle = options.placementAnimation.id === "cytoplasm" ? colors.green : colors.paper;
+        context.lineWidth = lineWidth;
+        if (options.placementAnimation.id === "membrane") {
+          traceRoundedHexagon(cx, cy, radius + (5 + progress * 5) / gameScale);
+          context.stroke();
+        } else if (options.placementAnimation.id === "cytoplasm") {
+          traceRoundedHexagon(cx, cy, radius * .78 + (4 + progress * 5) / gameScale);
+          context.stroke();
+        } else if (options.placementAnimation.id === "nucleus") {
+          context.beginPath();
+          context.arc(nucleus.x, nucleus.y, nucleus.radius + (4 + progress * 5) / gameScale, 0, Math.PI * 2);
+          context.stroke();
+        } else {
+          mitochondria.forEach((spot) => {
+            context.save();
+            context.translate(spot.x, spot.y);
+            context.rotate(spot.angle);
+            const width = radius * .34 + (6 + progress * 8) / gameScale;
+            const height = radius * .15 + (4 + progress * 6) / gameScale;
+            context.beginPath();
+            context.roundRect(-width / 2, -height / 2, width, height, height / 2);
+            context.stroke();
+            context.restore();
+          });
+        }
+        context.restore();
+      } else if (Number.isFinite(options.activationProgress)) {
+        context.save();
+        context.globalAlpha = 1 - options.activationProgress * .65;
+        context.strokeStyle = colors.paper;
+        context.lineWidth = lineWidth;
+        traceRoundedHexagon(cx, cy, radius + (4 + options.activationProgress * 6) / gameScale);
+        context.stroke();
+        context.restore();
+      }
+
       context.restore();
     }
 
     function hepatocyteCellBounds(width, height) {
-      const radius = Math.min(110, height * .29);
-      return { x: width * .235, y: Math.max(230, height * .56), radius };
+      const radius = Math.min(height * .35, width * .3);
+      return { x: width * .32, y: height * .59, radius };
     }
 
     function hepatocytePartBounds(width, index) {
-      const gap = 12;
-      const left = width * .44;
-      const trayWidth = width - left - 28;
+      const gap = 14;
+      const left = width * .58;
+      const trayWidth = width - left - 24;
       const cardWidth = (trayWidth - gap) / 2;
+      const height = canvas.clientHeight || 480;
+      const cardHeight = Math.min(88, Math.max(74, (height - 150) / 2));
+      const top = Math.max(104, height * .26);
       return {
         x: left + (index % 2) * (cardWidth + gap),
-        y: 130 + Math.floor(index / 2) * 96,
+        y: top + Math.floor(index / 2) * (cardHeight + 14),
         width: cardWidth,
-        height: 84
+        height: cardHeight
       };
     }
 
@@ -1805,31 +2081,28 @@
     }
 
     function hepatocyteTargetContains(id, point, cell) {
-      const innerRadius = cell.radius - 10 / gameScale;
-      const nucleus = { x: cell.x, y: cell.y - 26 / gameScale, radius: 22 / gameScale };
-      const mitochondria = { x: cell.x + 24 / gameScale, y: cell.y };
-      const cytoplasm = { x: cell.x - 24 / gameScale, y: cell.y };
+      const layout = hepatocyteLayout(cell);
       if (id === "membrane") {
-        return pointInCellHexagon(point, cell.x, cell.y, cell.radius)
-          && !pointInCellHexagon(point, cell.x, cell.y, innerRadius);
+        return pointInCellHexagon(point, cell.x, cell.y, cell.radius - 2 / gameScale)
+          && !pointInCellHexagon(
+            point,
+            cell.x,
+            cell.y,
+            Math.max(cell.radius * .55, cell.radius - 54 / gameScale)
+          );
       }
       if (id === "nucleus") {
-        return Math.hypot(point.x - nucleus.x, point.y - nucleus.y) <= nucleus.radius;
+        return Math.hypot(point.x - layout.nucleus.x, point.y - layout.nucleus.y) <= layout.nucleus.radius + 10 / gameScale;
       }
       if (id === "mitochondria") {
-        return pointInRect(point, {
-          x: mitochondria.x - 22 / gameScale,
-          y: mitochondria.y - 22 / gameScale,
-          width: 44 / gameScale,
-          height: 44 / gameScale
-        });
+        return layout.mitochondria.some((spot) => pointInRect(point, {
+          x: spot.x - cell.radius * .4,
+          y: spot.y - cell.radius * .4,
+          width: cell.radius * .8,
+          height: cell.radius * .8
+        }));
       }
-      return pointInRect(point, {
-        x: cytoplasm.x - 22 / gameScale,
-        y: cytoplasm.y - 22 / gameScale,
-        width: 44 / gameScale,
-        height: 44 / gameScale
-      });
+      return pointInCellHexagon(point, cell.x, cell.y, cell.radius * .78);
     }
 
     function drawHepatocytePartIcon(id, cx, cy) {
@@ -1875,7 +2148,9 @@
       if (hepatocyteBuild.placed.has(part.id)) {
         zoomPanel(home.x, home.y, home.width, home.height, colors.green);
         drawHepatocytePartIcon(part.id, home.x + 34 / gameScale, home.y + home.height / 2);
-        zoomTextLine(part.label, home.x + 44 / gameScale, home.y + 31, 16, colors.paper, "Space Mono", 700);
+        const labelX = home.x + 48 / gameScale;
+        zoomTextLine(part.label, labelX, home.y + 30, 16, colors.paper, "Space Mono", 700);
+        zoomTextLine(part.role, labelX, home.y + 60, 16, colors.paper, "IBM Plex Sans", 700);
         return;
       }
       if (hepatocyteBuild.draggingItem === part.id) return;
@@ -1888,13 +2163,9 @@
       }
       zoomPanel(x, y, home.width, home.height, colors.paper);
       drawHepatocytePartIcon(part.id, x + 34 / gameScale, y + home.height / 2);
-      const labelX = x + 44 / gameScale;
-      if (part.id === "membrane") {
-        zoomTextLine("CELL", labelX, y + 10, 16, colors.ink, "Space Mono", 700);
-        zoomTextLine("MEMBRANE", labelX, y + 40, 16, colors.ink, "Space Mono", 700);
-      } else {
-        zoomTextLine(part.label, labelX, y + 31, 16, colors.ink, "Space Mono", 700);
-      }
+      const labelX = x + 48 / gameScale;
+      zoomTextLine(part.label, labelX, y + 30, 16, colors.ink, "Space Mono", 700);
+      zoomTextLine(part.role, labelX, y + 60, 16, colors.ink, "IBM Plex Sans", 700);
     }
 
     function renderBuildHepatocyte(width, height) {
@@ -1903,25 +2174,38 @@
       context.fillStyle = colors.ink;
       context.fillRect(0, 0, width, height);
       zoomPanel(20, 16, width - 40, height - 32, colors.ink);
-      zoomTextLine("PHASE 2 / BUILD A CELL", 44, 28, 16, colors.paper, "Space Mono", 700);
-      zoomTextLine("BUILD A HEPATOCYTE", 44, 62, 24, colors.paper, "Space Mono", 700);
-      const instruction = hepatocyteBuild.placed.has("cytoplasm")
-        ? "Cytoplasm is where organelles sit and cell jobs get done."
-        : hepatocyteBuild.placed.has("mitochondria")
-          ? "Hepatocytes have many mitochondria because they do many jobs."
-          : "Hepatocytes are the main liver cells. Drag each part to its place.";
-      zoomTextLine(instruction, 44, 94, 18, colors.paper, "IBM Plex Sans", 500);
+      zoomTextLine("PHASE 2 / 6", 44, 32, 16, colors.paper, "Space Mono", 700);
+      zoomTextLine("BUILD A HEPATOCYTE", width * .58, 32, 22, colors.paper, "Space Mono", 700);
+      zoomTextLine(
+        hepatocyteBuild.placed.size === hepatocytePartIds.length
+          ? "Cell complete. Continue when you are ready."
+          : "Drag each organelle to its dashed outline.",
+        width * .58,
+        64,
+        18,
+        colors.paper,
+        "IBM Plex Sans",
+        500
+      );
 
       const complete = hepatocyteBuild.placed.size === hepatocytePartIds.length;
+      const animationDuration = zoomMotionQuery.matches ? 100 : 420;
       const activationProgress = hepatocyteBuild.activationStartedAt === null
-        ? 1
-        : Math.min(1, (now - hepatocyteBuild.activationStartedAt) / (zoomMotionQuery.matches ? 100 : 420));
+        ? null
+        : Math.min(1, (now - hepatocyteBuild.activationStartedAt) / animationDuration);
       const activationScale = complete && hepatocyteBuild.activationStartedAt !== null
         ? .92 + activationProgress * .08
         : hepatocyteBuild.activationScale;
       drawHepatocyte(cell.x, cell.y, cell.radius, {
         placedParts: hepatocyteBuild.placed,
-        activationScale
+        activationScale,
+        activationProgress,
+        placementAnimation: hepatocyteBuild.lastPlaced && hepatocyteBuild.placementStartedAt !== null
+          ? { id: hepatocyteBuild.lastPlaced, startedAt: hepatocyteBuild.placementStartedAt }
+          : null,
+        placementProgress: hepatocyteBuild.placementStartedAt === null
+          ? null
+          : Math.min(1, (now - hepatocyteBuild.placementStartedAt) / (zoomMotionQuery.matches ? 100 : 360))
       });
       hepatocyteParts.forEach((part, index) => {
         if (hepatocyteBuild.draggingItem !== part.id) drawHepatocytePartCard(width, index, now);
@@ -1935,7 +2219,9 @@
         const y = pointer.y - home.height / 2;
         zoomPanel(x, y, home.width, home.height, colors.paper);
         drawHepatocytePartIcon(part.id, x + 34 / gameScale, y + home.height / 2);
-        zoomTextLine(part.label, x + 44 / gameScale, y + 31, 16, colors.ink, "Space Mono", 700);
+        const labelX = x + 48 / gameScale;
+        zoomTextLine(part.label, labelX, y + 30, 16, colors.ink, "Space Mono", 700);
+        zoomTextLine(part.role, labelX, y + 60, 16, colors.ink, "IBM Plex Sans", 700);
       }
       if (hepatocyteBuild.keyboardFocus) {
         context.strokeStyle = colors.paper;
@@ -2364,6 +2650,7 @@
       if (hepatocyteTargetContains(id, point, cell)) {
         hepatocyteBuild.placed.add(id);
         hepatocyteBuild.lastPlaced = id;
+        hepatocyteBuild.placementStartedAt = performance.now();
         hepatocyteBuild.bounce = null;
         hepatocyteBuild.hint = part.function;
         liveMessage.textContent = `${part.label} placed. ${part.function}`;
@@ -2380,18 +2667,13 @@
           };
           hepatocyteBuild.activationStartedAt = performance.now();
           hepatocyteBuild.activationScale = .92;
-          hepatocyteBuild.hint = "All four parts are in place. Your hepatocyte is active.";
-          liveMessage.textContent = "Cell Builder badge earned. The hepatocyte is active.";
+          hepatocyteBuild.hint = "Hepatocytes are very busy cells with lots of mitochondria, because they do many jobs.";
+          liveMessage.textContent = "Cell Builder badge earned. Your hepatocyte is active.";
         }
       } else {
-        const clues = {
-          membrane: "The cell membrane forms the cell's outer edge.",
-          nucleus: "The nucleus is the round control centre that holds DNA.",
-          mitochondria: "Mitochondria are small oval power plants.",
-          cytoplasm: "Cytoplasm fills the space around the organelles."
-        };
         hepatocyteBuild.lastPlaced = null;
-        hepatocyteBuild.hint = `Not quite, try again. ${clues[id]}`;
+        hepatocyteBuild.placementStartedAt = null;
+        hepatocyteBuild.hint = `Not quite, try again. Hint: ${part.hint}`;
         hepatocyteBuild.bounce = { id, startedAt: performance.now() };
         liveMessage.textContent = hepatocyteBuild.hint;
       }
@@ -2480,7 +2762,9 @@
 
     function syncHepatocyteAnimation() {
       const inactive = state.paused || document.hidden || state.screen !== "phase" || state.phase !== 1;
-      const hasAnimation = hepatocyteBuild.activationStartedAt !== null || hepatocyteBuild.bounce !== null;
+      const hasAnimation = hepatocyteBuild.activationStartedAt !== null
+        || hepatocyteBuild.placementStartedAt !== null
+        || hepatocyteBuild.bounce !== null;
       if (inactive) {
         if (hasAnimation && hepatocyteBuild.animationPausedAt === null) {
           hepatocyteBuild.animationPausedAt = performance.now();
@@ -2492,6 +2776,7 @@
       if (hepatocyteBuild.animationPausedAt !== null) {
         const pausedFor = performance.now() - hepatocyteBuild.animationPausedAt;
         if (hepatocyteBuild.activationStartedAt !== null) hepatocyteBuild.activationStartedAt += pausedFor;
+        if (hepatocyteBuild.placementStartedAt !== null) hepatocyteBuild.placementStartedAt += pausedFor;
         if (hepatocyteBuild.bounce) hepatocyteBuild.bounce.startedAt += pausedFor;
         hepatocyteBuild.animationPausedAt = null;
       }
@@ -2514,6 +2799,10 @@
         const progress = Math.min(1, (now - hepatocyteBuild.activationStartedAt) / duration);
         hepatocyteBuild.activationScale = .92 + progress * .08;
         if (progress === 1) hepatocyteBuild.activationStartedAt = null;
+      }
+      if (hepatocyteBuild.placementStartedAt !== null
+        && now - hepatocyteBuild.placementStartedAt >= (zoomMotionQuery.matches ? 100 : 360)) {
+        hepatocyteBuild.placementStartedAt = null;
       }
       if (hepatocyteBuild.bounce && now - hepatocyteBuild.bounce.startedAt >= 260) {
         hepatocyteBuild.bounce = null;
@@ -3250,6 +3539,8 @@
       tissueDefenseActions.hidden = !showingTissueActions;
       actionNote.hidden = choosingTransmissionAnswer || (inTissuePhase && !showingTissueMessage);
       actionButton.hidden = choosingTransmissionAnswer
+        || (state.screen === "phase" && state.phase === 1 && !state.paused
+          && hepatocyteBuild.placed.size !== hepatocytePartIds.length)
         || (inTissuePhase && tissueDefense.active && !state.paused && !tissueDefense.debrief && !tissueAlert);
       tissueAntiviralButton.hidden = !inTissuePhase || tissueDefense.wave !== 4 || tissueDefense.debrief;
       tissueVaccineButton.setAttribute("aria-pressed", String(tissueDefense.vaccinated));
@@ -3298,8 +3589,10 @@
         phaseLabel.textContent = "PHASE 2 OF 6";
         const complete = hepatocyteBuild.placed.size === hepatocytePartIds.length;
         const lastPlaced = hepatocyteParts.find((part) => part.id === hepatocyteBuild.lastPlaced);
-        actionNote.textContent = lastPlaced ? lastPlaced.function : hepatocyteBuild.hint;
-        actionButton.textContent = complete ? "Continue" : "Check cell";
+        actionNote.textContent = complete
+          ? "Hepatocytes are very busy cells with lots of mitochondria, because they do many jobs."
+          : lastPlaced ? lastPlaced.function : hepatocyteBuild.hint;
+        actionButton.textContent = "Continue";
       } else if (state.phase === 2) {
         phaseLabel.textContent = "PHASE 3 OF 6";
         if (transmissionTriage.complete) {
@@ -3368,7 +3661,7 @@
           ? "Mission complete" : state.phase === 0
             ? `Phase 1, Zoom In. ${zoomPhase.hint} Use arrow keys to move the focus marker and Enter or Space to select, drop or explore.`
             : state.phase === 1
-              ? `Phase 2, Build a Hepatocyte. ${hepatocyteBuild.hint} Tab to focus, Enter or Space to pick up and drop a cell part, and use arrow keys to move it.`
+              ? `Phase 2, Build a Hepatocyte. ${hepatocyteBuild.hint} Tab to focus the canvas, Enter or Space to pick up and drop an organelle, and use arrow keys to move it.`
               : state.phase === 2
                 ? `Phase 3, Transmission Triage. ${transmissionTriage.complete ? "Risk Spotter badge earned." : transmissionTriage.feedbackType ? transmissionTriage.scenarios[transmissionTriage.currentIndex].explanation : transmissionTriage.scenarios[transmissionTriage.currentIndex]?.text || "Choose a scenario answer."} Tab to focus NO RISK or BLOOD/FLUID RISK, then press Enter or Space.`
                 : state.phase === 3
@@ -3397,9 +3690,10 @@
       hepatocyteBuild.pointer = null;
       hepatocyteBuild.keyboardCursor = { x: 700, y: 180 };
       hepatocyteBuild.keyboardFocus = false;
-      hepatocyteBuild.hint = "About 2 minutes. Drag each part to its place.";
+      hepatocyteBuild.hint = "About 3 minutes. Drag each organelle to its dashed outline.";
       hepatocyteBuild.lastPlaced = null;
       hepatocyteBuild.bounce = null;
+      hepatocyteBuild.placementStartedAt = null;
       hepatocyteBuild.activationStartedAt = null;
       hepatocyteBuild.activationScale = 1;
       hepatocyteBuild.animationPausedAt = null;
