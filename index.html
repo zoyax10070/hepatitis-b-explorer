@@ -224,7 +224,7 @@
       font-size: max(14px, calc(14px / var(--game-scale, 1)));
     }
 
-    .transmission-actions {
+    .cell-defense-choices {
       display: flex;
       flex: 1 1 auto;
       min-width: 0;
@@ -232,8 +232,8 @@
       justify-content: center;
       gap: 8px;
     }
-    .transmission-actions[hidden] { display: none; }
-    .transmission-choice-button {
+    .cell-defense-choices[hidden] { display: none; }
+    .cell-defense-choice {
       flex: 1 1 0;
       min-width: 0;
       height: 30px;
@@ -243,7 +243,7 @@
       color: var(--paper);
       font: 700 max(13px, calc(13px / var(--game-scale, 1))) var(--mono);
     }
-    .transmission-choice-button.risk-choice { background: var(--red); }
+    .cell-defense-choice + .cell-defense-choice { background: var(--paper); color: var(--ink); }
     .tissue-defense-actions {
       display: flex;
       flex: 1 1 auto;
@@ -722,13 +722,13 @@
                   </div>
                   <div class="action-row">
                     <div class="tissue-defense-actions" id="tissue-defense-actions" role="group" aria-label="Liver tissue defenses" hidden="hidden">
-                      <button class="tissue-defense-button" id="tissue-vaccine-button" type="button" aria-pressed="false">VACCINE ($100)</button>
-                      <button class="tissue-defense-button" id="tissue-antibody-button" type="button" aria-pressed="false">ANTIBODY ($50)</button>
-                      <button class="tissue-defense-button" id="tissue-antiviral-button" type="button" aria-pressed="false">ANTIVIRAL THERAPY ($120)</button>
+                      <button class="tissue-defense-button" id="tissue-vaccine-button" type="button" aria-pressed="false">VACCINE</button>
+                      <button class="tissue-defense-button" id="tissue-antibody-button" type="button" aria-pressed="false">ANTIBODY</button>
+                      <button class="tissue-defense-button" id="tissue-antiviral-button" type="button" aria-pressed="false">ANTIVIRAL THERAPY</button>
                     </div>
-                    <div class="transmission-actions" id="transmission-actions" role="group" aria-label="Choose a transmission risk" hidden="hidden">
-                      <button class="transmission-choice-button" id="transmission-no-risk" type="button">NO RISK</button>
-                      <button class="transmission-choice-button risk-choice" id="transmission-risk" type="button">BLOOD/FLUID RISK</button>
+                    <div class="cell-defense-choices" id="cell-defense-choices" role="group" aria-label="Choose an answer" hidden="hidden">
+                      <button class="cell-defense-choice" id="cell-defense-answer-one" type="button"></button>
+                      <button class="cell-defense-choice" id="cell-defense-answer-two" type="button"></button>
                     </div>
                     <p class="action-note" id="action-note">A 15-minute science mission about liver cells and hepatitis B.</p>
                     <button class="primary-button" id="action-button" type="button">Start the lab</button>
@@ -809,7 +809,7 @@
     const phases = [
       { title: "Zoom In", tag: "PHASE 1", badge: "Zoom Explorer", fact: "Cells group into tissues, tissues group into organs, and organs group into systems.", clue: "This phase takes about 2 minutes. Drag the liver onto the system it belongs to." },
       { title: "Build a Hepatocyte", tag: "PHASE 2", badge: "Cell Builder", fact: "Hepatocytes are the main working cells in the liver.", clue: "This phase takes about 3 minutes. Place each organelle in its zone." },
-      { title: "Transmission Triage", tag: "PHASE 3", badge: "Risk Spotter", fact: "Hepatitis B spreads through blood and some body fluids.", clue: "This phase takes about 2 minutes. Sort each situation by its risk." },
+      { title: "Defend the Cell", tag: "PHASE 3", badge: "Cell Defender", fact: "Hepatitis B uses liver cells to make copies. Immune cells respond to infection.", clue: "Help a liver cell respond to hepatitis B." },
       { title: "Liver Tissue Defense", tag: "PHASE 4", badge: "Cell Defender", fact: "Immune cells help the body find and respond to infections.", clue: "This phase takes about 6 minutes. Protect liver tissue through four waves." },
       { title: "Tissue Inspector", tag: "PHASE 5", fact: "Tissue is a group of similar cells working together.", clue: "Clue: look for how cells connect and share a job." },
       { title: "Lab Report", tag: "PHASE 6", fact: "You explored liver cells, tissue, and the body's defenses.", clue: "Clue: use the glossary to review any new science words." }
@@ -831,7 +831,6 @@
       badges: new Set(),
       paused: false,
       hepatocyteSeed: null,
-      labBudget: 0,
       tissueHealth: 100,
       tissueHealthState: "Healthy",
       cellsInfected: 0,
@@ -896,43 +895,24 @@
       activationScale: 1,
       animationPausedAt: null
     };
-    const transmissionScenarios = [
-      { text: "Sharing a water bottle", risk: false, explanation: "Hepatitis B does not spread through shared bottles; it targets liver cells." },
-      { text: "Hugging a friend", risk: false, explanation: "Hepatitis B does not spread through hugs; it targets liver cells." },
-      { text: "Sitting next to someone", risk: false, explanation: "Sitting together is casual contact; hepatitis B targets liver cells." },
-      { text: "Sharing a meal", risk: false, explanation: "Shared food does not spread hepatitis B; it targets liver cells." },
-      { text: "Shaking hands", risk: false, explanation: "Handshakes do not spread hepatitis B; it targets liver cells." },
-      { text: "Sharing a bathroom", risk: false, explanation: "Sharing a bathroom does not spread hepatitis B; it targets liver cells." },
-      { text: "Sharing a razor", risk: true, explanation: "A shared razor can carry blood; hepatitis B can then target liver cells." },
-      { text: "Sharing a toothbrush", risk: true, explanation: "A shared toothbrush may carry blood; hepatitis B targets liver cells." },
-      { text: "Using an unsterile piercing or tattoo needle", risk: true, explanation: "An unsterile needle can carry infected blood to liver cells." },
-      { text: "Touching someone else's open wound when you have a cut on your hand", risk: true, explanation: "Blood entering a cut can spread hepatitis B to liver cells." }
-    ];
-    const transmissionTriage = {
-      scenarios: [],
-      currentIndex: 0,
-      labBudget: 0,
-      correctCount: 0,
-      feedbackType: null,
-      hint: "",
-      roundExpired: false,
-      roundRemainingMs: 15000,
-      roundDeadline: 0,
-      lastDisplayedSecond: 15,
-      complete: false
+    const cellDefense = {
+      wave: 1,
+      step: "find",
+      feedback: "",
+      selected: false,
+      pointerStart: null,
+      pointer: null,
+      keyboardFocus: false,
+      keyboardTarget: 0,
+      animationStart: 0
     };
     const TISSUE_CELL_COUNT = 8;
     const TISSUE_WAVE_DURATION = 90000;
-    const TISSUE_VACCINE_COST = 100;
-    const TISSUE_ANTIBODY_COST = 50;
-    const TISSUE_ANTIVIRAL_COST = 120;
     const tissueDefense = {
       wave: 0,
       active: false,
       debrief: false,
       lost: false,
-      budget: 0,
-      startingBudget: 0,
       waveRemainingMs: TISSUE_WAVE_DURATION,
       waveDeadline: 0,
       pauseStartedAt: 0,
@@ -967,9 +947,9 @@
     const actionRow = document.querySelector(".action-row");
     const actionNote = document.getElementById("action-note");
     const actionButton = document.getElementById("action-button");
-    const transmissionActions = document.getElementById("transmission-actions");
-    const transmissionNoRiskButton = document.getElementById("transmission-no-risk");
-    const transmissionRiskButton = document.getElementById("transmission-risk");
+    const cellDefenseChoices = document.getElementById("cell-defense-choices");
+    const cellDefenseAnswerOne = document.getElementById("cell-defense-answer-one");
+    const cellDefenseAnswerTwo = document.getElementById("cell-defense-answer-two");
     const tissueDefenseActions = document.getElementById("tissue-defense-actions");
     const tissueVaccineButton = document.getElementById("tissue-vaccine-button");
     const tissueAntibodyButton = document.getElementById("tissue-antibody-button");
@@ -984,7 +964,7 @@
     let resolutionQuery;
     let resizeFrame = 0;
     let hepatocyteAnimationFrame = 0;
-    let transmissionTimerInterval = 0;
+    let cellDefenseFrame = 0;
     let tissueDefenseTimerInterval = 0;
 
     const colors = {
@@ -2759,56 +2739,179 @@
       }
     }
 
-    function transmissionTimeRemaining() {
-      if (transmissionTimerInterval && transmissionTriage.roundDeadline) {
-        return Math.max(0, transmissionTriage.roundDeadline - Date.now());
-      }
-      return transmissionTriage.roundRemainingMs;
+    function cellDefenseTargets(width, height) {
+      const left = width * .48;
+      const radius = Math.min(left * .28, (height - 66) * .34);
+      return {
+        cell: { x: left * .64, y: 38 + (height - 44) * .48, radius },
+        visitor: { x: left * .16, y: 38 + (height - 44) * .48, radius: Math.max(22, 22 / gameScale) }
+      };
     }
 
-    function renderTransmissionTriage(width, height) {
+    function cellDefenseInstructions() {
+      if (cellDefense.step === "recap") return [
+        "MISSION COMPLETE",
+        "HBV infects liver cells and uses their machinery. T cells help control infection, but their response can cause inflammation. Some acute infections clear. Chronic infection can cause ongoing inflammation and liver damage."
+      ];
+      if (cellDefense.wave === 1) return [
+        "SPOT THE INVADER",
+        cellDefense.feedback || "HBV is approaching. Select the liver cell it can infect."
+      ];
+      if (cellDefense.wave === 2) {
+        if (cellDefense.step === "entry") return ["INSIDE THE CELL", "HBV enters a hepatocyte. Select Next to see what happens."];
+        if (cellDefense.step === "copies") return ["INSIDE THE CELL", "The virus brings genetic instructions into the cell. Select Next."];
+        if (cellDefense.step === "question") return ["QUICK CHECK", cellDefense.feedback || "What does HBV use to make more copies of itself?"];
+        return ["INSIDE THE CELL", "Correct! Viruses cannot reproduce on their own. HBV uses the cell's machinery to make copies."];
+      }
+      if (cellDefense.step === "respond") return [
+        "IMMUNE RESPONSE",
+        cellDefense.feedback || (cellDefense.selected
+          ? "T cell selected. Now select the infected liver cell."
+          : "Select or drag the T cell to the infected liver cell.")
+      ];
+      if (cellDefense.step === "response") return [
+        "IMMUNE RESPONSE",
+        "T cells help control infection by responding to infected cells. This response can cause inflammation and damage liver cells."
+      ];
+      if (cellDefense.step === "question") return [
+        "QUICK CHECK",
+        cellDefense.feedback || "Why can the liver become inflamed during hepatitis B?"
+      ];
+      return ["IMMUNE RESPONSE", "Correct! Immune cells respond to infection. This can cause inflammation and damage liver cells."];
+    }
+
+    function drawCellDefenseMarker(x, y, radius, fill) {
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      context.fillStyle = fill;
+      context.fill();
+      context.strokeStyle = colors.ink;
+      context.lineWidth = 2;
+      context.stroke();
+    }
+
+    function renderDefendTheCell(width, height) {
       context.fillStyle = colors.ink;
       context.fillRect(0, 0, width, height);
-
-      if (transmissionTriage.complete) {
-        zoomPanel(8, 8, width - 16, height - 16, colors.paper);
-        context.textAlign = "center";
-        zoomTextLine("RISK SPOTTER BADGE EARNED", width / 2, height * .24, 20, colors.green, "Space Mono", 700);
-        zoomTextLine(`TOTAL LAB BUDGET: $${transmissionTriage.labBudget}`, width / 2, height * .51, 24, colors.ink, "Space Mono", 700);
-        zoomTextLine("THREE ROUNDS COMPLETE", width / 2, height * .76, 18, colors.ink, "Space Mono", 700);
-        context.textAlign = "left";
+      const [heading, message] = cellDefenseInstructions();
+      if (cellDefense.step === "recap") {
+        panel(8, 8, width - 16, height - 16);
+        const titleSize = Math.max(18, 14 / gameScale);
+        const titleHeight = drawZoomText("CELL DEFENDER BADGE EARNED", 24, 22, width - 48,
+          titleSize, colors.green, "Space Mono", 700);
+        drawZoomText(message, 24, 30 + titleHeight, width - 48, 16, colors.ink);
         return;
       }
+      drawZoomText(`DEFEND THE CELL  |  WAVE ${cellDefense.wave} / 3`, 10, 4, width - 20, 14,
+        colors.paper, "Space Mono", 700);
+      const card = { x: width * .50, y: 34, width: width * .50 - 10, height: height - 42 };
+      panel(card.x, card.y, card.width, card.height);
+      const headingHeight = drawZoomText(heading, card.x + 14, card.y + 14, card.width - 28,
+        18, colors.green, "Space Mono", 700);
+      drawZoomText(message, card.x + 14, card.y + 22 + headingHeight, card.width - 28,
+        14, colors.ink);
 
-      const scenario = transmissionTriage.scenarios[transmissionTriage.currentIndex];
-      const card = { x: 8, y: 4, width: width - 16, height: height - 8 };
-      zoomPanel(card.x, card.y, card.width, card.height, colors.paper);
-      const round = Math.floor(transmissionTriage.currentIndex / 3) + 1;
-      const cardNumber = transmissionTriage.currentIndex % 3 + 1;
-      const seconds = Math.ceil(transmissionTimeRemaining() / 1000);
-      zoomTextLine(`ROUND ${round}/3  CARD ${cardNumber}/3  ${seconds} SEC  LAB $${transmissionTriage.labBudget}`,
-        card.x + 16 / gameScale, card.y + 7 / gameScale, 13, colors.green, "Space Mono", 700);
-      zoomWrapText(
-        "Hepatitis B spreads through blood and some body fluids.",
-        card.x + 16 / gameScale,
-        card.y + 29 / gameScale,
-        card.width - 32 / gameScale,
-        14,
-        colors.ink,
-        "IBM Plex Sans",
-        600
-      );
-      zoomWrapText(
-        transmissionTriage.feedbackType ? scenario.explanation : scenario.text,
-        card.x + 16 / gameScale,
-        card.y + 56 / gameScale,
-        card.width - 32 / gameScale,
-        18,
-        colors.ink,
-        "IBM Plex Sans",
-        600
-      );
-      context.textAlign = "left";
+      const targets = cellDefenseTargets(width, height);
+      const cell = targets.cell;
+      const visitor = targets.visitor;
+      drawHepatocyte(cell.x, cell.y, cell.radius, { showLabels: false });
+      if (cellDefense.wave > 1 && cellDefense.step !== "entry") {
+        context.beginPath();
+        context.moveTo(cell.x - cell.radius * .42, cell.y - cell.radius * .28);
+        context.bezierCurveTo(cell.x - cell.radius * .25, cell.y - cell.radius * .45,
+          cell.x - cell.radius * .1, cell.y - cell.radius * .1, cell.x, cell.y - cell.radius * .25);
+        context.strokeStyle = colors.red;
+        context.lineWidth = 3;
+        context.stroke();
+        drawCellDefenseMarker(cell.x + cell.radius * .46, cell.y - cell.radius * .35,
+          Math.max(6, cell.radius * .09), colors.red);
+      }
+      if (cellDefense.wave === 2 && ["question", "answered"].includes(cellDefense.step)) {
+        [-1, 0, 1].forEach(index => drawCellDefenseMarker(
+          cell.x + cell.radius * (.35 + index * .2), cell.y + cell.radius * .35,
+          Math.max(5, cell.radius * .075), colors.red));
+      }
+      let visitorX = visitor.x;
+      let visitorY = visitor.y;
+      if (cellDefense.wave === 3 && cellDefense.selected && cellDefense.pointer) {
+        visitorX = cellDefense.pointer.x;
+        visitorY = cellDefense.pointer.y;
+      }
+      if (cellDefense.wave === 3) {
+        if (cellDefense.step !== "respond") {
+          visitorX = cell.x - cell.radius * .7;
+          visitorY = cell.y;
+        }
+        drawCellDefenseMarker(visitorX, visitorY, visitor.radius * .65, colors.gold);
+        drawCellDefenseMarker(visitorX, visitorY, visitor.radius * .23, colors.ink);
+        if (cellDefense.selected) {
+          context.beginPath();
+          context.arc(visitorX, visitorY, visitor.radius * .85, 0, Math.PI * 2);
+          context.lineWidth = 3;
+          context.strokeStyle = colors.paper;
+          context.stroke();
+        }
+      } else {
+        for (let i = 0; i < (cellDefense.wave === 1 ? 2 : 1); i += 1) {
+          const x = visitorX + i * visitor.radius * .9;
+          const y = visitorY - i * visitor.radius * 1.5;
+          context.save();
+          context.translate(x, y);
+          context.beginPath();
+          for (let p = 0; p < 16; p += 1) {
+            const angle = p * Math.PI / 8;
+            const r = visitor.radius * (p % 2 ? .42 : .62);
+            if (!p) context.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
+            else context.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+          }
+          context.closePath();
+          context.fillStyle = colors.red;
+          context.fill();
+          context.strokeStyle = colors.ink;
+          context.lineWidth = 2;
+          context.stroke();
+          context.restore();
+        }
+      }
+      if (cellDefense.wave === 2) {
+        const from = cellDefense.step === "entry"
+          ? { x: visitor.x + visitor.radius, y: visitor.y }
+          : { x: cell.x - cell.radius * .36, y: cell.y - cell.radius * .18 };
+        const to = cellDefense.step === "entry"
+          ? { x: cell.x - cell.radius * .85, y: cell.y }
+          : { x: cell.x + cell.radius * .24, y: cell.y + cell.radius * .16 };
+        const angle = Math.atan2(to.y - from.y, to.x - from.x);
+        context.beginPath();
+        context.moveTo(from.x, from.y);
+        context.lineTo(to.x, to.y);
+        context.lineTo(to.x - 8 * Math.cos(angle - .5), to.y - 8 * Math.sin(angle - .5));
+        context.moveTo(to.x, to.y);
+        context.lineTo(to.x - 8 * Math.cos(angle + .5), to.y - 8 * Math.sin(angle + .5));
+        context.strokeStyle = cellDefense.step === "entry" ? colors.paper : colors.ink;
+        context.lineWidth = 2;
+        context.stroke();
+      }
+      const labelY = Math.min(height - Math.max(17, 17 / gameScale), cell.y + cell.radius + 10);
+      drawZoomText("HEPATOCYTE", cell.x, labelY, width * .35, 14,
+        colors.paper, "Space Mono", 700, "center");
+      drawZoomText(cellDefense.wave === 3 ? "T CELL" : "HBV", visitor.x, 38,
+        width * .20, 14, colors.paper, "Space Mono", 700, "center");
+      if (cellDefense.keyboardFocus && (cellDefense.step === "find" || cellDefense.step === "respond")) {
+        const focus = cellDefense.keyboardTarget === 0 ? cell : visitor;
+        context.beginPath();
+        context.arc(focus.x, focus.y, focus.radius + 5, 0, Math.PI * 2);
+        context.strokeStyle = colors.paper;
+        context.lineWidth = 3;
+        context.stroke();
+      }
+      if (cellDefense.animationStart) {
+        const progress = Math.min(1, (performance.now() - cellDefense.animationStart) / 550);
+        context.beginPath();
+        context.arc(cell.x, cell.y, cell.radius + 5 + progress * 10, 0, Math.PI * 2);
+        context.strokeStyle = colors.paper;
+        context.lineWidth = 3;
+        context.stroke();
+      }
     }
 
     function renderLiverTissueDefense(width, height) {
@@ -2860,7 +2963,7 @@
 
       const visibleWave = tissueDefense.active ? tissueDefense.wave : Math.min(tissueDefense.wave + 1, 4);
       const waveLabel = tissueDefense.wave === 4 ? "CHRONIC INFECTION" : `WAVE ${visibleWave} / 4`;
-      zoomTextLine(`${waveLabel}   LAB BUDGET $${tissueDefense.budget}`,
+      zoomTextLine(waveLabel,
         18 / gameScale, 52 / gameScale, 13, colors.paper, "Space Mono", 700);
       const infoLine = tissueDefense.notice
         || (tissueDefense.wave === 4
@@ -3119,7 +3222,7 @@
     const phaseRenderers = [
       renderZoomIn,
       renderBuildHepatocyte,
-      renderTransmissionTriage,
+      renderDefendTheCell,
       renderLiverTissueDefense,
       renderTissueInspector,
       renderLabReport
@@ -3177,8 +3280,10 @@
         const lines = wrapText(label, maxWidth, style.font);
         const size = parseFloat(style.fontSize) || 13;
         const lineHeight = Math.max(size * 1.1, size);
-        const minimumHeight = button === actionButton
-          && gameContainer.classList.contains("phase-one-active") ? 44 : 30;
+        const isCellDefenseControl = gameContainer.classList.contains("phase-three-active")
+          && (button === actionButton || button === cellDefenseAnswerOne || button === cellDefenseAnswerTwo);
+        const minimumHeight = isCellDefenseControl ? Math.max(44, 44 / gameScale)
+          : button === actionButton && gameContainer.classList.contains("phase-one-active") ? 44 : 30;
         const lineHeightPx = Math.max(minimumHeight, Math.ceil(lines.length * lineHeight + verticalPadding));
         if (button.dataset.wrappedLabel !== `${label}:${maxWidth}:${style.font}`) {
           const span = document.createElement("span");
@@ -3407,135 +3512,183 @@
       syncHepatocyteAnimation();
     }
 
-    function beginTransmissionPhase() {
-      if (transmissionTimerInterval) window.clearInterval(transmissionTimerInterval);
-      transmissionTimerInterval = 0;
-      const shuffled = transmissionScenarios.slice();
-      for (let index = shuffled.length - 1; index > 0; index -= 1) {
-        const swapIndex = Math.floor(Math.random() * (index + 1));
-        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
-      }
-      transmissionTriage.scenarios = shuffled.slice(0, 9);
-      transmissionTriage.currentIndex = 0;
-      transmissionTriage.labBudget = 0;
-      transmissionTriage.correctCount = 0;
-      transmissionTriage.feedbackType = null;
-      transmissionTriage.hint = "";
-      transmissionTriage.roundExpired = false;
-      transmissionTriage.roundRemainingMs = 15000;
-      transmissionTriage.roundDeadline = 0;
-      transmissionTriage.lastDisplayedSecond = 15;
-      transmissionTriage.complete = false;
-      state.labBudget = 0;
+    function beginCellDefense() {
+      if (cellDefenseFrame) cancelAnimationFrame(cellDefenseFrame);
+      cellDefenseFrame = 0;
+      Object.assign(cellDefense, {
+        wave: 1, step: "find", feedback: "", selected: false,
+        pointerStart: null, pointer: null, keyboardFocus: false,
+        keyboardTarget: 0, animationStart: 0
+      });
     }
 
-    function finishTransmissionPhase() {
-      transmissionTriage.complete = true;
-      state.badges.add(2);
-      state.labBudget = transmissionTriage.labBudget;
-      liveMessage.textContent = `Risk Spotter badge earned. Lab Budget total: $${state.labBudget}.`;
-    }
-
-    function advanceTransmissionScenario() {
-      transmissionTriage.currentIndex += 1;
-      transmissionTriage.feedbackType = null;
-      transmissionTriage.hint = "";
-
-      if (transmissionTriage.currentIndex >= transmissionTriage.scenarios.length) {
-        finishTransmissionPhase();
-        updateInterface();
-        return;
-      }
-
-      if (transmissionTriage.currentIndex % 3 === 0) {
-        transmissionTriage.roundExpired = false;
-        transmissionTriage.roundRemainingMs = 15000;
-        transmissionTriage.roundDeadline = 0;
-        transmissionTriage.lastDisplayedSecond = 15;
-      } else if (transmissionTriage.roundExpired) {
-        transmissionTriage.feedbackType = "unanswered";
-        transmissionTriage.hint = "This card was not answered. No Lab Budget is lost.";
-        liveMessage.textContent = transmissionTriage.hint;
-      }
-      updateInterface();
-      if (transmissionTriage.feedbackType) actionButton.focus();
-      else transmissionNoRiskButton.focus();
-    }
-
-    function expireTransmissionRound() {
-      if (transmissionTriage.roundExpired) return;
-      transmissionTriage.roundExpired = true;
-      transmissionTriage.roundRemainingMs = 0;
-      transmissionTriage.roundDeadline = 0;
-      if (transmissionTimerInterval) window.clearInterval(transmissionTimerInterval);
-      transmissionTimerInterval = 0;
-      if (!transmissionTriage.feedbackType) {
-        transmissionTriage.feedbackType = "unanswered";
-        transmissionTriage.hint = "This card was not answered. No Lab Budget is lost.";
-        liveMessage.textContent = transmissionTriage.hint;
-      } else {
-        liveMessage.textContent = "Round time is up. Unanswered cards do not reduce your Lab Budget.";
-      }
-      updateInterface();
-      actionButton.focus();
-    }
-
-    function updateTransmissionTimer() {
-      const remaining = transmissionTimeRemaining();
-      const seconds = Math.ceil(remaining / 1000);
-      if (seconds !== transmissionTriage.lastDisplayedSecond) {
-        transmissionTriage.lastDisplayedSecond = seconds;
-        updateInterface();
-      }
-      if (remaining <= 0) expireTransmissionRound();
-    }
-
-    function syncTransmissionTimer() {
-      const active = state.screen === "phase"
-        && state.phase === 2
-        && !state.paused
-        && !document.hidden
-        && !transmissionTriage.roundExpired
-        && !transmissionTriage.complete;
-      if (!active) {
-        if (transmissionTimerInterval) {
-          transmissionTriage.roundRemainingMs = transmissionTimeRemaining();
-          window.clearInterval(transmissionTimerInterval);
-          transmissionTimerInterval = 0;
-          transmissionTriage.roundDeadline = 0;
+    function animateCellDefense() {
+      if (zoomMotionQuery.matches) return;
+      cellDefense.animationStart = performance.now();
+      if (cellDefenseFrame) cancelAnimationFrame(cellDefenseFrame);
+      function frame(now) {
+        cellDefenseFrame = 0;
+        if (state.screen !== "phase" || state.phase !== 2 || state.paused || document.hidden
+          || now - cellDefense.animationStart >= 550) {
+          cellDefense.animationStart = 0;
+          draw();
+          return;
         }
-        return;
+        draw();
+        cellDefenseFrame = requestAnimationFrame(frame);
       }
-      if (transmissionTimerInterval) return;
-      transmissionTriage.roundDeadline = Date.now() + transmissionTriage.roundRemainingMs;
-      transmissionTriage.lastDisplayedSecond = Math.ceil(transmissionTriage.roundRemainingMs / 1000);
-      transmissionTimerInterval = window.setInterval(updateTransmissionTimer, 200);
+      cellDefenseFrame = requestAnimationFrame(frame);
     }
 
-    function answerTransmissionScenario(choice) {
-      if (transmissionTriage.complete || transmissionTriage.feedbackType || transmissionTriage.roundExpired) return;
-      if (transmissionTimeRemaining() <= 0) {
-        expireTransmissionRound();
-        return;
-      }
-      const scenario = transmissionTriage.scenarios[transmissionTriage.currentIndex];
-      const riskChoice = choice === 1;
-      if (riskChoice === scenario.risk) {
-        transmissionTriage.feedbackType = "correct";
-        transmissionTriage.labBudget += 50;
-        transmissionTriage.correctCount += 1;
-        state.labBudget = transmissionTriage.labBudget;
-        transmissionTriage.hint = "";
-        liveMessage.textContent = `Correct. $50 added. ${scenario.explanation}`;
-      } else {
-        transmissionTriage.feedbackType = "wrong";
-        transmissionTriage.hint = scenario.risk
-          ? "Blood exposure can carry the virus."
-          : "This is casual contact, not blood exposure.";
-        liveMessage.textContent = `Not quite, try again. Clue: ${transmissionTriage.hint} ${scenario.explanation}`;
-      }
+    function cellDefenseInteract(target) {
+      if (state.screen !== "phase" || state.phase !== 2 || state.paused) return;
+      if (cellDefense.step === "find") {
+        if (target === "cell") {
+          cellDefense.step = "found";
+          cellDefense.feedback = "Correct! A hepatocyte is a working liver cell. HBV can infect it.";
+          animateCellDefense();
+        } else {
+          cellDefense.feedback = "That is HBV. It is the invader. Select the liver cell it targets.";
+        }
+      } else if (cellDefense.wave === 3 && cellDefense.step === "respond") {
+        if (target === "visitor") {
+          cellDefense.selected = true;
+          cellDefense.feedback = "";
+        } else if (target === "cell" && cellDefense.selected) {
+          cellDefense.selected = false;
+          cellDefense.pointer = null;
+          cellDefense.step = "response";
+          cellDefense.feedback = "";
+          animateCellDefense();
+        } else {
+          cellDefense.feedback = "Not quite, try again. Select the T cell first.";
+        }
+      } else return;
+      liveMessage.textContent = cellDefenseInstructions()[1];
       updateInterface();
-      actionButton.focus();
+    }
+
+    function answerCellDefense(correct) {
+      if (state.screen !== "phase" || state.phase !== 2 || state.paused || cellDefense.step !== "question") return;
+      if (!correct) {
+        cellDefense.feedback = cellDefense.wave === 2
+          ? "Not quite, try again. A virus needs a living cell's machinery."
+          : "Not quite, try again. Think about how immune cells respond to infection.";
+      } else {
+        cellDefense.step = "answered";
+        cellDefense.feedback = "";
+        animateCellDefense();
+      }
+      liveMessage.textContent = cellDefenseInstructions()[1];
+      updateInterface();
+      if (correct) actionButton.focus();
+    }
+
+    function advanceCellDefense() {
+      if (cellDefense.step === "found") {
+        cellDefense.wave = 2;
+        cellDefense.step = "entry";
+      } else if (cellDefense.wave === 2 && cellDefense.step === "entry") {
+        cellDefense.step = "copies";
+      } else if (cellDefense.wave === 2 && cellDefense.step === "copies") {
+        cellDefense.step = "question";
+      } else if (cellDefense.wave === 2 && cellDefense.step === "answered") {
+        cellDefense.wave = 3;
+        cellDefense.step = "respond";
+      } else if (cellDefense.wave === 3 && cellDefense.step === "response") {
+        cellDefense.step = "question";
+      } else if (cellDefense.wave === 3 && cellDefense.step === "answered") {
+        cellDefense.step = "recap";
+        state.badges.add(2);
+      } else if (cellDefense.step === "recap") {
+        state.phase = 3;
+        beginTissueDefense();
+        liveMessage.textContent = "Phase 4: Liver Tissue Defense.";
+        updateInterface();
+        return;
+      } else return;
+      cellDefense.feedback = "";
+      cellDefense.selected = false;
+      cellDefense.pointer = null;
+      liveMessage.textContent = cellDefense.step === "recap"
+        ? "Cell Defender badge earned. " + cellDefenseInstructions()[1]
+        : cellDefenseInstructions()[1];
+      animateCellDefense();
+      updateInterface();
+      if (cellDefense.step === "question") cellDefenseAnswerOne.focus();
+      else if (cellDefense.step === "respond") canvas.focus();
+    }
+
+    function cellDefenseTargetAt(point) {
+      const targets = cellDefenseTargets(PHASE_WIDTH, PHASE_HEIGHT);
+      if (Math.hypot(point.x - targets.visitor.x, point.y - targets.visitor.y)
+        <= targets.visitor.radius) return "visitor";
+      if (cellDefense.wave === 1 && Math.hypot(
+        point.x - targets.visitor.x - targets.visitor.radius * .9,
+        point.y - targets.visitor.y + targets.visitor.radius * 1.5
+      ) <= targets.visitor.radius * .7) return "visitor";
+      if (Math.hypot(point.x - targets.cell.x, point.y - targets.cell.y)
+        <= targets.cell.radius) return "cell";
+      return null;
+    }
+
+    function handleCellDefensePointerDown(event) {
+      if (state.screen !== "phase" || state.phase !== 2 || state.paused) return;
+      const point = screenToGame(event.clientX, event.clientY);
+      cellDefense.pointerStart = { point, target: cellDefenseTargetAt(point) };
+      if (cellDefense.wave === 3 && cellDefense.step === "respond"
+        && cellDefense.pointerStart.target === "visitor") {
+        cellDefense.selected = true;
+        cellDefense.pointer = point;
+        draw();
+      }
+    }
+
+    function handleCellDefensePointerMove(event) {
+      if (!cellDefense.pointerStart || !cellDefense.selected || state.paused
+        || state.phase !== 2 || cellDefense.step !== "respond") return;
+      cellDefense.pointer = screenToGame(event.clientX, event.clientY);
+      draw();
+    }
+
+    function handleCellDefensePointerUp(event) {
+      if (state.screen !== "phase" || state.phase !== 2 || state.paused || !cellDefense.pointerStart) return;
+      const start = cellDefense.pointerStart;
+      const point = screenToGame(event.clientX, event.clientY);
+      const endTarget = cellDefenseTargetAt(point);
+      const moved = Math.hypot(start.point.x - point.x, start.point.y - point.y) > 8;
+      cellDefense.pointerStart = null;
+      cellDefense.pointer = null;
+      if (moved && start.target === "visitor" && cellDefense.wave === 3 && cellDefense.step === "respond") {
+        if (endTarget === "cell") cellDefenseInteract("cell");
+        else {
+          cellDefense.selected = false;
+          cellDefense.feedback = "Not quite, try again. Move the T cell to the infected liver cell.";
+          liveMessage.textContent = cellDefense.feedback;
+          updateInterface();
+        }
+      } else if (!moved && endTarget) {
+        cellDefenseInteract(endTarget);
+      } else {
+        draw();
+      }
+    }
+
+    function handleCellDefenseKeyboard(event) {
+      if (state.screen !== "phase" || state.phase !== 2 || state.paused || !cellDefense.keyboardFocus) return;
+      if (event.key.startsWith("Arrow")) {
+        event.preventDefault();
+        cellDefense.keyboardTarget = cellDefense.keyboardTarget === 0 ? 1 : 0;
+        draw();
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        cellDefenseInteract(cellDefense.keyboardTarget === 0 ? "cell" : "visitor");
+      } else if (event.key === "Escape" && cellDefense.selected) {
+        event.preventDefault();
+        cellDefense.selected = false;
+        cellDefense.feedback = "T cell selection cleared. Select it again to continue.";
+        updateInterface();
+      }
     }
 
     function resetTissueDefense() {
@@ -3545,7 +3698,6 @@
       tissueDefense.active = false;
       tissueDefense.debrief = false;
       tissueDefense.lost = false;
-      tissueDefense.budget = tissueDefense.startingBudget;
       tissueDefense.waveRemainingMs = TISSUE_WAVE_DURATION;
       tissueDefense.waveDeadline = 0;
       tissueDefense.pauseStartedAt = 0;
@@ -3570,12 +3722,10 @@
       tissueDefense.tCellVisibleUntil = 0;
       tissueDefense.notice = "";
       tissueDefense.antiviral = false;
-      state.labBudget = tissueDefense.budget;
       saveTissueReport();
     }
 
     function beginTissueDefense() {
-      tissueDefense.startingBudget = Math.max(0, state.labBudget);
       resetTissueDefense();
       tissueDefense.notice = "Vaccine protects all cells from most new infections.";
       liveMessage.textContent = "Phase 4: choose your defenses before the waves begin.";
@@ -3617,33 +3767,23 @@
       updateInterface();
     }
 
-    function purchaseTissueVaccine() {
+    function activateTissueVaccine() {
       if (state.phase !== 3 || state.paused || tissueDefense.debrief || tissueDefense.alerts.length) return;
       if (tissueDefense.vaccinated) {
         setTissueDefenseNotice("Vaccine is already protecting the tissue.");
         return;
       }
-      if (tissueDefense.budget < TISSUE_VACCINE_COST) {
-        setTissueDefenseNotice("Not quite, try again. Choose a defense within your Lab Budget.");
-        return;
-      }
-      tissueDefense.budget -= TISSUE_VACCINE_COST;
       tissueDefense.vaccinated = true;
       tissueDefense.vaccineProtection = tissueDefense.wave === 0 ? .84 : .48;
       tissueDefense.notice = tissueDefense.wave === 0
         ? "Vaccination is early. It protects the tissue best."
         : "Vaccination protects against many new infections.";
-      state.labBudget = tissueDefense.budget;
       liveMessage.textContent = tissueDefense.notice;
       updateInterface();
     }
 
     function selectTissueAntibody() {
       if (state.phase !== 3 || state.paused || tissueDefense.debrief || tissueDefense.alerts.length) return;
-      if (tissueDefense.budget < TISSUE_ANTIBODY_COST) {
-        setTissueDefenseNotice("Not quite, try again. Choose a defense within your Lab Budget.");
-        return;
-      }
       tissueDefense.selectedDefense = "antibody";
       tissueDefense.notice = "Select a liver cell for the antibody.";
       tissueDefense.keyboardCellIndex = 0;
@@ -3652,21 +3792,15 @@
       canvas.focus();
     }
 
-    function purchaseTissueAntiviral() {
+    function activateTissueAntiviral() {
       if (state.phase !== 3 || state.paused || tissueDefense.wave !== 4
         || tissueDefense.debrief || tissueDefense.alerts.length) return;
       if (tissueDefense.antiviral) {
         setTissueDefenseNotice("Antiviral therapy is already active.");
         return;
       }
-      if (tissueDefense.budget < TISSUE_ANTIVIRAL_COST) {
-        setTissueDefenseNotice("Not quite, try again. Save Lab Budget for wave 4.");
-        return;
-      }
-      tissueDefense.budget -= TISSUE_ANTIVIRAL_COST;
       tissueDefense.antiviral = true;
       tissueDefense.notice = "Antiviral medicine is mainly used for chronic infection.";
-      state.labBudget = tissueDefense.budget;
       liveMessage.textContent = tissueDefense.notice;
       updateInterface();
     }
@@ -3680,18 +3814,11 @@
         setTissueDefenseNotice("This cell already has antibody protection.");
         return;
       }
-      if (tissueDefense.budget < TISSUE_ANTIBODY_COST) {
-        tissueDefense.selectedDefense = null;
-        setTissueDefenseNotice("Not quite, try again. Choose a defense within your Lab Budget.");
-        return;
-      }
       tissueDefense.antibodies.add(index);
-      tissueDefense.budget -= TISSUE_ANTIBODY_COST;
       tissueDefense.selectedDefense = null;
       tissueDefense.notice = tissueDefense.infected.has(index)
         ? "Antibody blocks new virus entry, but T-cells clear this infection."
         : "Antibody protection blocks new virus entry to this cell.";
-      state.labBudget = tissueDefense.budget;
       liveMessage.textContent = tissueDefense.notice;
       updateInterface();
     }
@@ -4136,19 +4263,20 @@
       gameContainer.classList.toggle("phase-two-active", state.screen === "phase" && state.phase === 1);
       gameContainer.classList.toggle("phase-three-active", state.screen === "phase" && state.phase === 2);
       gameContainer.classList.toggle("phase-four-active", state.screen === "phase" && state.phase === 3);
-      const choosingTransmissionAnswer = state.screen === "phase"
+      const choosingCellDefenseAnswer = state.screen === "phase"
         && state.phase === 2
         && !state.paused
-        && !transmissionTriage.complete
-        && !transmissionTriage.feedbackType;
+        && cellDefense.step === "question";
       const inTissuePhase = state.screen === "phase" && state.phase === 3;
       const tissueAlert = inTissuePhase && tissueDefense.alerts.length > 0;
       const showingTissueMessage = inTissuePhase && !tissueDefense.debrief && (tissueAlert || state.paused);
       const showingTissueActions = inTissuePhase && !state.paused && !tissueDefense.debrief && !tissueAlert;
-      transmissionActions.hidden = !choosingTransmissionAnswer;
+      cellDefenseChoices.hidden = !choosingCellDefenseAnswer;
+      cellDefenseAnswerOne.textContent = cellDefense.wave === 2 ? "CELL MACHINERY" : "IMMUNE RESPONSE";
+      cellDefenseAnswerTwo.textContent = cellDefense.wave === 2 ? "ON ITS OWN" : "COLD WEATHER";
       tissueDefenseActions.hidden = !showingTissueActions;
-      actionNote.hidden = choosingTransmissionAnswer || (inTissuePhase && !showingTissueMessage);
-      actionButton.hidden = choosingTransmissionAnswer
+      actionNote.hidden = choosingCellDefenseAnswer || (inTissuePhase && !showingTissueMessage);
+      actionButton.hidden = choosingCellDefenseAnswer
         || (state.screen === "phase" && state.phase === 1 && !state.paused
           && hepatocyteBuild.placed.size !== hepatocytePartIds.length)
         || (inTissuePhase && tissueDefense.active && !state.paused && !tissueDefense.debrief && !tissueAlert);
@@ -4157,12 +4285,15 @@
           || (zoomPhase.step === 0 && !zoomPhase.bodySolved)
           || (zoomPhase.step === 2 && zoomPhase.discovered.size < zoomDiscoveryFacts.length)
           || (zoomPhase.step === 4 && !zoomRecapComplete()));
+      if (state.screen === "phase" && state.phase === 2 && !state.paused) {
+        actionButton.disabled = cellDefense.step === "find" || cellDefense.step === "respond";
+      }
       tissueAntiviralButton.hidden = !inTissuePhase || tissueDefense.wave !== 4 || tissueDefense.debrief;
       tissueVaccineButton.setAttribute("aria-pressed", String(tissueDefense.vaccinated));
       tissueAntibodyButton.setAttribute("aria-pressed", String(tissueDefense.selectedDefense === "antibody"));
       tissueAntibodyButton.textContent = tissueDefense.selectedDefense === "antibody"
         ? "PLACE ANTIBODY"
-        : `ANTIBODY ($${TISSUE_ANTIBODY_COST})`;
+        : "ANTIBODY";
       tissueAntiviralButton.setAttribute("aria-pressed", String(tissueDefense.antiviral));
       actionNote.classList.toggle(
         "function-card",
@@ -4204,24 +4335,8 @@
           : lastPlaced ? lastPlaced.function : hepatocyteBuild.hint;
         actionButton.textContent = "Continue";
       } else if (state.phase === 2) {
-        if (transmissionTriage.complete) {
-          actionNote.textContent = `Risk Spotter badge earned. Lab Budget total: $${state.labBudget}.`;
-          actionButton.textContent = "Continue";
-        }
-        if (!transmissionTriage.complete && transmissionTriage.feedbackType) {
-          actionNote.textContent = transmissionTriage.feedbackType === "wrong"
-            ? `Not quite, try again. Clue: ${transmissionTriage.hint}`
-            : transmissionTriage.feedbackType === "correct"
-              ? "Correct. $50 added to Lab Budget."
-              : "This card was unanswered. No Lab Budget is lost.";
-          actionButton.textContent = transmissionTriage.currentIndex === 8
-            ? "Finish phase"
-            : transmissionTriage.currentIndex % 3 === 2 ? "Next round" : "Next card";
-        } else if (!transmissionTriage.complete) {
-          actionNote.textContent = transmissionTriage.hint
-            || "Hepatitis B spreads through blood and some body fluids, then targets liver cells.";
-          actionButton.textContent = "Choose an answer";
-        }
+        actionNote.textContent = "";
+        actionButton.textContent = cellDefense.step === "recap" ? "Continue" : "Next";
       } else if (state.phase === 3) {
         if (tissueAlert) {
           actionNote.textContent = tissueDefense.alerts[0] === "Inflamed"
@@ -4249,7 +4364,7 @@
             : state.phase === 1
               ? `Phase 2, Build a Hepatocyte. ${hepatocyteBuild.hint} Tab to focus the canvas, Enter or Space to pick up and drop an organelle, and use arrow keys to move it.`
               : state.phase === 2
-                ? `Phase 3, Transmission Triage. ${transmissionTriage.complete ? "Risk Spotter badge earned." : transmissionTriage.feedbackType ? transmissionTriage.scenarios[transmissionTriage.currentIndex].explanation : transmissionTriage.scenarios[transmissionTriage.currentIndex]?.text || "Choose a scenario answer."} Tab to focus NO RISK or BLOOD/FLUID RISK, then press Enter or Space.`
+                ? `Phase 3, Defend the Cell. ${cellDefenseInstructions()[1]} Focus the canvas and use arrow keys to choose a target, then Enter or Space to select it.`
                 : state.phase === 3
                   ? `Phase 4, Liver Tissue Defense. Tissue health ${Math.ceil(tissueDefense.health)}% and ${tissueDefense.infected.size} infected cells. ${tissueDefense.alerts[0] || tissueDefense.notice || "Choose a defense, then select liver cells with arrow keys and Enter."}`
                   : `Phase ${state.phase + 1}: ${phases[state.phase].title}`);
@@ -4257,7 +4372,6 @@
       draw();
       syncZoomAnimation();
       syncHepatocyteAnimation();
-      syncTransmissionTimer();
       syncTissueDefenseTimer();
     }
 
@@ -4267,10 +4381,7 @@
       state.badges.clear();
       state.paused = false;
       state.hepatocyteSeed = null;
-      state.labBudget = 0;
-      if (transmissionTimerInterval) window.clearInterval(transmissionTimerInterval);
-      transmissionTimerInterval = 0;
-      tissueDefense.startingBudget = 0;
+      beginCellDefense();
       resetTissueDefense();
       hepatocyteBuild.placed.clear();
       hepatocyteBuild.draggingItem = null;
@@ -4324,27 +4435,14 @@
         }
         state.badges.add(1);
         state.phase = 2;
-        beginTransmissionPhase();
-        liveMessage.textContent = "Cell Builder badge earned. Phase 3: Transmission Triage.";
+        beginCellDefense();
+        liveMessage.textContent = "Cell Builder badge earned. Phase 3: Defend the Cell.";
         updateInterface();
-        transmissionNoRiskButton.focus();
+        canvas.focus();
         return;
       }
       if (state.phase === 2) {
-        if (transmissionTriage.complete) {
-          state.badges.add(2);
-          state.labBudget = transmissionTriage.labBudget;
-          state.phase = 3;
-          beginTissueDefense();
-          liveMessage.textContent = `Risk Spotter badge earned. Phase 4: Liver Tissue Defense. Lab Budget: $${state.labBudget}.`;
-          updateInterface();
-        } else if (transmissionTriage.feedbackType) {
-          advanceTransmissionScenario();
-        } else {
-          transmissionTriage.hint = "Choose NO RISK or BLOOD/FLUID RISK to continue.";
-          liveMessage.textContent = transmissionTriage.hint;
-          updateInterface();
-        }
+        advanceCellDefense();
         return;
       }
       if (state.phase === 3) {
@@ -4389,6 +4487,10 @@
     function togglePause() {
       if (state.screen === "title" || state.screen === "complete") return;
       state.paused = !state.paused;
+      if (state.paused && state.phase === 2) {
+        cellDefense.pointerStart = null;
+        cellDefense.pointer = null;
+      }
       liveMessage.textContent = state.paused ? "Game paused." : "Game resumed.";
       updateInterface();
     }
@@ -4453,11 +4555,11 @@
     }
 
     actionButton.addEventListener("click", advancePhase);
-    transmissionNoRiskButton.addEventListener("click", () => answerTransmissionScenario(0));
-    transmissionRiskButton.addEventListener("click", () => answerTransmissionScenario(1));
-    tissueVaccineButton.addEventListener("click", purchaseTissueVaccine);
+    cellDefenseAnswerOne.addEventListener("click", () => answerCellDefense(true));
+    cellDefenseAnswerTwo.addEventListener("click", () => answerCellDefense(false));
+    tissueVaccineButton.addEventListener("click", activateTissueVaccine);
     tissueAntibodyButton.addEventListener("click", selectTissueAntibody);
-    tissueAntiviralButton.addEventListener("click", purchaseTissueAntiviral);
+    tissueAntiviralButton.addEventListener("click", activateTissueAntiviral);
     pauseButton.addEventListener("click", togglePause);
     fullscreenButton.addEventListener("click", toggleFullscreen);
     printCertificateButton.addEventListener("click", () => window.print());
@@ -4533,6 +4635,24 @@
       hepatocyteBuild.keyboardFocus = false;
       draw();
     });
+    canvas.addEventListener("pointerdown", handleCellDefensePointerDown);
+    canvas.addEventListener("pointermove", handleCellDefensePointerMove);
+    canvas.addEventListener("pointerup", handleCellDefensePointerUp);
+    canvas.addEventListener("pointercancel", () => {
+      cellDefense.pointerStart = null;
+      cellDefense.pointer = null;
+      cellDefense.selected = false;
+    });
+    canvas.addEventListener("keydown", handleCellDefenseKeyboard);
+    canvas.addEventListener("focus", () => {
+      if (state.screen !== "phase" || state.phase !== 2) return;
+      cellDefense.keyboardFocus = true;
+      draw();
+    });
+    canvas.addEventListener("blur", () => {
+      cellDefense.keyboardFocus = false;
+      draw();
+    });
     canvas.addEventListener("pointerup", handleTissueDefensePointerUp);
     canvas.addEventListener("keydown", handleTissueDefenseKeyboard);
     canvas.addEventListener("focus", () => {
@@ -4549,7 +4669,6 @@
       syncZoomAnimation();
     });
     document.addEventListener("visibilitychange", syncHepatocyteAnimation);
-    document.addEventListener("visibilitychange", syncTransmissionTimer);
     document.addEventListener("visibilitychange", syncTissueDefenseTimer);
     if (zoomMotionQuery.addEventListener) {
       zoomMotionQuery.addEventListener("change", () => {
