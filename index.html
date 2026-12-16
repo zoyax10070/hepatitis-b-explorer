@@ -810,7 +810,7 @@
       { title: "Build a Hepatocyte", tag: "PHASE 2", badge: "Cell Builder", fact: "Hepatocytes are the main working cells in the liver.", clue: "This phase takes about 3 minutes. Place each organelle in its zone." },
       { title: "Defend the Cell", tag: "PHASE 3", badge: "Cell Defender", fact: "Hepatitis B uses liver cells to make copies. Immune cells respond to infection.", clue: "Help a liver cell respond to hepatitis B." },
       { title: "Liver Detective", tag: "PHASE 4", badge: "Tissue Detective", fact: "Changes in liver cells can affect tissues and organs.", clue: "Inspect three tissue samples and order a possible damage timeline." },
-      { title: "Clinic Day: Choose Your Path", tag: "PHASE 5", badge: "Vaccine Protector", fact: "Vaccination prepares the immune system to recognize hepatitis B.", clue: "Visit the clinic and explore how vaccination protects liver cells." },
+      { title: "Clinic Day: Mission Immunity", tag: "PHASE 5", badge: "Vaccine Protector", fact: "Vaccination prepares the immune system to recognize hepatitis B.", clue: "Explore the clinic and train the immune system." },
       { title: "Lab Report", tag: "PHASE 6", fact: "You explored liver cells, tissue, and the body's defenses.", clue: "Clue: use the glossary to review any new science words." }
     ];
 
@@ -915,14 +915,6 @@
       placed: new Set(), selected: null, pointerStart: null, pointer: null,
       keyboardFocus: false, cursor: { x: 0, y: 0 }, hint: "", page: 0
     };
-    const clinicQuestions = [
-      { prompt: "What should Alex ask the nurse?", choices: ["How does the vaccine protect me?", "Can a vaccine stop all illness?"],
-        answer: "It prepares your immune system to recognize hepatitis B before exposure." },
-      { prompt: "How does the hepatitis B vaccine work?", choices: ["It trains immune memory.", "It cures an existing infection."],
-        answer: "The vaccine teaches the immune system before exposure. It does not treat an existing infection." },
-      { prompt: "Can the vaccine cause hepatitis B?", choices: ["No, it has no complete virus.", "Yes, it contains live hepatitis B."],
-        answer: "Correct. The vaccine contains a harmless surface antigen, not the complete virus." }
-    ];
     const clinicMyths = [
       { label: "Infected blood", yes: true, fact: "Hepatitis B can spread through contact with infected blood." },
       { label: "Certain infected body fluids", yes: true, fact: "Certain body fluids can transmit hepatitis B." },
@@ -930,22 +922,11 @@
       { label: "Sharing food", yes: false, fact: "Hepatitis B does not spread through sharing food." },
       { label: "Sitting together at school", yes: false, fact: "Ordinary classroom contact does not spread hepatitis B." }
     ];
-    const clinicComparison = [
-      [
-        "Vaccination prepares memory cells before exposure, like a trained security team.",
-        "After exposure, antibodies recognize and bind to the virus. Memory cells help launch a quick response.",
-        "This response can stop infection of liver cells. Protection varies; this is one possible outcome."
-      ],
-      [
-        "Without vaccine-trained protection, the body develops its response after exposure. Infection is not certain.",
-        "If infection occurs, HBV enters a hepatocyte and uses its machinery to make copies.",
-        "Immune cells respond. This can cause inflammation and damage to liver cells."
-      ]
-    ];
     const clinicDay = {
-      view: "intro", intro: 0, question: 0, myth: 0, answered: false,
-      feedback: "", selected: false, pointerStart: null, pointer: null,
-      focus: 0, keyboardFocus: false, person: 0, step: 0, visited: new Set(), page: 0
+      view: "clinic", myth: 0, score: 0, answered: false, feedback: "",
+      selected: null, pointerStart: null, pointer: null, focus: 0, keyboardFocus: false,
+      x: 90, y: 140, keys: new Set(), dialogue: "", nurseVisited: false,
+      mixed: false, rejected: false, elapsed: 0, frame: 0, lastFrame: 0
     };
     const gameContainer = document.getElementById("game-container");
     const canvas = document.getElementById("game-canvas");
@@ -3118,38 +3099,6 @@
       }
     }
 
-    function clinicLayout(width, height) {
-      const gap = 12;
-      const margin = 12;
-      const half = (width - margin * 2 - gap) / 2;
-      const targetHeight = Math.max(50, 44 / gameScale);
-      return {
-        choices: [0, 1].map(i => ({ x: margin + i * (half + gap), y: 58,
-          width: half, height: Math.max(targetHeight, height - 70) })),
-        card: { x: margin, y: 38, width: width - margin * 2, height: targetHeight },
-        bins: [0, 1].map(i => ({ x: margin + i * (half + gap), y: height - targetHeight - 12,
-          width: half, height: targetHeight }))
-      };
-    }
-
-    function clinicTargets(width, height) {
-      const layout = clinicLayout(width, height);
-      if (clinicDay.view === "question" && !clinicDay.answered) return layout.choices;
-      if (clinicDay.view === "compare") return layout.choices;
-      if ((clinicDay.view === "sort" || clinicDay.view === "vaccine") && !clinicDay.answered) {
-        return [layout.card, ...layout.bins];
-      }
-      return [];
-    }
-
-    function clinicTargetLabel(index) {
-      if (clinicDay.view === "question") return clinicQuestions[clinicDay.question].choices[index];
-      if (clinicDay.view === "compare") return index === 0 ? "Alex, vaccinated" : "Sam, not vaccinated";
-      if (clinicDay.view === "sort") return index === 0 ? clinicMyths[clinicDay.myth].label : index === 1 ? "Yes" : "No";
-      if (clinicDay.view === "vaccine") return ["Surface antigen", "Immune system", "Complete virus"][index];
-      return "";
-    }
-
     function clinicText(text, x, y, width, size = 14, color = colors.ink, font = "IBM Plex Sans", align = "left") {
       return drawZoomText(text, x, y, width, size, color, font, font === "Space Mono" ? 700 : 500, align);
     }
@@ -3167,7 +3116,9 @@
       { hair: "#49352A", skin: "#D9A477", shirt: "#3A9DAB", pants: "#34466B", shoes: "#F3EBDD",
         skinShade: "#B9825D", shirtShade: "#287580" },
       { hair: "#29252D", skin: "#A96F50", shirt: "#E97865", pants: "#D9A441", shoes: "#D9DDE2",
-        skinShade: "#86533E", shirtShade: "#B9564A" }
+        skinShade: "#86533E", shirtShade: "#B9564A" },
+      { hair: "#49352A", skin: "#D9A477", shirt: "#2D6A4F", pants: "#34466B", shoes: "#F3EBDD",
+        skinShade: "#B9825D", shirtShade: "#174634" }
     ];
 
     function drawClinicStudent(cx, cy, height, student, pose = "standing") {
@@ -3175,7 +3126,7 @@
       const transform = context.getTransform();
       const sx = Math.abs(transform.a);
       const sy = Math.abs(transform.d);
-      const pixel = Math.floor(height * sy / 36) / sy;
+      const pixel = Math.max(1, Math.floor(height * sy / 36)) / sy;
       if (!pixel || !sx || !sy) return;
       const x = (Math.round(transform.e + (cx - 10 * pixel) * sx) - transform.e) / sx;
       const y = (Math.round(transform.f + (cy - 18 * pixel) * sy) - transform.f) / sy;
@@ -3234,105 +3185,76 @@
       context.restore();
     }
 
-    function drawClinicIllustration(x, y, person, step) {
-      context.save();
-      context.lineWidth = 2;
-      if (person === "nurse" || person === "class") {
-        context.fillStyle = colors.paper;
-        context.strokeStyle = colors.ink;
-        context.beginPath();
-        context.arc(x, y - 25, 16, 0, Math.PI * 2);
-        context.fill();
-        context.stroke();
-        context.fillStyle = colors.green;
-        context.fillRect(x - 24, y - 5, 48, 38);
-        context.strokeRect(x - 24, y - 5, 48, 38);
-        context.fillStyle = colors.paper;
-        context.fillRect(x - 3, y + 3, 6, 20);
-        context.fillRect(x - 10, y + 10, 20, 6);
-      } else if (person === "immune") {
-        context.beginPath();
-        context.arc(x - 30, y, 22, 0, Math.PI * 2);
-        context.fillStyle = colors.gold;
-        context.fill();
-        context.strokeStyle = colors.ink;
-        context.stroke();
-        context.strokeStyle = colors.green;
-        context.lineWidth = 4;
-        context.beginPath();
-        context.moveTo(x + 4, y - 15);
-        context.lineTo(x + 13, y - 5);
-        context.lineTo(x + 22, y - 15);
-        context.moveTo(x + 13, y - 5);
-        context.lineTo(x + 13, y + 9);
-        context.stroke();
-        context.fillStyle = colors.green;
-        context.beginPath();
-        context.arc(x + 36, y + 5, 10, 0, Math.PI * 2);
-        context.fill();
-        context.strokeStyle = colors.ink;
-        context.lineWidth = 2;
-        context.stroke();
-      } else {
-        traceCellHexagon(x + 25, y, 35);
-        context.fillStyle = person === 1 && step > 0 ? colors.red : colors.green;
-        context.fill();
-        context.strokeStyle = colors.ink;
-        context.stroke();
-        context.beginPath();
-        context.arc(x + 25, y, 11, 0, Math.PI * 2);
-        context.fillStyle = colors.paper;
-        context.fill();
-        context.stroke();
-        context.beginPath();
-        context.arc(x - 42, y, 13, 0, Math.PI * 2);
-        context.fillStyle = colors.red;
-        context.fill();
-        context.stroke();
-        if (person === 0) {
-          context.strokeStyle = colors.gold;
-          context.lineWidth = 4;
-          context.beginPath();
-          context.moveTo(x - 59, y - 20);
-          context.lineTo(x - 48, y - 8);
-          context.lineTo(x - 37, y - 20);
-          context.moveTo(x - 48, y - 8);
-          context.lineTo(x - 48, y + 4);
-          context.stroke();
-          context.beginPath();
-          context.arc(x - 15, y - 32, 10, 0, Math.PI * 2);
-          context.fillStyle = colors.gold;
-          context.fill();
-          context.strokeStyle = colors.ink;
-          context.stroke();
-        } else {
-          if (step === 1) {
-            context.fillStyle = colors.red;
-            [[x + 13, y - 10], [x + 37, y + 9]].forEach(([vx, vy]) => {
-              context.beginPath();
-              context.arc(vx, vy, 5, 0, Math.PI * 2);
-              context.fill();
-              context.stroke();
-            });
-          }
-          if (step === 2) {
-            context.beginPath();
-            context.arc(x + 5, y - 37, 10, 0, Math.PI * 2);
-            context.fillStyle = colors.gold;
-            context.fill();
-            context.stroke();
-          }
-          context.strokeStyle = colors.ink;
-          context.beginPath();
-          context.moveTo(x - 22, y);
-          context.lineTo(x - 12, y);
-          context.lineTo(x - 16, y - 4);
-          context.moveTo(x - 12, y);
-          context.lineTo(x - 16, y + 4);
-          context.stroke();
-        }
-      }
-      context.restore();
+    const clinicObjects = [
+      { name: "POSTER", rect: { x: 65, y: 48, width: 52, height: 36 },
+        text: "The vaccine uses a harmless surface antigen called HBsAg, not the whole virus." },
+      { name: "PAPERWORK", rect: { x: 180, y: 48, width: 55, height: 34 },
+        text: "Ontario's Grade 7 clinic offers hepatitis B, HPV and meningococcal vaccines." },
+      { name: "DESK", rect: { x: 310, y: 48, width: 100, height: 38 },
+        text: "The nurse can answer questions about vaccines." },
+      { name: "ALEX", rect: { x: 160, y: 96, width: 30, height: 38 },
+        text: "Alex: Let's ask the nurse how the vaccine works." },
+      { name: "SAM", rect: { x: 270, y: 96, width: 30, height: 38 },
+        text: "Sam: Let's explore the clinic together." },
+      { name: "NURSE", rect: { x: 368, y: 96, width: 30, height: 38 },
+        text: "Alex: How does the hepatitis B vaccine protect us? Nurse: It trains immune memory before exposure." }
+    ];
+
+    function clinicLayout(width, height) {
+      const cardHeight = Math.max(54, 44 / gameScale);
+      return {
+        card: { x: 75, y: 36, width: width - 150, height: cardHeight },
+        bins: [
+          { x: 24, y: height - cardHeight - 14, width: (width - 60) / 2, height: cardHeight },
+          { x: width / 2 + 6, y: height - cardHeight - 14, width: (width - 60) / 2, height: cardHeight }
+        ],
+        vials: [0, 1, 2].map(i => ({ x: 18 + i * 120, y: 76, width: 108, height: Math.min(105, height - 100) })),
+        station: { x: 405, y: 76, width: width - 425, height: height - 100 },
+        controls: [
+          { x: 504, y: height - 125, width: 50, height: 44 },
+          { x: 450, y: height - 79, width: 50, height: 44 },
+          { x: 504, y: height - 79, width: 50, height: 44 },
+          { x: 558, y: height - 79, width: 50, height: 44 },
+          { x: 612, y: height - 79, width: 66, height: 44 }
+        ]
+      };
+    }
+
+    function clinicTargets(width, height) {
+      const layout = clinicLayout(width, height);
+      if (clinicDay.feedbackOpen) return [];
+      if (clinicDay.view === "sort" && !clinicDay.answered) return [layout.card, ...layout.bins];
+      if (clinicDay.view === "vaccine") return [...layout.vials, layout.station];
+      return [];
+    }
+
+    function clinicTargetLabel(index) {
+      if (clinicDay.view === "sort") return [clinicMyths[clinicDay.myth].label, "Can spread", "Cannot spread"][index];
+      return ["Surface antigen HBsAg", "Complete virus", "Water", "Immune training station"][index];
+    }
+
+    function clinicNearby() {
+      return clinicObjects.find(object => {
+        const r = object.rect;
+        const dx = Math.max(r.x - clinicDay.x, 0, clinicDay.x - r.x - r.width);
+        const dy = Math.max(r.y - clinicDay.y, 0, clinicDay.y - r.y - r.height);
+        return Math.hypot(dx, dy) < 27;
+      });
+    }
+
+    function drawClinicNurse(x, y) {
+      const pixel = 1;
+      context.fillStyle = colors.ink;
+      context.fillRect(x - 10 * pixel, y - 18 * pixel, 20 * pixel, 36 * pixel);
+      context.fillStyle = "#49352A";
+      context.fillRect(x - 8 * pixel, y - 16 * pixel, 16 * pixel, 6 * pixel);
+      context.fillStyle = "#D9A477";
+      context.fillRect(x - 7 * pixel, y - 10 * pixel, 14 * pixel, 8 * pixel);
+      context.fillStyle = colors.paper;
+      context.fillRect(x - 8 * pixel, y - pixel, 16 * pixel, 14 * pixel);
+      context.fillStyle = colors.red;
+      context.fillRect(x - pixel, y + pixel, 2 * pixel, 8 * pixel);
+      context.fillRect(x - 4 * pixel, y + 4 * pixel, 8 * pixel, 2 * pixel);
     }
 
     function renderClinicDay(width, height) {
@@ -3346,123 +3268,151 @@
       context.fillStyle = colors.ink;
       context.fillRect(0, 0, width, height);
       const layout = clinicLayout(width, height);
-      const view = clinicDay.view;
-      const question = clinicQuestions[clinicDay.question];
-      let heading = "";
-      let body = "";
-      let art = "nurse";
-      if (view === "intro") {
-        heading = "AT THE CLINIC";
-        art = "class";
-        body = clinicDay.intro === 0
-          ? "Alex and Sam arrive at their Grade 7 school clinic. A nurse is ready to answer questions."
-          : "Ontario public health units offer hepatitis B, HPV and meningococcal vaccines in Grade 7.";
-      } else if (view === "question" && clinicDay.answered) {
-        heading = "THE NURSE EXPLAINS";
-        body = clinicDay.feedback;
-      } else if (view === "sort" && clinicDay.answered) {
-        heading = "MYTH BUSTED";
-        body = `${clinicDay.feedback} People living with hepatitis B are safe to include in everyday activities.`;
-      } else if (view === "zoom") {
-        heading = clinicDay.person === 0 ? "ALEX: VACCINATED" : "SAM: NOT VACCINATED";
-        body = clinicComparison[clinicDay.person][clinicDay.step];
-        art = clinicDay.person;
-      } else if (view === "vaccine" && clinicDay.answered) {
-        heading = "IMMUNE SYSTEM PRACTICE";
-        body = "The immune system recognizes the harmless surface antigen. It develops antibodies and memory cells.";
-        art = "immune";
-      } else if (view === "summary") {
-        const pages = [
-          ["VACCINE PROTECTION", "The vaccine has a harmless surface antigen, not a complete virus. It cannot cause hepatitis B."],
-          ["LIVER DEFENSE", "Preventing infection protects hepatocytes, liver tissue and the liver's work in the body."],
-          ["LOOKING AHEAD", "Long-term infection can cause cirrhosis and raise liver cancer risk. Vaccination helps prevent infection."]
-        ];
-        [heading, body] = pages[clinicDay.page];
-      }
-      if (heading) {
-        clinicText(heading, 12, 4, width - 24, 18, colors.paper, "Space Mono");
-        panel(12, 40, width - 24, height - 52);
-        clinicText(body, 26, 54, width - 220, 14);
-        const artY = 40 + (height - 52) / 2;
-        if (art === "nurse" || art === "class") {
-          drawClinicIllustration(width - 90, artY, "nurse", clinicDay.step);
-          drawClinicStudent(width - 144, artY, 88, 0, "talking");
-          drawClinicStudent(width - 40, artY, 88, 1, "thinking");
-        } else {
-          if (typeof art === "number") {
-            drawClinicStudent(width - 150, artY, 88, art, "thinking");
-          } else {
-            drawClinicStudent(width - 170, artY, 64, 0, "thinking");
-            drawClinicStudent(width - 130, artY, 64, 1, "talking");
-          }
-          context.save();
-          context.translate(width - 62, artY);
-          context.scale(.65, .65);
-          drawClinicIllustration(0, 0, art, clinicDay.step);
-          context.restore();
+      const t = zoomMotionQuery.matches ? 0 : clinicDay.elapsed / 1000;
+      if (clinicDay.view === "clinic") {
+        clinicDay.x = Math.max(28, Math.min(416, clinicDay.x));
+        clinicDay.y = Math.max(70, Math.min(height - 35, clinicDay.y));
+        if (!clinicPositionValid(clinicDay.x, clinicDay.y, height)) {
+          clinicDay.x = 40;
+          clinicDay.y = Math.max(70, height - 40);
         }
-      } else if (view === "question") {
-        clinicText(question.prompt, 12, 5, width - 24, 16, colors.paper, "Space Mono");
-        layout.choices.forEach((rect, i) => {
-          panel(rect.x, rect.y, rect.width, rect.height);
-          const textWidth = rect.width - 92;
-          const size = Math.max(14, 14 / gameScale);
-          const lines = wrapText(question.choices[i], textWidth, `700 ${size}px "Space Mono"`);
-          clinicText(question.choices[i], rect.x + (rect.width + 66) / 2,
-            rect.y + Math.max(8, (rect.height - lines.length * size * 1.2) / 2),
-            textWidth, 14, colors.ink, "Space Mono", "center");
-          drawClinicStudent(rect.x + 38, rect.y + rect.height / 2, Math.min(110, rect.height - 16), i, "thinking");
+        context.fillStyle = "#D9DDE2";
+        context.fillRect(12, 38, 420, height - 50);
+        context.fillStyle = "#A6BBAE";
+        for (let x = 12; x < 432; x += 32) for (let y = 38; y < height - 12; y += 32) {
+          if (((x - 12) / 32 + (y - 38) / 32) % 2 === 0) context.fillRect(x, y, 32, 32);
+        }
+        context.strokeStyle = colors.ink;
+        context.lineWidth = 4;
+        context.strokeRect(12, 38, 420, height - 50);
+        clinicObjects.slice(0, 3).forEach((object, i) => {
+          const r = object.rect;
+          context.fillStyle = i === 2 ? "#D9A477" : colors.paper;
+          context.fillRect(r.x, r.y, r.width, r.height);
+          context.strokeStyle = colors.ink;
+          context.lineWidth = 3;
+          context.strokeRect(r.x, r.y, r.width, r.height);
+          context.fillStyle = i === 0 ? colors.red : colors.green;
+          context.fillRect(r.x + 8, r.y + 8, r.width - 16, 5);
+          context.fillRect(r.x + 8, r.y + 19, r.width - 25, 4);
         });
-      } else if (view === "compare") {
-        clinicText("Select each person to zoom in.", 12, 5, width - 24, 16, colors.paper, "Space Mono");
-        layout.choices.forEach((rect, i) => {
-          clinicTile(rect, "");
-          const labelHeight = clinicText(i === 0 ? "ALEX: VACCINATED" : "SAM: NOT VACCINATED",
-            rect.x + 88, rect.y + 10, rect.width - 100, 14, colors.ink, "Space Mono");
-          drawClinicStudent(rect.x + 43, rect.y + rect.height / 2, Math.min(140, rect.height - 16), i, "standing");
-          if (clinicDay.visited.has(i)) {
-            clinicText("EXPLORED", rect.x + 88, rect.y + 14 + labelHeight,
-              rect.width - 100, 14, colors.green, "Space Mono");
-          }
-        });
-      } else if (view === "sort" || view === "vaccine") {
-        clinicText(view === "sort" ? "Can you catch Hep B this way?" : "Move the antigen to the immune system.",
-          12, 5, width - 24, 16, colors.paper, "Space Mono");
-        const label = view === "sort" ? clinicMyths[clinicDay.myth].label : "HARMLESS SURFACE ANTIGEN";
-        const card = clinicDay.pointer && clinicDay.selected
+        drawClinicStudent(175, 115, 42, 0);
+        drawClinicStudent(285, 115, 42, 1);
+        drawClinicNurse(383, 115);
+        drawClinicStudent(clinicDay.x, clinicDay.y, 40, 2, "standing");
+        clinicText("CLINIC INVESTIGATION / FIND THE NURSE", 12, 4, width - 24, 16, colors.paper, "Space Mono");
+        const near = clinicNearby();
+        clinicText(near ? `E: ${near.name}` : "WASD: WALK", 447, 42, width - 458, 14, colors.paper, "Space Mono");
+        if (clinicDay.dialogue) {
+          panel(20, 46, 404, height - 66);
+          clinicText(clinicDay.dialogue, 32, 58, 380, 14);
+        }
+        const labels = ["W", "A", "S", "D", "E"];
+        layout.controls.forEach((rect, i) => clinicTile(rect, labels[i]));
+      } else if (clinicDay.view === "sort") {
+        clinicText(`TRANSMISSION ${clinicDay.myth + 1} / 5     POINTS ${clinicDay.score}`, 12, 4, width - 24, 16, colors.paper, "Space Mono");
+        let card = clinicDay.pointer && clinicDay.selected === 0
           ? { ...layout.card, x: clinicDay.pointer.x - layout.card.width / 2, y: clinicDay.pointer.y - layout.card.height / 2 }
           : layout.card;
-        clinicTile(card, label, clinicDay.selected, view === "vaccine" ? 120 : 82);
-        const pose = view === "sort" ? "thinking" : "talking";
-        drawClinicStudent(card.x + 36, card.y + card.height / 2, card.height - 8, 0, pose);
-        drawClinicStudent(card.x + card.width - 36, card.y + card.height / 2, card.height - 8, 1, pose);
-        if (view === "vaccine") {
-          context.fillStyle = colors.paper;
-          context.strokeStyle = colors.ink;
-          context.lineWidth = 2;
-          context.fillRect(card.x + 70, card.y + card.height / 2 - 20, 32, 40);
-          context.strokeRect(card.x + 70, card.y + card.height / 2 - 20, 32, 40);
-          context.fillStyle = colors.green;
-          context.fillRect(card.x + 73, card.y + card.height / 2 - 24, 26, 5);
-          context.fillStyle = colors.gold;
-          context.beginPath();
-          context.moveTo(card.x + 78, card.y + card.height / 2);
-          context.lineTo(card.x + 86, card.y + card.height / 2 - 9);
-          context.lineTo(card.x + 94, card.y + card.height / 2);
-          context.lineTo(card.x + 86, card.y + card.height / 2 + 9);
-          context.closePath();
-          context.fill();
-          context.stroke();
+        const progress = Math.min(1, (clinicDay.elapsed - clinicDay.effectAt) / 650);
+        if (clinicDay.answered && !zoomMotionQuery.matches && progress < 1) {
+          const bin = layout.bins[clinicDay.effectBin];
+          card = { x: card.x + (bin.x - card.x) * progress, y: card.y + (bin.y - card.y) * progress,
+            width: card.width + (bin.width - card.width) * progress, height: card.height };
         }
-        layout.bins.forEach((rect, i) => clinicTile(rect,
-          view === "sort" ? (i === 0 ? "YES" : "NO") : (i === 0 ? "IMMUNE SYSTEM" : "COMPLETE VIRUS")));
+        if (!clinicDay.answered || (!zoomMotionQuery.matches && progress < 1)) {
+          clinicTile(card, clinicMyths[clinicDay.myth].label, clinicDay.selected === 0);
+        }
+        if (height > 240) clinicText("Drag the card, or select it and choose a bin.", 32, 108, width - 64, 14, colors.paper);
+        layout.bins.forEach((rect, i) => clinicTile(rect, i ? "CANNOT SPREAD HEP B" : "CAN SPREAD HEP B"));
+      } else if (clinicDay.view === "vaccine") {
+        clinicText("BUILD THE VACCINE", 12, 4, width - 24, 16, colors.paper, "Space Mono");
+        clinicText((clinicDay.mixed
+          ? "Try the complete virus, then finish the mission."
+          : "Pick HBsAg, whole virus or water. Drop it in."),
+          18, 30, width - 36, 14, colors.paper);
+        layout.vials.forEach((r, i) => {
+          const colorsVial = ["#39D6D0", "#E978A8", "#D9A441"];
+          panel(r.x, r.y, r.width, r.height, clinicDay.selected === i ? "#D9A441" : colors.paper);
+          const x = r.x + r.width / 2;
+          context.fillStyle = colors.ink;
+          context.fillRect(x - 13, r.y + 10, 26, 43);
+          context.fillStyle = colorsVial[i];
+          context.fillRect(x - 10, r.y + 23 + Math.sin(t * 3 + i) * 2, 20, 27);
+          context.fillStyle = colors.ink;
+          context.fillRect(x - 8, r.y + 5, 16, 5);
+          clinicText(["HBsAg", "VIRUS", "WATER"][i], r.x + 4, r.y + 58, r.width - 8, 14, colors.ink, "Space Mono", "center");
+        });
+        const r = layout.station;
+        panel(r.x, r.y, r.width, r.height, "#3A9DAB");
+        context.fillStyle = "#644B87";
+        context.fillRect(r.x + 12, r.y + 34, r.width - 24, r.height - 46);
+        context.fillStyle = "#34466B";
+        context.fillRect(r.x + 18, r.y + 38, r.width - 36, r.height - 54);
+        const sparks = ["#39D6D0", "#E978A8", "#D9A441", "#A98ED1"];
+        for (let i = 0; i < 6; i++) {
+          context.fillStyle = sparks[i % sparks.length];
+          const x = r.x + 24 + i * (r.width - 48) / 6;
+          const y = r.y + 38 + ((i * 13 + Math.floor(t * 12)) % Math.max(1, r.height - 57));
+          context.fillRect(Math.round(x), Math.round(y), 4, 4);
+        }
+        clinicText("TRAINING STATION", r.x + 8, r.y + 8, r.width - 16, 14, colors.ink, "Space Mono", "center");
+        if (clinicDay.mixed) {
+          context.fillStyle = "#D9A441";
+          for (let i = 0; i < 4; i++) {
+            const x = r.x + 30 + i * 37;
+            const y = r.y + 42 + Math.sin(t * 3 + i) * 3;
+            context.fillRect(x, y, 8, 15);
+            context.fillRect(x - 6, y, 20, 5);
+          }
+          context.fillStyle = "#E978A8";
+          context.fillRect(r.x + r.width - 42, r.y + 42, 18, 18);
+          clinicText("ANTIBODIES + MEMORY", r.x + 12, r.y + r.height - 25, r.width - 24, 14, colors.paper, "IBM Plex Sans", "center");
+        } else {
+          context.fillStyle = "#39D6D0";
+          for (let i = 0; i < 5; i++) context.fillRect(r.x + 25 + i * 30, r.y + 75 - ((t * 15 + i * 12) % 35), 5, 5);
+          clinicText("DROP HERE", r.x + 12, r.y + r.height - 25, r.width - 24, 14, colors.paper, "Space Mono", "center");
+        }
+        if (clinicDay.pointer && clinicDay.selected !== null && clinicDay.pointerStart) {
+          context.fillStyle = colors.ink;
+          context.fillRect(clinicDay.pointer.x - 12, clinicDay.pointer.y - 20, 24, 40);
+          context.fillStyle = clinicDay.selected === 0 ? "#39D6D0" : "#D9A441";
+          context.fillRect(clinicDay.pointer.x - 9, clinicDay.pointer.y - 8, 18, 25);
+        } else if (!zoomMotionQuery.matches && clinicDay.effect === "mix" && clinicDay.elapsed - clinicDay.effectAt < 700) {
+          const p = (clinicDay.elapsed - clinicDay.effectAt) / 700;
+          context.fillStyle = "#39D6D0";
+          context.fillRect(85 + p * (r.x - 60), 100 + p * 35, 18, 24);
+        } else if (!zoomMotionQuery.matches && clinicDay.effect === "reject" && clinicDay.elapsed - clinicDay.effectAt < 700) {
+          const p = (clinicDay.elapsed - clinicDay.effectAt) / 700;
+          context.fillStyle = colors.red;
+          context.fillRect(r.x + 20 - p * 100, r.y + 55, 20, 20);
+        }
+        clinicText("Crafting is a model, not real vaccine-making.", 18, height - 23, width - 36, 14, colors.paper);
+      } else {
+        clinicText("MISSION COMPLETE", 12, 4, width - 24, 18, colors.paper, "Space Mono");
+        panel(12, 38, width - 24, height - 50);
+        clinicText("Vaccines prepare immune memory before exposure, helping protect liver cells and the body.", 32, 65, width - 235, 16);
+        drawClinicStudent(width - 150, height / 2, 100, 0, "talking");
+        drawClinicStudent(width - 75, height / 2, 100, 1, "standing");
+      }
+      if (clinicDay.feedbackOpen) {
+        panel(24, 32, width - 48, height - 48);
+        clinicText(clinicDay.feedback, 42, 50, width - 84, 16);
+        clinicText("Select Next to continue.", 42, height - 54, width - 84, 14, colors.green);
+        if (!zoomMotionQuery.matches && clinicDay.elapsed - clinicDay.effectAt < 700) {
+          const progress = (clinicDay.elapsed - clinicDay.effectAt) / 700;
+          context.fillStyle = clinicDay.view === "sort" ? colors.green
+            : clinicDay.effect === "reject" ? colors.red : "#39D6D0";
+          context.fillRect(width - 115 - (clinicDay.effect === "reject" ? progress * 45 : (1 - progress) * 45),
+            height - 70, 18, 18);
+        }
       }
       const targets = clinicTargets(width, height);
       if (clinicDay.keyboardFocus && targets.length) {
-        const rect = targets[Math.min(clinicDay.focus, targets.length - 1)];
+        const r = targets[Math.min(clinicDay.focus, targets.length - 1)];
         context.strokeStyle = colors.paper;
         context.lineWidth = 3;
-        context.strokeRect(rect.x - 3, rect.y - 3, rect.width + 6, rect.height + 6);
+        context.strokeRect(r.x - 3, r.y - 3, r.width + 6, r.height + 6);
       }
       context.restore();
     }
@@ -4161,6 +4111,7 @@
         resetClinicDay();
         liveMessage.textContent = "Tissue Detective badge earned. Phase 5: Clinic Day.";
         updateInterface();
+        canvas.focus();
         return;
       } else return;
       tissueDetective.hint = "";
@@ -4174,88 +4125,160 @@
     }
 
     function resetClinicDay() {
-      Object.assign(clinicDay, { view: "intro", intro: 0, question: 0, myth: 0, answered: false,
-        feedback: "", selected: false, pointerStart: null, pointer: null,
-        focus: 0, keyboardFocus: false, person: 0, step: 0, page: 0 });
-      clinicDay.visited.clear();
+      if (clinicDay.frame) cancelAnimationFrame(clinicDay.frame);
+      Object.assign(clinicDay, { view: "clinic", myth: 0, score: 0, answered: false,
+        feedback: "", selected: null, pointerStart: null, pointer: null, focus: 0,
+        keyboardFocus: false, x: 90, y: 140, dialogue: "", talking: "", dialogueStep: 0,
+        nurseVisited: false, mixed: false, rejected: false, elapsed: 0, frame: 0, lastFrame: 0,
+        effect: "", effectAt: 0, effectBin: 0, feedbackOpen: false });
+      clinicDay.keys.clear();
+    }
+
+    function clinicPositionValid(x, y, height) {
+      if (x < 28 || x > 416 || y < 70 || y > height - 35) return false;
+      return !clinicObjects.some(({ rect: r }) =>
+        x + 14 > r.x && x - 14 < r.x + r.width && y + 14 > r.y && y - 14 < r.y + r.height);
+    }
+
+    function clinicMove(dx, dy) {
+      const height = tissueContentHeight();
+      if (clinicPositionValid(clinicDay.x + dx, clinicDay.y, height)) clinicDay.x += dx;
+      if (clinicPositionValid(clinicDay.x, clinicDay.y + dy, height)) clinicDay.y += dy;
+      if (dx || dy) {
+        clinicDay.dialogue = "";
+        clinicDay.talking = "";
+      }
+    }
+
+    function clinicInteract() {
+      const nearby = clinicNearby();
+      if (!nearby) {
+        clinicDay.dialogue = "Move closer to a person or object.";
+      } else if (nearby.name === "NURSE") {
+        if (clinicDay.talking !== "NURSE") {
+          clinicDay.talking = "NURSE";
+          clinicDay.dialogue = "Alex: How does the hepatitis B vaccine protect us? Press E again.";
+        } else {
+          clinicDay.dialogue = "Nurse: It trains immune memory before exposure.";
+          clinicDay.nurseVisited = true;
+        }
+      } else {
+        clinicDay.talking = nearby.name;
+        clinicDay.dialogue = nearby.text;
+      }
+      liveMessage.textContent = clinicDay.dialogue;
+      updateInterface();
+    }
+
+    function syncClinicAnimation() {
+      const active = state.screen === "phase" && state.phase === 4 && !state.paused && !document.hidden;
+      if (!active) {
+        if (clinicDay.frame) cancelAnimationFrame(clinicDay.frame);
+        clinicDay.frame = 0;
+        clinicDay.lastFrame = 0;
+        clinicDay.keys.clear();
+        return;
+      }
+      if (clinicDay.frame) return;
+      function frame(now) {
+        clinicDay.frame = 0;
+        if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden) {
+          syncClinicAnimation();
+          return;
+        }
+        const dt = clinicDay.lastFrame ? Math.min(50, now - clinicDay.lastFrame) : 0;
+        clinicDay.lastFrame = now;
+        clinicDay.elapsed += dt;
+        if (clinicDay.view === "clinic") {
+          const dx = (clinicDay.keys.has("d") || clinicDay.keys.has("arrowright") ? 1 : 0)
+            - (clinicDay.keys.has("a") || clinicDay.keys.has("arrowleft") ? 1 : 0);
+          const dy = (clinicDay.keys.has("s") || clinicDay.keys.has("arrowdown") ? 1 : 0)
+            - (clinicDay.keys.has("w") || clinicDay.keys.has("arrowup") ? 1 : 0);
+          if (dx || dy) clinicMove(dx * dt * .12 / Math.hypot(dx, dy), dy * dt * .12 / Math.hypot(dx, dy));
+        }
+        draw();
+        clinicDay.frame = requestAnimationFrame(frame);
+      }
+      clinicDay.frame = requestAnimationFrame(frame);
     }
 
     function clinicChoose(index) {
       if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden) return;
-      const view = clinicDay.view;
-      if (view === "question" && !clinicDay.answered) {
+      if (clinicDay.view === "sort" && !clinicDay.answered) {
         if (index === 0) {
-          clinicDay.answered = true;
-          clinicDay.feedback = clinicQuestions[clinicDay.question].answer;
-        } else {
-          clinicDay.feedback = "Not quite. Try the other choice.";
-        }
-      } else if (view === "compare") {
-        clinicDay.person = index;
-        clinicDay.step = 0;
-        clinicDay.view = "zoom";
-        clinicDay.feedback = "";
-      } else if ((view === "sort" || view === "vaccine") && !clinicDay.answered) {
-        if (index === 0) {
-          clinicDay.selected = true;
-          clinicDay.feedback = "Selected. Choose a destination.";
-        } else {
-          const correct = view === "sort" ? (index === 1) === clinicMyths[clinicDay.myth].yes : index === 1;
-          clinicDay.selected = false;
-          clinicDay.pointer = null;
-          if (correct) {
+          clinicDay.selected = 0;
+          clinicDay.feedback = "Card selected. Choose a bin.";
+        } else if (clinicDay.selected === 0) {
+          clinicDay.selected = null;
+          if ((index === 1) === clinicMyths[clinicDay.myth].yes) {
             clinicDay.answered = true;
-            clinicDay.feedback = view === "sort" ? clinicMyths[clinicDay.myth].fact
-              : "The immune system recognizes the harmless antigen.";
-            if (view === "vaccine") state.badges.add(4);
+            clinicDay.score += 10;
+            clinicDay.effectAt = clinicDay.elapsed;
+            clinicDay.effectBin = index - 1;
+            clinicDay.feedback = clinicMyths[clinicDay.myth].fact;
           } else {
-            clinicDay.feedback = view === "sort"
-              ? "Not quite. Think: blood or casual contact?"
-              : "Not quite. Where are immune cells?";
+            clinicDay.feedback = `Not quite, try again. ${clinicMyths[clinicDay.myth].fact}`;
           }
-        }
-      } else return;
-      clinicDay.focus = 0;
-      liveMessage.textContent = clinicDay.feedback || (clinicDay.view === "zoom" ? clinicComparison[clinicDay.person][0] : "");
+          clinicDay.feedbackOpen = true;
+        } else clinicDay.feedback = "Select the card first.";
+      } else if (clinicDay.view === "vaccine") {
+        if (index === 1) {
+          clinicDay.selected = null;
+          clinicDay.rejected = true;
+          clinicDay.effect = "reject";
+          clinicDay.effectAt = clinicDay.elapsed;
+          clinicDay.feedback = "The hepatitis B vaccine uses a harmless piece of the virus, not the complete virus. It cannot cause hepatitis B.";
+          clinicDay.feedbackOpen = true;
+        } else if (index === 0 || index === 2) {
+          clinicDay.selected = index;
+          clinicDay.feedback = `${clinicTargetLabel(index)} selected. Move it to the station.`;
+        } else if (index === 3 && clinicDay.selected !== null) {
+          if (clinicDay.selected === 0) {
+            clinicDay.mixed = true;
+            clinicDay.effect = "mix";
+            clinicDay.effectAt = clinicDay.elapsed;
+            clinicDay.feedback = "Hepatitis B surface antigen (HBsAg) trains immune memory and antibodies before exposure.";
+          } else clinicDay.feedback = "Water alone cannot train the immune system. Try another ingredient.";
+          clinicDay.feedbackOpen = true;
+          clinicDay.selected = null;
+        } else clinicDay.feedback = "Select an ingredient first.";
+      }
+      liveMessage.textContent = clinicDay.feedback;
       updateInterface();
     }
 
     function advanceClinicDay() {
-      if (clinicDay.view === "intro") {
-        if (clinicDay.intro === 0) clinicDay.intro = 1;
-        else clinicDay.view = "question";
-      } else if (clinicDay.view === "question" && clinicDay.answered) {
-        if (++clinicDay.question === clinicQuestions.length) clinicDay.view = "sort";
-      } else if (clinicDay.view === "sort" && clinicDay.answered) {
-        if (++clinicDay.myth === clinicMyths.length) clinicDay.view = "compare";
-      } else if (clinicDay.view === "zoom") {
-        if (++clinicDay.step === clinicComparison[clinicDay.person].length) {
-          clinicDay.visited.add(clinicDay.person);
-          clinicDay.view = "compare";
-          clinicDay.step = 0;
-        }
-      } else if (clinicDay.view === "compare" && clinicDay.visited.size === 2) {
-        clinicDay.view = "vaccine";
-      } else if (clinicDay.view === "vaccine" && clinicDay.answered) {
-        clinicDay.view = "summary";
-      } else if (clinicDay.view === "summary") {
-        if (clinicDay.page < 2) clinicDay.page += 1;
-        else {
-          state.phase = 5;
-          liveMessage.textContent = "Vaccine Protector badge earned. Phase 6: Lab Report.";
+      if (clinicDay.feedbackOpen) {
+        clinicDay.feedbackOpen = false;
+        if (clinicDay.view !== "sort" || !clinicDay.answered) {
           updateInterface();
+          canvas.focus();
           return;
         }
+      }
+      if (clinicDay.view === "clinic" && clinicDay.nurseVisited) {
+        clinicDay.view = "sort";
+      } else if (clinicDay.view === "sort" && clinicDay.answered) {
+        clinicDay.myth++;
+        if (clinicDay.myth === clinicMyths.length) clinicDay.view = "vaccine";
+      } else if (clinicDay.view === "vaccine" && clinicDay.mixed && clinicDay.rejected) {
+        clinicDay.view = "summary";
+      } else if (clinicDay.view === "summary") {
+        state.badges.add(4);
+        state.phase = 5;
+        liveMessage.textContent = "Vaccine Protector badge earned. Phase 6: Lab Report.";
+        updateInterface();
+        return;
       } else return;
+      clinicDay.keys.clear();
       clinicDay.answered = false;
+      clinicDay.selected = null;
       clinicDay.feedback = "";
-      clinicDay.selected = false;
-      clinicDay.pointer = null;
       clinicDay.focus = 0;
-      liveMessage.textContent = clinicDay.view === "zoom" ? clinicComparison[clinicDay.person][clinicDay.step]
-        : clinicDay.view === "compare" ? "Select Alex and Sam to explore both possible responses."
-          : clinicDay.view === "sort" ? "Sort the card into yes or no." : "Clinic Day. Continue exploring.";
+      liveMessage.textContent = clinicDay.view === "sort" ? "Sort the situation card." :
+        clinicDay.view === "vaccine" ? "Choose an ingredient for the training station." : "Mission complete.";
       updateInterface();
+      canvas.focus();
     }
 
     function clinicPoint(event) {
@@ -4266,19 +4289,29 @@
     function handleClinicPointerDown(event) {
       if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden) return;
       const point = clinicPoint(event);
+      if (clinicDay.view === "clinic") {
+        const controls = clinicLayout(PHASE_WIDTH, tissueContentHeight()).controls;
+        const i = controls.findIndex(rect => pointInRect(point, rect));
+        if (i === 4) clinicInteract();
+        else if (i >= 0) {
+          const [dx, dy] = [[0, -10], [-10, 0], [0, 10], [10, 0]][i];
+          clinicMove(dx, dy);
+          draw();
+        }
+        return;
+      }
       const targets = clinicTargets(PHASE_WIDTH, tissueContentHeight());
       const index = targets.findIndex(rect => pointInRect(point, rect));
-      clinicDay.pointerStart = { point, index, hadSelection: clinicDay.selected };
-      if (index === 0 && (clinicDay.view === "sort" || clinicDay.view === "vaccine")) {
-        clinicDay.selected = true;
+      clinicDay.pointerStart = { point, index };
+      if ((clinicDay.view === "sort" && index === 0) || (clinicDay.view === "vaccine" && index >= 0 && index < 3)) {
+        clinicDay.selected = index;
         clinicDay.pointer = point;
-        draw();
       }
+      draw();
     }
 
     function handleClinicPointerMove(event) {
-      if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden
-        || !clinicDay.pointerStart || !clinicDay.selected) return;
+      if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden || !clinicDay.pointerStart) return;
       clinicDay.pointer = clinicPoint(event);
       draw();
     }
@@ -4292,33 +4325,48 @@
       const moved = Math.hypot(point.x - start.point.x, point.y - start.point.y) > 8;
       clinicDay.pointerStart = null;
       clinicDay.pointer = null;
-      if (index >= 0 && (index === start.index || (moved && start.index === 0))) clinicChoose(index);
-      else if (moved && start.index === 0) {
-        clinicDay.selected = false;
-        clinicDay.feedback = "Try again. Move the card to a destination.";
+      if (clinicDay.view === "vaccine" && moved && start.index === 1 && index === 3) clinicChoose(1);
+      else if (index >= 0 && (index === start.index || moved)) clinicChoose(index);
+      else if (moved) {
+        clinicDay.selected = null;
+        clinicDay.feedback = "Try again. Move the item to a destination.";
         liveMessage.textContent = clinicDay.feedback;
         updateInterface();
       } else draw();
     }
 
     function handleClinicKeyboard(event) {
-      if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden || !clinicDay.keyboardFocus) return;
+      if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden) return;
+      const key = event.key.toLowerCase();
+      if (clinicDay.feedbackOpen && (key === "enter" || key === " ") && !event.repeat) {
+        event.preventDefault();
+        advanceClinicDay();
+        return;
+      }
+      if (clinicDay.view === "clinic") {
+        if (["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arrowright"].includes(key)) {
+          event.preventDefault();
+          clinicDay.keys.add(key);
+        } else if ((key === "e" || key === "enter" || key === " ") && !event.repeat) {
+          event.preventDefault();
+          clinicInteract();
+        }
+        return;
+      }
       const targets = clinicTargets(PHASE_WIDTH, tissueContentHeight());
       if (!targets.length) return;
-      if (["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"].includes(event.key)) {
+      if (["arrowleft", "arrowup", "arrowright", "arrowdown"].includes(key)) {
         event.preventDefault();
-        const direction = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+        const direction = key === "arrowleft" || key === "arrowup" ? -1 : 1;
         clinicDay.focus = (clinicDay.focus + direction + targets.length) % targets.length;
         liveMessage.textContent = clinicTargetLabel(clinicDay.focus);
         draw();
-      } else if (event.key === "Enter" || event.key === " ") {
+      } else if ((key === "enter" || key === " ") && !event.repeat) {
         event.preventDefault();
         clinicChoose(clinicDay.focus);
-      } else if (event.key === "Escape" && clinicDay.selected) {
-        event.preventDefault();
-        clinicDay.selected = false;
-        clinicDay.feedback = "Selection cleared.";
-        updateInterface();
+      } else if (key === "escape") {
+        clinicDay.selected = null;
+        draw();
       }
     }
 
@@ -4606,8 +4654,9 @@
           || (tissueDetective.view === "timeline" && tissueDetective.placed.size < 3);
       }
       if (state.screen === "phase" && state.phase === 4 && !state.paused) {
-        actionButton.disabled = ((clinicDay.view === "question" || clinicDay.view === "sort" || clinicDay.view === "vaccine")
-          && !clinicDay.answered) || (clinicDay.view === "compare" && clinicDay.visited.size < 2);
+        actionButton.disabled = !clinicDay.feedbackOpen && ((clinicDay.view === "clinic" && !clinicDay.nurseVisited)
+          || (clinicDay.view === "sort" && !clinicDay.answered)
+          || (clinicDay.view === "vaccine" && (!clinicDay.mixed || !clinicDay.rejected)));
       }
       actionNote.classList.toggle(
         "function-card",
@@ -4658,9 +4707,11 @@
             : tissueDetective.view === "timeline" ? "Review"
               : tissueDetective.page === 2 ? "Finish phase" : "Next";
       } else if (state.phase === 4) {
-        actionNote.textContent = clinicDay.answered ? "Correct. Select Next." : clinicDay.feedback;
-        actionButton.textContent = clinicDay.view === "compare" ? "Continue"
-          : clinicDay.view === "summary" && clinicDay.page === 2 ? "Finish phase" : "Next";
+        actionNote.textContent = clinicDay.view === "clinic" ? "WASD to move. E to interact."
+          : clinicDay.view === "sort" ? "Drag or select the card, then choose a bin."
+            : clinicDay.view === "vaccine" ? "Select an ingredient, then the station." : "Mission complete.";
+        actionButton.textContent = clinicDay.view === "clinic" ? "Start challenge"
+          : clinicDay.view === "summary" ? "Finish phase" : "Next";
       } else {
         const phase = phases[state.phase];
         actionNote.textContent = `${phase.clue} No penalties. Try again or open the glossary.`;
@@ -4679,13 +4730,13 @@
                   ? `Phase 4, Liver Detective. ${tissueDetective.hint || (tissueDetective.view === "slide"
                     ? tissueSamples[tissueDetective.slide].clue : "Inspect all slides, then order a possible timeline.")} Use arrows to move, Enter or Space to select or drop.`
                   : state.phase === 4
-                    ? `Phase 5, Clinic Day. ${clinicDay.view === "question" && !clinicDay.answered
-                      ? clinicQuestions[clinicDay.question].prompt : clinicDay.feedback} Use arrow keys to choose a card, Enter or Space to select or drop.`
+                    ? `Phase 5, Clinic Day. ${clinicDay.dialogue || clinicDay.feedback} In the clinic use WASD to move and E to interact. In challenges use arrows and Enter to select and drop.`
                   : `Phase ${state.phase + 1}: ${phases[state.phase].title}`);
       sizeControlLabels();
       draw();
       syncZoomAnimation();
       syncHepatocyteAnimation();
+      syncClinicAnimation();
     }
 
     function startGame() {
@@ -4987,6 +5038,8 @@
       clinicDay.selected = false;
     });
     canvas.addEventListener("keydown", handleClinicKeyboard);
+    canvas.addEventListener("keyup", event => clinicDay.keys.delete(event.key.toLowerCase()));
+    window.addEventListener("blur", () => clinicDay.keys.clear());
     canvas.addEventListener("focus", () => {
       if (state.screen !== "phase" || state.phase !== 4) return;
       clinicDay.keyboardFocus = true;
@@ -4997,6 +5050,7 @@
     });
     canvas.addEventListener("blur", () => {
       clinicDay.keyboardFocus = false;
+      clinicDay.keys.clear();
       draw();
     });
     document.addEventListener("visibilitychange", () => {
@@ -5006,6 +5060,7 @@
       }
       if (!document.hidden) draw();
       syncZoomAnimation();
+      syncClinicAnimation();
     });
     document.addEventListener("visibilitychange", syncHepatocyteAnimation);
     if (zoomMotionQuery.addEventListener) {
