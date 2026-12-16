@@ -1260,6 +1260,8 @@
       "Makes bile.",
       "Stores energy."
     ];
+    const zoomSystemFact = "The liver is an organ in the digestive system. It filters blood, makes bile and stores energy.";
+    const zoomTissueFact = "Thousands of hepatocytes form liver tissue. Cells group into tissues.";
     const recapLabels = ["Cell", "Tissue", "Organ", "System"];
     const recapTargets = [
       { label: "One hepatocyte", answer: "Cell" },
@@ -1334,7 +1336,25 @@
       const trackerHeight = 30;
       const contentTop = trackerHeight + 8;
       const availableWidth = width - gap;
-      const mainWidth = availableWidth * .64;
+      const titleSize = Math.max(20, 14 / gameScale);
+      const bodySize = Math.max(16, 14 / gameScale);
+      const cards = [
+        ["DIGESTIVE SYSTEM", zoomSystemFact],
+        ["LIVER", ["Select all three numbered points.", ...zoomDiscoveryFacts].join(" ")],
+        ["LIVER TISSUE", zoomTissueFact]
+      ];
+      const minimumMainWidth = availableWidth * .52;
+      let mainWidth = availableWidth * .64;
+      const fits = () => cards.every(([title, body]) => {
+        const textWidth = availableWidth - mainWidth - 28;
+        const titleLines = wrapText(title, textWidth, `700 ${titleSize}px "Space Mono"`);
+        const bodyLines = wrapText(body, textWidth, `500 ${bodySize}px "IBM Plex Sans"`);
+        return 36 + titleLines.length * titleSize * 1.15
+          + bodyLines.length * bodySize * 1.4 <= height - contentTop;
+      });
+      while (mainWidth > minimumMainWidth && !fits()) {
+        mainWidth = Math.max(minimumMainWidth, mainWidth - 8);
+      }
       return {
         tracker: { x: 0, y: 0, width, height: trackerHeight },
         main: {
@@ -1497,7 +1517,7 @@
 
     function zoomTaskLayout(width, height) {
       const layout = zoomLayout(width, height);
-      const leftWidth = Math.min(224, width * .34);
+      const leftWidth = Math.min(248, width * .36);
       return {
         main: { x: 0, y: layout.main.y, width: leftWidth, height: layout.main.height },
         task: { x: leftWidth + 12, y: layout.main.y, width: width - leftWidth - 12, height: layout.main.height }
@@ -1659,7 +1679,8 @@
       drawZoomText(message, layout.task.x + 10, layout.task.y + 6, layout.task.width - 20,
         16, zoomPhase.bodySolved ? colors.ink : colors.paper);
       const systems = ["DIGESTIVE", "RESPIRATORY", "CIRCULATORY", "NERVOUS"];
-      const cursor = zoomPhase.selectionMode === "pointer" ? pointerState.current
+      const cursor = zoomPhase.selectionMode === "pointer" && pointerState.current
+        ? zoomPositionFromGame(pointerState.current)
         : zoomPhase.keyboardFocus ? zoomPhase.keyboardCursor : null;
       systems.forEach((system, index) => {
         const box = systemTargetBounds(width, height, index);
@@ -1696,15 +1717,15 @@
     }
 
     function zoomLabelColumnWidth(main) {
-      return Math.min(main.width * .32, Math.max(120, 120 / gameScale));
+      return Math.min(main.width * .28, 105);
     }
 
     function drawZoomCallout(main, text, side, y, anchor) {
       const labelWidth = zoomLabelColumnWidth(main) - 8;
       const x = side === "left" ? main.x + 4 : main.x + main.width - 4;
-      const textWidth = Math.min(labelWidth, zoomTextWidth(text, 14));
       const fontSize = Math.max(14, 14 / gameScale);
       const labelLines = wrapText(text, labelWidth, `700 ${fontSize}px "Space Mono"`);
+      const textWidth = Math.max(...labelLines.map(line => zoomTextWidth(line, 14)), 0);
       y = Math.min(y, main.y + main.height - labelLines.length * fontSize * 1.2 - 4);
       const lineEnd = side === "left" ? x + textWidth + 4 : x - textWidth - 4;
       context.save();
@@ -1723,8 +1744,33 @@
       context.restore();
     }
 
+    function drawZoomCallouts(main, callouts) {
+      const fontSize = Math.max(14, 14 / gameScale);
+      const labelWidth = zoomLabelColumnWidth(main) - 8;
+      ["left", "right"].forEach(side => {
+        const labels = callouts.filter(callout => callout.side === side).map(callout => ({
+          ...callout,
+          height: wrapText(callout.text, labelWidth,
+            `700 ${fontSize}px "Space Mono"`).length * fontSize * 1.2
+        })).sort((a, b) => a.y - b.y);
+        let next = main.y + 2;
+        labels.forEach(label => {
+          label.y = Math.max(label.y, next);
+          next = label.y + label.height + 4;
+        });
+        next = main.y + main.height - 4;
+        for (let index = labels.length - 1; index >= 0; index -= 1) {
+          const label = labels[index];
+          label.y = Math.min(label.y, next - label.height);
+          next = label.y - 4;
+        }
+        labels.forEach(label => drawZoomCallout(main, label.text, side, label.y, label.anchor));
+      });
+    }
+
     function drawDigestiveTorso(main) {
-      const scale = Math.min((main.width - 210) / 166, (main.height - 16) / 217);
+      const scale = Math.min((main.width - zoomLabelColumnWidth(main) * 2 - 16) / 166,
+        (main.height - 32) / 217);
       const cx = main.x + main.width / 2;
       const cy = main.y + main.height / 2;
       context.save();
@@ -1797,17 +1843,19 @@
         large: { x: cx + 42 * scale, y: cy + 53 * scale },
         small: { x: cx - 2 * scale, y: cy + 61 * scale }
       };
-      drawZoomCallout(main, "ESOPHAGUS", "left", main.y + main.height * .06, anchors.esophagus);
-      drawZoomCallout(main, "LIVER", "left", main.y + main.height * .32, anchors.liver);
-      drawZoomCallout(main, "SMALL INTESTINE", "left", main.y + main.height * .72, anchors.small);
-      drawZoomCallout(main, "STOMACH", "right", main.y + main.height * .25, anchors.stomach);
-      drawZoomCallout(main, "GALLBLADDER", "right", main.y + main.height * .48, anchors.gallbladder);
-      drawZoomCallout(main, "LARGE INTESTINE", "right", main.y + main.height * .72, anchors.large);
+      drawZoomCallouts(main, [
+        { text: "ESOPHAGUS", side: "left", y: main.y + main.height * .06, anchor: anchors.esophagus },
+        { text: "LIVER", side: "left", y: main.y + main.height * .32, anchor: anchors.liver },
+        { text: "SMALL INTESTINE", side: "left", y: main.y + main.height * .72, anchor: anchors.small },
+        { text: "STOMACH", side: "right", y: main.y + main.height * .25, anchor: anchors.stomach },
+        { text: "GALLBLADDER", side: "right", y: main.y + main.height * .48, anchor: anchors.gallbladder },
+        { text: "LARGE INTESTINE", side: "right", y: main.y + main.height * .72, anchor: anchors.large }
+      ]);
     }
 
     function drawDigestiveSystemScale(width, height, renderedStep = zoomPhase.step) {
       const layout = drawZoomHeader(width, height, "DIGESTIVE SYSTEM",
-        "The liver is an organ in the digestive system. It filters blood, makes bile and stores energy.",
+        zoomSystemFact,
         renderedStep);
       drawDigestiveTorso(layout.main);
     }
@@ -1836,15 +1884,17 @@
     }
 
     function drawLiverCallouts(main, cx, cy, scale) {
-      drawZoomCallout(main, "LEFT LOBE", "left", main.y + 3, { x: cx - 65 * scale, y: cy - 22 * scale });
-      drawZoomCallout(main, "BLOOD VESSELS", "left", main.y + main.height - 24, { x: cx - 10 * scale, y: cy + 53 * scale });
-      drawZoomCallout(main, "RIGHT LOBE", "right", main.y + 3, { x: cx + 72 * scale, y: cy - 25 * scale });
-      drawZoomCallout(main, "GALLBLADDER", "right", main.y + main.height - 24, { x: cx + 51 * scale, y: cy + 58 * scale });
+      drawZoomCallouts(main, [
+        { text: "LEFT LOBE", side: "left", y: main.y + 3, anchor: { x: cx - 65 * scale, y: cy - 22 * scale } },
+        { text: "BLOOD VESSELS", side: "left", y: main.y + main.height - 24, anchor: { x: cx - 10 * scale, y: cy + 53 * scale } },
+        { text: "RIGHT LOBE", side: "right", y: main.y + 3, anchor: { x: cx + 72 * scale, y: cy - 25 * scale } },
+        { text: "GALLBLADDER", side: "right", y: main.y + main.height - 24, anchor: { x: cx + 51 * scale, y: cy + 58 * scale } }
+      ]);
     }
 
     function drawLiverScale(width, height, now, renderedStep = zoomPhase.step) {
       const discoveredFacts = zoomDiscoveryFacts.filter((fact, index) => zoomPhase.discovered.has(index));
-      drawZoomHeader(width, height, "LIVER ORGAN",
+      drawZoomHeader(width, height, "LIVER",
         ["Select all three numbered points.", ...discoveredFacts].join(" "), renderedStep);
       const geometry = liverScaleGeometry(width, height);
       drawLiver(geometry.cx, geometry.cy, geometry.scale);
@@ -1925,7 +1975,7 @@
 
     function drawLiverTissueScale(width, height, renderedStep = zoomPhase.step) {
       const layout = drawZoomHeader(width, height, "LIVER TISSUE",
-        "Thousands of hepatocytes form liver tissue. Cells group into tissues.", renderedStep);
+        zoomTissueFact, renderedStep);
       const main = layout.main;
       const cx = main.x + main.width / 2;
       const cy = main.y + main.height / 2;
@@ -1983,14 +2033,12 @@
       context.strokeStyle = colors.ink;
       context.lineWidth = 2 / gameScale;
       context.stroke();
-      drawZoomCallout(main, "HEPATOCYTES", "left", main.y + main.height * .25,
-        { x: cx - radius * .59, y: cy - radius * .34 });
-      drawZoomCallout(main, "BLOOD VESSELS IN", "left", main.y + main.height * .70,
-        { x: cx - radius * .82, y: cy + radius * .42 });
-      drawZoomCallout(main, "CENTRAL VEIN", "right", main.y + main.height * .25,
-        { x: cx + radius * .17, y: cy });
-      drawZoomCallout(main, "BLOOD CHANNEL", "right", main.y + main.height * .70,
-        { x: cx + radius * .52, y: cy + radius * .3 });
+      drawZoomCallouts(main, [
+        { text: "HEPATOCYTES", side: "left", y: main.y + main.height * .25, anchor: { x: cx - radius * .59, y: cy - radius * .34 } },
+        { text: "BLOOD VESSELS IN", side: "left", y: main.y + main.height * .70, anchor: { x: cx - radius * .82, y: cy + radius * .42 } },
+        { text: "CENTRAL VEIN", side: "right", y: main.y + main.height * .25, anchor: { x: cx + radius * .17, y: cy } },
+        { text: "BLOOD CHANNEL", side: "right", y: main.y + main.height * .70, anchor: { x: cx + radius * .52, y: cy + radius * .3 } }
+      ]);
     }
 
     function drawZoomHexCell(cx, cy, radius) {
@@ -2030,7 +2078,7 @@
         x: task.x + index * (itemWidth + gap),
         y: task.y,
         width: itemWidth,
-        height: 38
+        height: 44
       };
     }
 
@@ -2090,7 +2138,8 @@
         zoomPanel(x, y, box.width, box.height, colors.paper);
         context.save();
         context.textAlign = "center";
-        drawZoomText(label.toUpperCase(), x + box.width / 2, y + 9, box.width - 8,
+        const labelHeight = Math.max(14, 14 / gameScale) * 1.2;
+        drawZoomText(label.toUpperCase(), x + box.width / 2, y + (box.height - labelHeight) / 2, box.width - 8,
           14, colors.ink, "Space Mono", 700, "center");
         context.restore();
       });
@@ -3128,7 +3177,9 @@
         const lines = wrapText(label, maxWidth, style.font);
         const size = parseFloat(style.fontSize) || 13;
         const lineHeight = Math.max(size * 1.1, size);
-        const lineHeightPx = Math.max(30, Math.ceil(lines.length * lineHeight + verticalPadding));
+        const minimumHeight = button === actionButton
+          && gameContainer.classList.contains("phase-one-active") ? 44 : 30;
+        const lineHeightPx = Math.max(minimumHeight, Math.ceil(lines.length * lineHeight + verticalPadding));
         if (button.dataset.wrappedLabel !== `${label}:${maxWidth}:${style.font}`) {
           const span = document.createElement("span");
           span.className = "button-label";
@@ -3957,7 +4008,8 @@
         Math.hypot(point.x - position.x, point.y - position.y)
           < Math.hypot(points[nearest].x - position.x, points[nearest].y - position.y)
           ? candidate : nearest, 0);
-      if (Math.hypot(points[index].x - position.x, points[index].y - position.y) > 22 / gameScale) return false;
+      if (Math.hypot(points[index].x - position.x, points[index].y - position.y)
+        > Math.max(18, 22 / gameScale)) return false;
       if (!zoomPhase.discovered.has(index)) {
         zoomPhase.discovered.add(index);
         zoomPhase.hint = zoomDiscoveryFacts[index];
