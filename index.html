@@ -75,11 +75,6 @@
       height: 100%;
     }
 
-    #chart text { font-size: 27px !important; }
-    #specimen-jars { font-size: 27px !important; }
-    #clock { font-size: 20px !important; }
-    #clipboard text { font-size: 25px !important; }
-
     .game-screen-html {
       position: relative;
       width: 960px;
@@ -520,10 +515,6 @@
         <clipPath id="screen-mask">
           <rect x="480" y="225" width="960" height="540" rx="34"/>
         </clipPath>
-        <clipPath id="side-props-mask" clipPathUnits="userSpaceOnUse">
-          <rect x="0" y="0" width="287" height="1080"/>
-          <rect x="1633" y="0" width="287" height="1080"/>
-        </clipPath>
       </defs>
       <g id="wall">
         <rect width="1920" height="1080" fill="#E8DFC8"/>
@@ -534,7 +525,6 @@
         <rect x="0" y="82" width="1920" height="12" rx="6" fill="#B9AE92" stroke="#141815" stroke-width="3"/>
         <rect x="0" y="79" width="1920" height="5" rx="2.5" fill="#F4EFE2"/>
       </g>
-      <defs>
       <g id="chart" transform="translate(-15 -40)">
         <rect x="29" y="114" width="360" height="520" rx="14" fill="#141815" opacity=".18"/>
         <rect x="25" y="110" width="360" height="520" rx="14" fill="#E8DFC8" stroke="#141815" stroke-width="3"/>
@@ -685,7 +675,6 @@
           </g>
         </g>
       </g>
-      </defs>
       <g id="bench">
         <path d="M0 900 Q0 890 14 890 H1906 Q1920 890 1920 900 V1080 H0 Z" fill="#141815" opacity=".2" transform="translate(4 4)"/>
         <path d="M0 900 Q0 890 14 890 H1906 Q1920 890 1920 900 V1080 H0 Z" fill="#8A5A33" stroke="#141815" stroke-width="3"/>
@@ -704,7 +693,6 @@
           <circle cx="1876" cy="1018" r="7"/>
         </g>
       </g>
-      <defs>
       <g id="bench-items">
         <g id="test-tube-rack">
           <rect x="21" y="920" width="294" height="16" rx="8" fill="#141815" opacity=".2"/>
@@ -764,8 +752,7 @@
           <circle cx="1799" cy="801" r="4" fill="#F0C86F"/>
         </g>
       </g>
-      </defs>
-      <g id="monitor" transform="translate(960 530) scale(1.4 1.5) translate(-960 -495)">
+      <g id="monitor">
         <g id="monitor-cable" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <path d="M1498 820 Q1538 825 1540 851 T1595 880 H1648" stroke="#141815" stroke-width="14" opacity=".55"/>
           <path d="M1498 816 Q1538 821 1540 847 T1595 876 H1648" stroke="#5E3B20" stroke-width="8"/>
@@ -875,15 +862,6 @@
           <circle id="power-light" cx="1482" cy="815" r="12" fill="#A8402F" stroke="#141815" stroke-width="3"/>
           <circle cx="1478" cy="811" r="4" fill="#E79057"/>
         </g>
-      </g>
-      <g id="side-props-overlay" clip-path="url(#side-props-mask)">
-        <use href="#chart" transform="translate(-7 20) scale(.75)"/>
-        <use href="#clock" transform="translate(415 0) scale(.8)"/>
-        <use href="#clipboard" transform="translate(414 70) scale(.8)"/>
-        <use href="#shelf" transform="translate(-4 0) scale(.75)"/>
-        <use href="#test-tube-rack" transform="scale(.8)"/>
-        <use href="#flask" transform="translate(1430 0) scale(.8)"/>
-        <use href="#microscope" transform="translate(382 150) scale(.8)"/>
       </g>
     </svg>
     <dialog id="glossary-dialog" aria-labelledby="glossary-title">
