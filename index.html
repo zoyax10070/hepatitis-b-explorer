@@ -46,7 +46,7 @@
       box-shadow: var(--shadow);
       padding: 10px 16px;
       color: var(--ink);
-      font: 700 20px var(--mono);
+      font: 700 max(20px, calc(13px / var(--scene-scale, 1))) var(--mono);
       cursor: pointer;
     }
 
@@ -66,6 +66,7 @@
       overflow: hidden;
       background: var(--ink);
     }
+    .phase-one-active .action-row { min-height: 56px; }
 
     #lab-scene {
       position: absolute;
@@ -86,12 +87,9 @@
 
     .game-layout {
       position: relative;
-      display: flex;
-      width: 1280px;
-      height: 720px;
-      flex-direction: column;
-      padding: 32px;
-      transform: scale(.75);
+      width: 720px;
+      height: 405px;
+      transform: scale(1.3333333333);
       transform-origin: top left;
     }
 
@@ -110,119 +108,78 @@
     }
 
     .topbar {
-      flex: 0 0 64px;
+      position: absolute;
+      z-index: 3;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 12px;
+      gap: 8px;
     }
 
     .brand {
       margin: 0;
-      font: 700 24px var(--mono);
+      color: var(--paper);
+      font: 700 max(20px, calc(13px / var(--game-scale, 1))) var(--mono);
       letter-spacing: -.06em;
+      white-space: nowrap;
     }
 
-    .brand span { color: var(--green); }
+    .brand span { color: #6FCF97; }
 
-    .top-actions { display: flex; flex-wrap: nowrap; gap: 12px; }
+    .top-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
     .utility-button {
       width: auto;
-      height: 44px;
-      min-height: 44px;
-      padding: 0 16px;
-      border-radius: 10px;
+      height: 30px;
+      min-height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
       background: var(--paper);
-      font: 700 16px var(--mono);
+      font: 700 max(13px, calc(13px / var(--game-scale, 1))) var(--mono);
       line-height: 1;
       white-space: nowrap;
     }
     .utility-button[aria-pressed="true"] { background: var(--green); color: var(--paper); }
-    #game-container.phase-one-active .topbar {
-      flex-basis: max(64px, calc(60px / var(--scene-scale)));
-      min-height: max(64px, calc(60px / var(--scene-scale)));
-    }
-    #game-container.phase-one-active .brand { font-size: calc(32px / var(--scene-scale)); }
-    #game-container.phase-one-active .utility-button {
-      width: auto;
-      height: max(44px, calc(60px / var(--scene-scale)));
-      min-height: max(44px, calc(60px / var(--scene-scale)));
-      padding: 0 calc(22px / var(--scene-scale));
-      font-size: calc(22px / var(--scene-scale));
-    }
-    #game-container.phase-one-active .status-strip { font-size: calc(22px / var(--scene-scale)); }
-    #game-container.phase-two-active .topbar {
-      flex-basis: max(64px, calc(60px / var(--scene-scale)));
-      min-height: max(64px, calc(60px / var(--scene-scale)));
-    }
-    #game-container.phase-two-active .brand { font-size: calc(32px / var(--scene-scale)); }
-    #game-container.phase-two-active .utility-button {
-      width: auto;
-      height: max(44px, calc(60px / var(--scene-scale)));
-      min-height: max(44px, calc(60px / var(--scene-scale)));
-      padding: 0 calc(22px / var(--scene-scale));
-      font-size: calc(22px / var(--scene-scale));
-    }
-    #game-container.phase-two-active .status-strip { font-size: calc(22px / var(--scene-scale)); }
-    #game-container.phase-three-active .topbar {
-      flex-basis: max(56px, calc(48px / var(--scene-scale)));
-      min-height: max(56px, calc(48px / var(--scene-scale)));
-    }
-    #game-container.phase-three-active .brand { font-size: calc(28px / var(--scene-scale)); }
-    #game-container.phase-three-active .utility-button {
-      width: auto;
-      height: max(44px, calc(48px / var(--scene-scale)));
-      min-height: max(44px, calc(48px / var(--scene-scale)));
-      padding: 0 calc(16px / var(--scene-scale));
-      font-size: calc(18px / var(--scene-scale));
-    }
-    #game-container.phase-three-active .status-strip { font-size: calc(18px / var(--scene-scale)); }
-    #game-container.phase-four-active .topbar {
-      flex-basis: max(52px, calc(44px / var(--scene-scale)));
-      min-height: max(52px, calc(44px / var(--scene-scale)));
-    }
-    #game-container.phase-four-active .brand { font-size: calc(26px / var(--scene-scale)); }
-    #game-container.phase-four-active .utility-button {
-      height: max(44px, calc(44px / var(--scene-scale)));
-      min-height: max(44px, calc(44px / var(--scene-scale)));
-      padding: 0 calc(12px / var(--scene-scale));
-      font-size: calc(16px / var(--scene-scale));
-    }
-    #game-container.phase-four-active .status-strip { font-size: calc(16px / var(--scene-scale)); }
+    .button-label { display: block; white-space: pre-line; }
 
     .game-frame {
-      display: flex;
-      min-height: 0;
-      flex: 1 1 auto;
-      flex-direction: column;
+      position: absolute;
+      inset: 0;
       overflow: hidden;
-      border: 2px solid var(--ink);
-      border-radius: 10px;
-      background: var(--ink);
-      box-shadow: var(--shadow);
+      background: transparent;
     }
 
     .status-strip {
-      display: grid;
-      height: 68px;
-      flex: 0 0 68px;
-      grid-template-columns: minmax(0, 1fr) auto;
+      position: absolute;
+      z-index: 2;
+      top: 44px;
+      left: 12px;
+      right: 12px;
+      height: 24px;
+      display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 10px 18px;
-      border-bottom: 2px solid var(--paper);
-      font: 700 16px var(--mono);
+      gap: 8px;
+      color: var(--paper);
+      font: 700 max(13px, calc(13px / var(--game-scale, 1))) var(--mono);
     }
 
-    .status-copy { display: grid; gap: 8px; min-width: 0; }
-    .status-label { display: flex; justify-content: space-between; gap: 12px; }
-    .progress-track { height: 12px; border: 2px solid var(--paper); }
-    .progress-track, .progress-fill { border-radius: 10px; }
+    .progress-track {
+      position: relative;
+      min-width: 0;
+      height: 8px;
+      flex: 1 1 auto;
+      overflow: hidden;
+      border: 1px solid var(--paper);
+      border-radius: 6px;
+    }
+    .status-label, .badge-summary { flex: 0 0 auto; white-space: nowrap; }
+    .badge-summary { color: var(--paper); }
     .progress-fill { width: 0; height: 100%; background: var(--green); }
-    .badge-summary { color: var(--paper); white-space: nowrap; }
 
-    .canvas-wrap { position: relative; min-height: 0; flex: 1 1 auto; }
+    .canvas-wrap { position: absolute; inset: 0; }
 
     #game-canvas {
       display: block;
@@ -237,142 +194,95 @@
     }
 
     .action-row {
-      height: 92px;
-      flex: 0 0 92px;
+      position: absolute;
+      z-index: 2;
+      right: 12px;
+      bottom: 0;
+      left: 12px;
+      min-height: 34px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 10px 24px;
-      border-top: 2px solid var(--paper);
-      border-radius: 0 0 10px 10px;
+      gap: 8px;
+      padding: 2px 0;
+      border-top: 1px solid var(--paper);
       background: var(--ink);
-    }
-    #game-container.phase-one-active .action-row {
-      height: max(92px, calc(100px / var(--scene-scale)));
-      min-height: max(92px, calc(100px / var(--scene-scale)));
-      flex-basis: max(92px, calc(100px / var(--scene-scale)));
-    }
-    #game-container.phase-two-active .action-row {
-      height: max(92px, calc(100px / var(--scene-scale)));
-      min-height: max(92px, calc(100px / var(--scene-scale)));
-      flex-basis: max(92px, calc(100px / var(--scene-scale)));
-    }
-    #game-container.phase-three-active .action-row {
-      height: max(80px, calc(80px / var(--scene-scale)));
-      min-height: max(80px, calc(80px / var(--scene-scale)));
-      flex-basis: max(80px, calc(80px / var(--scene-scale)));
-      padding: 0 calc(18px / var(--scene-scale));
-    }
-    #game-container.phase-four-active .action-row {
-      height: max(64px, calc(56px / var(--scene-scale)));
-      min-height: max(64px, calc(56px / var(--scene-scale)));
-      flex-basis: max(64px, calc(56px / var(--scene-scale)));
-      padding: 0 calc(12px / var(--scene-scale));
-      gap: calc(8px / var(--scene-scale));
     }
 
     .action-note {
-      max-width: 560px;
+      min-width: 0;
+      max-width: 60%;
       margin: 0;
       color: var(--paper);
-      font-size: 19px;
-      line-height: 1.5;
+      font-size: max(13px, calc(13px / var(--game-scale, 1)));
+      line-height: 1.15;
     }
 
     .transmission-actions {
       display: flex;
-      width: 100%;
+      flex: 1 1 auto;
+      min-width: 0;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 8px;
     }
     .transmission-actions[hidden] { display: none; }
     .transmission-choice-button {
       flex: 1 1 0;
       min-width: 0;
-      min-height: 64px;
+      height: 30px;
+      min-height: 30px;
+      padding: 0 8px;
       background: var(--green);
       color: var(--paper);
-      font: 700 16px var(--mono);
+      font: 700 max(13px, calc(13px / var(--game-scale, 1))) var(--mono);
     }
     .transmission-choice-button.risk-choice { background: var(--red); }
     .tissue-defense-actions {
       display: flex;
-      flex: 1 1 0;
+      flex: 1 1 auto;
       min-width: 0;
       align-items: stretch;
-      gap: calc(8px / var(--scene-scale));
+      gap: 6px;
     }
     .tissue-defense-actions[hidden] { display: none; }
     .tissue-defense-button {
       flex: 1 1 0;
       min-width: 0;
-      min-height: 44px;
-      padding: 4px calc(8px / var(--scene-scale));
+      height: 30px;
+      min-height: 30px;
+      padding: 0 4px;
       background: var(--paper);
       color: var(--ink);
-      font: 700 calc(16px / var(--scene-scale)) var(--mono);
-      line-height: 1.1;
-      white-space: normal;
+      font: 700 max(13px, calc(13px / var(--game-scale, 1))) var(--mono);
+      line-height: 1;
+      white-space: nowrap;
     }
     .tissue-defense-button[aria-pressed="true"] { background: var(--green); color: var(--paper); }
 
-    .primary-button { background: var(--green); color: var(--paper); }
-    .primary-button { min-width: 192px; min-height: 64px; padding: 12px 20px; }
+    .primary-button {
+      min-width: 112px;
+      height: 30px;
+      min-height: 30px;
+      padding: 0 8px;
+      background: var(--green);
+      color: var(--paper);
+      font: 700 max(13px, calc(13px / var(--game-scale, 1))) var(--mono);
+      line-height: 1;
+      white-space: nowrap;
+    }
     .primary-button:hover:not(:disabled) { background: #34795a; }
-    #game-container.phase-one-active .action-note { font-size: calc(24px / var(--scene-scale)); }
-    #game-container.phase-one-active .primary-button {
-      min-height: max(64px, calc(60px / var(--scene-scale)));
-      font-size: calc(22px / var(--scene-scale));
-    }
-    #game-container.phase-two-active .action-note {
-      max-width: calc(100% - 220px);
-      font-size: calc(24px / var(--scene-scale));
-      line-height: 1.2;
-    }
-    #game-container.phase-two-active .action-note.function-card {
+    .primary-button:disabled { background: #6b706c; color: var(--paper); }
+    .action-note.function-card {
       box-sizing: border-box;
-      padding: calc(8px / var(--scene-scale)) calc(12px / var(--scene-scale));
+      padding: 2px 6px;
       border: 2px solid var(--ink);
-      border-radius: 10px;
+      border-radius: 6px;
       background: var(--paper);
-      box-shadow: 3px 3px 0 var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
       color: var(--ink);
-      font-size: max(18px, calc(18px / var(--scene-scale)));
-      line-height: 1.35;
-      white-space: normal;
-    }
-    #game-container.phase-two-active .primary-button {
-      min-height: max(64px, calc(60px / var(--scene-scale)));
-      font-size: calc(22px / var(--scene-scale));
-    }
-    #game-container.phase-three-active .action-note {
-      max-width: calc(100% - 220px);
-      font-size: calc(18px / var(--scene-scale));
-      line-height: 1.5;
-    }
-    #game-container.phase-three-active .primary-button {
-      min-height: max(44px, calc(48px / var(--scene-scale)));
-      font-size: calc(18px / var(--scene-scale));
-    }
-    #game-container.phase-three-active .transmission-choice-button {
-      min-height: max(44px, calc(48px / var(--scene-scale)));
-      padding: 0 calc(12px / var(--scene-scale));
-      font-size: calc(18px / var(--scene-scale));
-    }
-    #game-container.phase-four-active .action-note {
-      max-width: calc(100% - 150px);
-      font-size: calc(18px / var(--scene-scale));
-      line-height: 1.3;
-    }
-    #game-container.phase-four-active .primary-button {
-      min-width: max(100px, calc(120px / var(--scene-scale)));
-      min-height: max(44px, calc(44px / var(--scene-scale)));
-      padding: 4px calc(10px / var(--scene-scale));
-      font-size: calc(16px / var(--scene-scale));
-      line-height: 1.1;
-      white-space: normal;
+      font-size: max(13px, calc(13px / var(--game-scale, 1)));
+      line-height: 1.05;
     }
     .sr-only {
       position: absolute;
@@ -412,12 +322,12 @@
       gap: 16px;
       margin-bottom: 14px;
     }
-    .dialog-heading h2 { margin: 0; font: 700 24px var(--mono); }
+    .dialog-heading h2 { margin: 0; font: 700 max(24px, calc(13px / var(--scene-scale, 1))) var(--mono); }
     .dialog-close { min-width: 60px; background: var(--green); color: var(--paper); }
     .glossary-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
     .glossary-list div { padding: 12px; border: var(--line); border-radius: 10px; box-shadow: var(--shadow); }
-    .glossary-list dt { margin-bottom: 5px; font: 700 24px var(--mono); }
-    .glossary-list dd { margin: 0; font-size: 19px; line-height: 1.5; }
+    .glossary-list dt { margin-bottom: 5px; font: 700 max(24px, calc(13px / var(--scene-scale, 1))) var(--mono); }
+    .glossary-list dd { margin: 0; font-size: max(19px, calc(13px / var(--scene-scale, 1))); line-height: 1.5; }
 
     #certificate { display: none; }
 
@@ -790,22 +700,16 @@
                     <button class="utility-button" id="glossary-button" type="button">Glossary</button>
                     <button class="utility-button" id="pause-button" type="button" aria-pressed="false" hidden="hidden">Pause</button>
                     <button class="utility-button" id="fullscreen-button" type="button" aria-pressed="false">Fullscreen</button>
-                    <button class="utility-button" id="print-certificate-button" type="button" hidden="hidden">Print certificate</button>
                   </nav>
                 </header>
 
                 <section class="game-frame" aria-label="Liver Defenders game">
                   <div class="status-strip" id="status-strip" hidden="hidden">
-                    <div class="status-copy">
-                      <div class="status-label">
-                        <span id="phase-label">PHASE 1 OF 6</span>
-                        <span id="progress-label">0 / 6 BADGES</span>
-                      </div>
-                      <div class="progress-track" role="progressbar" aria-label="Phase progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
-                        <div class="progress-fill" id="progress-fill"></div>
-                      </div>
+                    <span class="status-label" id="phase-label">PHASE 1 OF 6</span>
+                    <div class="progress-track" role="progressbar" aria-label="Phase progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+                      <div class="progress-fill" id="progress-fill"></div>
                     </div>
-                    <div class="badge-summary" id="badge-summary" aria-label="Badges earned">BADGES: 0 / 6</div>
+                    <div class="badge-summary" id="badge-summary" aria-label="Badges earned">BADGES 0 / 6</div>
                   </div>
                   <div class="canvas-wrap">
                     <canvas id="game-canvas" tabindex="0" role="application" aria-label="Liver Defenders title screen. In Phase 1, use arrow keys to move the focus marker and Enter or Space to select, drop or explore."></canvas>
@@ -814,7 +718,7 @@
                     <div class="tissue-defense-actions" id="tissue-defense-actions" role="group" aria-label="Liver tissue defenses" hidden="hidden">
                       <button class="tissue-defense-button" id="tissue-vaccine-button" type="button" aria-pressed="false">VACCINE ($100)</button>
                       <button class="tissue-defense-button" id="tissue-antibody-button" type="button" aria-pressed="false">ANTIBODY ($50)</button>
-                      <button class="tissue-defense-button" id="tissue-antiviral-button" type="button" aria-pressed="false">ANTIVIRAL THERAPY<br>($120)</button>
+                      <button class="tissue-defense-button" id="tissue-antiviral-button" type="button" aria-pressed="false">ANTIVIRAL THERAPY ($120)</button>
                     </div>
                     <div class="transmission-actions" id="transmission-actions" role="group" aria-label="Choose a transmission risk" hidden="hidden">
                       <button class="transmission-choice-button" id="transmission-no-risk" type="button">NO RISK</button>
@@ -822,6 +726,7 @@
                     </div>
                     <p class="action-note" id="action-note">A 15-minute science mission about liver cells and hepatitis B.</p>
                     <button class="primary-button" id="action-button" type="button">Start the lab</button>
+                    <button class="utility-button" id="print-certificate-button" type="button" hidden="hidden">Print certificate</button>
                   </div>
                 </section>
                 <p class="sr-only" id="live-message" aria-live="polite" aria-atomic="true"></p>
@@ -904,11 +809,16 @@
       { title: "Lab Report", tag: "PHASE 6", fact: "You explored liver cells, tissue, and the body's defenses.", clue: "Clue: use the glossary to review any new science words." }
     ];
 
-    const GAME_WIDTH = 1280;
-    const GAME_HEIGHT = 720;
+    const GAME_WIDTH = 720;
+    const GAME_HEIGHT = 405;
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
-    const GAME_LAYOUT_SCALE = .75;
+    const GAME_LAYOUT_SCALE = 4 / 3;
+    const CONTENT_RECT = Object.freeze({ x: 12, y: 68, width: 696, height: 337 });
+    const PHASE_WIDTH = CONTENT_RECT.width;
+    let PHASE_HEIGHT = CONTENT_RECT.height - 34;
+    const TEXT_SIZE = Object.freeze({ heading: 18, body: 14, label: 13 });
+    window.CONTENT_RECT = CONTENT_RECT;
     const state = {
       screen: "title",
       phase: 0,
@@ -1044,10 +954,10 @@
     const context = canvas.getContext("2d");
     const statusStrip = document.getElementById("status-strip");
     const phaseLabel = document.getElementById("phase-label");
-    const progressLabel = document.getElementById("progress-label");
     const progressFill = document.getElementById("progress-fill");
     const progressTrack = document.querySelector(".progress-track");
     const badgeSummary = document.getElementById("badge-summary");
+    const actionRow = document.querySelector(".action-row");
     const actionNote = document.getElementById("action-note");
     const actionButton = document.getElementById("action-button");
     const transmissionActions = document.getElementById("transmission-actions");
@@ -1081,16 +991,13 @@
     function screenToGame(clientX, clientY) {
       const bounds = canvas.getBoundingClientRect();
       return {
-        x: (clientX - bounds.left) * GAME_WIDTH / bounds.width,
-        y: (clientY - bounds.top) * GAME_HEIGHT / bounds.height
+        x: (clientX - bounds.left) * GAME_WIDTH / bounds.width - CONTENT_RECT.x,
+        y: (clientY - bounds.top) * GAME_HEIGHT / bounds.height - CONTENT_RECT.y
       };
     }
 
     function zoomPositionFromGame(point) {
-      return {
-        x: point.x * canvas.clientWidth / GAME_WIDTH,
-        y: point.y * canvas.clientHeight / GAME_HEIGHT
-      };
+      return point;
     }
 
     function resizeGame() {
@@ -1100,8 +1007,11 @@
       gameScale = GAME_LAYOUT_SCALE * sceneScale;
       const sceneTop = (viewportHeight - SCENE_HEIGHT * sceneScale) / 2;
       document.documentElement.style.setProperty("--scene-scale", String(sceneScale));
+      document.documentElement.style.setProperty("--game-scale", String(gameScale));
       document.documentElement.style.setProperty("--screen-center-y", `${sceneTop + 490 * sceneScale}px`);
+      window.GAME_SCALE = gameScale;
 
+      sizeControlLabels();
       resizeCanvasBackingStore();
       draw();
     }
@@ -1109,7 +1019,7 @@
     function resizeCanvasBackingStore() {
       const pixelRatio = (window.devicePixelRatio || 1) * gameScale;
       const logicalWidth = canvas.clientWidth || GAME_WIDTH;
-      const logicalHeight = canvas.clientHeight || 480;
+      const logicalHeight = canvas.clientHeight || GAME_HEIGHT;
       const bitmapWidth = Math.round(logicalWidth * pixelRatio);
       const bitmapHeight = Math.round(logicalHeight * pixelRatio);
       if (canvas.width !== bitmapWidth) canvas.width = bitmapWidth;
@@ -1153,32 +1063,85 @@
       context.stroke();
     }
 
-    function textLine(text, x, y, size, color = colors.ink, font = "IBM Plex Sans", weight = 400) {
-      context.fillStyle = color;
-      context.font = `${weight} ${size}px "${font}"`;
-      context.textBaseline = "top";
-      context.fillText(text, x, y);
-    }
-
-    function wrapText(text, x, y, maxWidth, lineHeight, size = 18, color = colors.ink, font = "IBM Plex Sans", weight = 400) {
-      context.fillStyle = color;
-      context.font = `${weight} ${size}px "${font}"`;
-      context.textBaseline = "top";
-      const words = text.split(" ");
+    function wrapText(text, maxWidth, font) {
+      context.save();
+      context.font = font;
+      const words = String(text).trim().split(/\s+/).filter(Boolean);
+      const lines = [];
       let line = "";
-      let row = 0;
       for (const word of words) {
-        const test = line ? `${line} ${word}` : word;
-        if (context.measureText(test).width > maxWidth && line) {
-          context.fillText(line, x, y + row * lineHeight);
-          line = word;
-          row += 1;
+        const candidate = line ? `${line} ${word}` : word;
+        if (context.measureText(candidate).width <= maxWidth) {
+          line = candidate;
         } else {
-          line = test;
+          if (line) lines.push(line);
+          line = "";
+          for (const character of word) {
+            const fragment = line + character;
+            if (context.measureText(fragment).width > maxWidth && line) {
+              lines.push(line);
+              line = character;
+            } else {
+              line = fragment;
+            }
+          }
         }
       }
-      if (line) context.fillText(line, x, y + row * lineHeight);
-      return row + 1;
+      if (line) lines.push(line);
+      context.restore();
+      return lines;
+    }
+
+    function sharedTextSize(size, font) {
+      if (font === "Space Mono") return size >= 18 ? TEXT_SIZE.heading : TEXT_SIZE.label;
+      return size >= 14 ? TEXT_SIZE.body : TEXT_SIZE.label;
+    }
+
+    function textLine(
+      text,
+      x,
+      y,
+      size,
+      color = colors.ink,
+      font = "IBM Plex Sans",
+      weight = 400,
+      maxWidth = null,
+      lineHeight = 0,
+      baseline = "top"
+    ) {
+      const actualSize = Math.max(sharedTextSize(size, font), 13 / gameScale);
+      const fontDefinition = `${weight} ${actualSize}px "${font}"`;
+      const availableWidth = maxWidth ?? (context.textAlign === "center"
+        ? 2 * Math.min(x, CONTENT_RECT.width - x)
+        : context.textAlign === "right" ? x : CONTENT_RECT.width - x);
+      const lines = wrapText(text, Math.max(1, availableWidth), fontDefinition);
+      const rowHeight = Math.max(lineHeight, actualSize * 1.15);
+      context.save();
+      context.fillStyle = color;
+      context.font = fontDefinition;
+      context.textBaseline = baseline;
+      lines.forEach((line, index) => {
+        const offset = baseline === "middle"
+          ? (index - (lines.length - 1) / 2) * rowHeight
+          : index * rowHeight;
+        context.fillText(line, x, y + offset);
+      });
+      context.restore();
+      return lines.length;
+    }
+
+    function drawWrappedText(
+      text,
+      x,
+      y,
+      maxWidth,
+      lineHeight,
+      size = 14,
+      color = colors.ink,
+      font = "IBM Plex Sans",
+      weight = 400
+    ) {
+      return textLine(text, x, y, size, color, font, weight, maxWidth, lineHeight);
     }
 
     function drawHexagon(cx, cy, radius, label) {
@@ -1196,11 +1159,8 @@
       context.strokeStyle = colors.ink;
       context.lineWidth = 2;
       context.stroke();
-      context.fillStyle = colors.paper;
-      context.font = '700 14px "Space Mono"';
       context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillText(label, cx, cy);
+      textLine(label, cx, cy, 13, colors.paper, "Space Mono", 700, radius * 1.5, 0, "middle");
       context.textAlign = "left";
     }
 
@@ -1220,11 +1180,8 @@
       context.strokeStyle = colors.ink;
       context.lineWidth = 2;
       context.stroke();
-      context.fillStyle = colors.paper;
-      context.font = '700 14px "Space Mono"';
       context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillText(label, cx, cy);
+      textLine(label, cx, cy, 13, colors.paper, "Space Mono", 700, radius * 1.4, 0, "middle");
       context.textAlign = "left";
     }
 
@@ -1244,11 +1201,8 @@
       context.closePath();
       context.fillStyle = colors.ink;
       context.fill();
-      context.fillStyle = colors.ink;
-      context.font = '700 14px "Space Mono"';
       context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillText(label, cx, cy + radius + 14);
+      textLine(label, cx, cy + radius + 14, 13, colors.ink, "Space Mono", 700, radius * 3, 0, "middle");
       context.textAlign = "left";
     }
 
@@ -1276,19 +1230,22 @@
     function renderTitleScreen(width, height) {
       context.fillStyle = colors.ink;
       context.fillRect(0, 0, width, height);
-      const cardWidth = Math.min(1120, width - 64);
-      const cardHeight = Math.min(480, height - 48);
+      const cardWidth = width - 20;
+      const cardHeight = height - 20;
       const cardX = (width - cardWidth) / 2;
       const cardY = (height - cardHeight) / 2;
       panel(cardX, cardY, cardWidth, cardHeight);
-      textLine("FIELD GUIDE  /  LIVER LAB", cardX + 30, cardY + 24, 16, colors.green, "Space Mono", 700);
-      textLine("LIVER DEFENDERS", cardX + 30, cardY + 68, 60, colors.ink, "Space Mono", 700);
-      wrapText("A science mission for curious minds in Grades 7 and 8.", cardX + 32, cardY + 154, cardWidth - 390, 30, 20);
-      wrapText("Explore liver cells, meet the immune system, and earn six lab badges.", cardX + 32, cardY + 198, cardWidth - 390, 30, 20);
-      textLine("15 MINUTES  /  CLICK TO EXPLORE", cardX + 32, cardY + cardHeight - 42, 16, colors.ink, "Space Mono", 700);
-      drawHexagon(cardX + cardWidth - 360, cardY + 78, 40, "CELL");
-      drawVirus(cardX + cardWidth - 360, cardY + 158, 26, "HBV");
-      drawBadgeNotebook(cardX + cardWidth - 292, cardY + 158, 260, 132);
+      textLine("FIELD GUIDE / LIVER LAB", cardX + 18, cardY + 16, 13, colors.green, "Space Mono", 700);
+      textLine("LIVER DEFENDERS", cardX + 18, cardY + 42, 28, colors.ink, "Space Mono", 700);
+      drawWrappedText("A science mission for curious minds in Grades 7 and 8.",
+        cardX + 18, cardY + 82, cardWidth - 310, 19, 14);
+      drawWrappedText("Explore liver cells, meet the immune system, and earn six lab badges.",
+        cardX + 18, cardY + 120, cardWidth - 310, 19, 14);
+      textLine("15 MINUTES / CLICK TO EXPLORE", cardX + 18, cardY + cardHeight - 22,
+        13, colors.ink, "Space Mono", 700);
+      drawHexagon(cardX + cardWidth - 54, cardY + 50, 20, "CELL");
+      drawVirus(cardX + cardWidth - 108, cardY + 50, 15, "HBV");
+      drawBadgeNotebook(cardX + cardWidth - 270, cardY + 78, 250, 132);
     }
 
     const zoomDiscoveryFacts = [
@@ -1324,7 +1281,7 @@
     }
 
     function zoomTextLine(text, x, y, screenSize, color = colors.ink, font = "IBM Plex Sans", weight = 400) {
-      textLine(text, x, y, screenSize / gameScale, color, font, weight);
+      textLine(text, x, y, screenSize, color, font, weight);
     }
 
     function zoomCenteredTextLine(text, x, y, screenSize, color = colors.ink, font = "IBM Plex Sans", weight = 400) {
@@ -1336,91 +1293,90 @@
 
     function zoomTextWidth(text, screenSize, font = "Space Mono", weight = 700) {
       context.save();
-      context.font = `${weight} ${screenSize / gameScale}px "${font}"`;
+      context.font = `${weight} ${Math.max(sharedTextSize(screenSize, font), 13 / gameScale)}px "${font}"`;
       const width = context.measureText(text).width;
       context.restore();
       return width;
     }
 
     function zoomWrapText(text, x, y, maxWidth, screenSize = 18, color = colors.ink, font = "IBM Plex Sans", weight = 400) {
-      const size = screenSize / gameScale;
-      return wrapText(text, x, y, maxWidth, size * 1.5, size, color, font, weight);
+      const size = Math.max(sharedTextSize(screenSize, font), 13 / gameScale);
+      return drawWrappedText(text, x, y, maxWidth, size * 1.5, screenSize, color, font, weight);
     }
 
     const zoomScaleNames = ["Body", "System", "Organ", "Tissue", "Cell"];
     const liverShapeBounds = { left: -113, right: 157, top: -63, bottom: 69 };
 
     function zoomLayout(width, height) {
-      const margin = 24 / gameScale;
-      const gap = 20 / gameScale;
-      const trackerTop = 12 / gameScale;
-      const trackerHeight = 44 / gameScale;
-      const contentTop = trackerTop + trackerHeight + 14 / gameScale;
-      const contentBottom = height - 52 / gameScale;
-      const availableWidth = width - margin * 2 - gap;
-      const mainWidth = availableWidth * .62;
+      const gap = 16;
+      const trackerHeight = 30;
+      const contentTop = trackerHeight + 8;
+      const availableWidth = width - gap;
+      const mainWidth = availableWidth * .64;
       return {
-        tracker: { x: margin, y: trackerTop, width: width - margin * 2, height: trackerHeight },
+        tracker: { x: 0, y: 0, width, height: trackerHeight },
         main: {
-          x: margin,
+          x: 0,
           y: contentTop,
           width: mainWidth,
-          height: contentBottom - contentTop
+          height: height - contentTop
         },
         fact: {
-          x: margin + mainWidth + gap,
+          x: mainWidth + gap,
           y: contentTop,
           width: availableWidth - mainWidth,
-          height: contentBottom - contentTop
-        },
-        footerY: height - 42 / gameScale
+          height: height - contentTop
+        }
       };
     }
 
     function drawZoomHeader(width, height, title, instruction, renderedStep = zoomPhase.step) {
       const layout = zoomLayout(width, height);
       const tracker = layout.tracker;
-      const gap = 8 / gameScale;
+      const gap = 6;
       const itemWidth = (tracker.width - gap * 4) / 5;
       zoomScaleNames.forEach((name, index) => {
         const x = tracker.x + index * (itemWidth + gap);
         const active = renderedStep === index;
-        const shadow = 3 / gameScale;
-        const radius = 10 / gameScale;
         context.beginPath();
-        context.roundRect(x + shadow, tracker.y + shadow, itemWidth, tracker.height, radius);
-        context.fillStyle = colors.ink;
-        context.fill();
-        context.beginPath();
-        context.roundRect(x, tracker.y, itemWidth, tracker.height, radius);
+        context.roundRect(x, tracker.y + 1, itemWidth, tracker.height - 2, 6);
         context.fillStyle = active ? colors.green : colors.ink;
         context.fill();
-        context.lineWidth = 2 / gameScale;
+        context.lineWidth = 1;
         context.strokeStyle = active ? colors.ink : colors.paper;
         context.stroke();
-        zoomCenteredTextLine(name.toUpperCase(), x + itemWidth / 2, tracker.y + 13 / gameScale, 16,
-          colors.paper, "Space Mono", 700);
+        context.textAlign = "center";
+        textLine(name.toUpperCase(), x + itemWidth / 2, tracker.y + 7, 13,
+          colors.paper, "Space Mono", 700, itemWidth - 8);
       });
+      context.textAlign = "left";
 
       const card = layout.fact;
-      zoomPanel(card.x, card.y, card.width, card.height);
+      const padding = 14;
+      const titleSize = Math.max(20, 13 / gameScale);
+      const bodySize = Math.max(16, 13 / gameScale);
+      const textWidth = card.width - padding * 2;
+      const titleFont = `700 ${titleSize}px "Space Mono"`;
+      const bodyFont = `500 ${bodySize}px "IBM Plex Sans"`;
+      const titleLines = wrapText(title, textWidth, titleFont);
+      const bodyLines = wrapText(instruction, textWidth, bodyFont);
+      const titleLineHeight = titleSize * 1.15;
+      const bodyLineHeight = bodySize * 1.4;
+      const cardHeight = Math.max(100, padding * 2 + titleLines.length * titleLineHeight
+        + 8 + bodyLines.length * bodyLineHeight);
+      panel(card.x, card.y, card.width, cardHeight);
       context.save();
-      context.font = `700 ${24 / gameScale}px "Space Mono"`;
-      const titleFits = context.measureText(title).width <= card.width - 32 / gameScale;
+      context.textAlign = "left";
+      context.textBaseline = "top";
+      context.fillStyle = colors.ink;
+      context.font = titleFont;
+      titleLines.forEach((line, index) =>
+        context.fillText(line, card.x + padding, card.y + padding + index * titleLineHeight));
+      context.font = bodyFont;
+      const bodyY = card.y + padding + titleLines.length * titleLineHeight + 8;
+      bodyLines.forEach((line, index) =>
+        context.fillText(line, card.x + padding, bodyY + index * bodyLineHeight));
       context.restore();
-      const titleWords = title.split(" ");
-      const titleBreak = titleWords.length > 2 ? titleWords.length - 1 : 1;
-      const titleFirstLine = titleFits ? title : titleWords.slice(0, titleBreak).join(" ");
-      const titleSecondLine = titleFits ? "" : titleWords.slice(titleBreak).join(" ");
-      zoomTextLine(titleFirstLine, card.x + 16 / gameScale, card.y + 13 / gameScale, 24,
-        colors.ink, "Space Mono", 700);
-      if (titleSecondLine) {
-        zoomTextLine(titleSecondLine, card.x + 16 / gameScale, card.y + 40 / gameScale, 24,
-          colors.ink, "Space Mono", 700);
-      }
-      const instructionY = card.y + (titleSecondLine ? 72 : 49) / gameScale;
-      zoomWrapText(instruction, card.x + 16 / gameScale, instructionY,
-        card.width - 32 / gameScale, 18, colors.ink, "IBM Plex Sans", 500);
       return layout;
     }
 
@@ -1519,90 +1475,47 @@
 
     function bodyIllustrationLayout(width, height) {
       const layout = zoomLayout(width, height);
-      const scale = Math.min(.74, (layout.main.height - 48 / gameScale) / 277);
+      const scale = Math.min((layout.main.width * .37 - 24) / 270, (layout.main.height - 66) / 132);
       return {
-        centerX: layout.main.x + layout.main.width * .14,
-        centerY: layout.main.y + layout.main.height * .52,
-        scale,
-        liverScale: .5,
-        liverX: -31,
-        liverY: -2
+        centerX: layout.main.x + layout.main.width * .19,
+        centerY: layout.main.y + layout.main.height * .45,
+        scale
       };
     }
 
     function drawBodyIllustration(cx, cy, scale = 1, movingLiver = false) {
-      let liverX = -31;
-      let liverY = -2;
-      const liverScale = .5;
-      context.save();
-      context.translate(cx, cy);
-      context.scale(scale, scale);
-      context.fillStyle = colors.paper;
-      context.strokeStyle = colors.ink;
-      context.lineWidth = 2 / (gameScale * scale);
-      context.beginPath();
-      context.arc(0, -104, 29, 0, Math.PI * 2);
-      context.fill();
-      context.stroke();
-      context.beginPath();
-      context.moveTo(-20, -74);
-      context.lineTo(-42, -55);
-      context.lineTo(-78, -31);
-      context.lineTo(-65, 20);
-      context.lineTo(-42, 18);
-      context.lineTo(-48, 85);
-      context.lineTo(-34, 144);
-      context.lineTo(-8, 144);
-      context.lineTo(0, 94);
-      context.lineTo(8, 144);
-      context.lineTo(34, 144);
-      context.lineTo(48, 85);
-      context.lineTo(42, 18);
-      context.lineTo(65, 20);
-      context.lineTo(78, -31);
-      context.lineTo(42, -55);
-      context.lineTo(20, -74);
-      context.closePath();
-      context.fill();
-      context.stroke();
-      context.beginPath();
-      context.moveTo(-42, -55);
-      context.lineTo(-78, -31);
-      context.moveTo(42, -55);
-      context.lineTo(78, -31);
-      context.stroke();
-      if (movingLiver && pointerState.active && zoomPhase.draggingItem === "liver") {
-        const pointer = zoomPositionFromGame(pointerState.current);
-        liverX = (pointer.x - cx) / scale;
-        liverY = (pointer.y - cy) / scale;
+      let liverX = cx;
+      let liverY = cy;
+      if (movingLiver && zoomPhase.draggingItem === "liver"
+        && (pointerState.active || zoomPhase.keyboardFocus)) {
+        const pointer = pointerState.active
+          ? zoomPositionFromGame(pointerState.current) : zoomPhase.keyboardCursor;
+        liverX = pointer.x;
+        liverY = pointer.y;
       }
-      drawLiver(liverX, liverY, liverScale);
-      context.restore();
-      const tagX = cx + (liverX + 145 * liverScale + 7 / (gameScale * scale)) * scale;
-      const tagY = cy + (liverY - 23 * liverScale) * scale - 16 / gameScale;
-      drawZoomTag(tagX, tagY, "LIVER", 64 / gameScale);
+      drawLiver(liverX, liverY, scale);
+      if (!zoomPhase.draggingItem) {
+        drawZoomTag(liverX - 32, liverY + 75 * scale, "LIVER", 64);
+      }
     }
 
     function bodyLiverBounds(width, height) {
       const body = bodyIllustrationLayout(width, height);
-      const centerX = body.centerX + (body.liverX * body.scale);
-      const centerY = body.centerY + (body.liverY * body.scale);
-      const scale = body.scale * body.liverScale;
       return {
-        x: centerX + liverShapeBounds.left * scale,
-        y: centerY + liverShapeBounds.top * scale,
-        width: (liverShapeBounds.right - liverShapeBounds.left) * scale,
-        height: (liverShapeBounds.bottom - liverShapeBounds.top) * scale
+        x: body.centerX + liverShapeBounds.left * body.scale,
+        y: body.centerY + liverShapeBounds.top * body.scale,
+        width: (liverShapeBounds.right - liverShapeBounds.left) * body.scale,
+        height: (liverShapeBounds.bottom - liverShapeBounds.top) * body.scale
       };
     }
 
     function systemTargetBounds(width, height, index) {
       const main = zoomLayout(width, height).main;
-      const gap = 10 / gameScale;
+      const gap = 8;
       const gridX = main.x + main.width * .4;
       const gridWidth = main.width - main.width * .4;
       const itemWidth = (gridWidth - gap) / 2;
-      const itemHeight = Math.min(74 / gameScale, (main.height - 12 / gameScale) / 2);
+      const itemHeight = Math.min(92, (main.height - 32 - gap) / 2);
       const row = Math.floor(index / 2);
       const col = index % 2;
       return {
@@ -1691,7 +1604,7 @@
     }
 
     function drawBodyScale(width, height, renderedStep = zoomPhase.step) {
-      drawZoomHeader(width, height, "BODY SCALE",
+      drawZoomHeader(width, height, "BODY",
         "The liver is an organ. Find the system it belongs to.", renderedStep);
       const body = bodyIllustrationLayout(width, height);
       drawBodyIllustration(body.centerX, body.centerY, body.scale, true);
@@ -1700,17 +1613,53 @@
         const box = systemTargetBounds(width, height, index);
         const solved = index === 1 && zoomPhase.bodySolved;
         zoomPanel(box.x, box.y, box.width, box.height, solved ? colors.green : colors.paper);
-        drawSystemIcon(system, box.x + box.width / 2, box.y + box.height * .43,
-          32 / gameScale, solved);
-        zoomCenteredTextLine(system, box.x + box.width / 2, box.y + box.height - 24 / gameScale,
-          16, solved ? colors.paper : colors.ink, "Space Mono", 700);
+        const labelSize = Math.max(13, 13 / gameScale);
+        const labelFont = `700 ${labelSize}px "Space Mono"`;
+        const labelLines = wrapText(system, box.width - 8, labelFont);
+        const labelHeight = labelLines.length * labelSize * 1.15;
+        const iconSize = Math.min(34, box.height - labelHeight - 14);
+        drawSystemIcon(system, box.x + box.width / 2, box.y + 6 + iconSize / 2,
+          iconSize, solved);
+        context.save();
+        context.textAlign = "center";
+        context.textBaseline = "top";
+        context.font = labelFont;
+        context.fillStyle = solved ? colors.paper : colors.ink;
+        labelLines.forEach((line, lineIndex) =>
+          context.fillText(line, box.x + box.width / 2, box.y + box.height - labelHeight - 4 + lineIndex * labelSize * 1.15));
+        context.restore();
       });
     }
 
+    function zoomLabelColumnWidth(main) {
+      return Math.min(main.width * .32, Math.max(120, 120 / gameScale));
+    }
+
+    function drawZoomCallout(main, text, side, y, anchor) {
+      const labelWidth = zoomLabelColumnWidth(main) - 8;
+      const x = side === "left" ? main.x + 4 : main.x + main.width - 4;
+      const textWidth = Math.min(labelWidth, zoomTextWidth(text, 13));
+      const lineEnd = side === "left" ? x + textWidth + 4 : x - textWidth - 4;
+      context.save();
+      context.strokeStyle = colors.paper;
+      context.fillStyle = colors.paper;
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(lineEnd, y + 7);
+      context.lineTo(anchor.x, anchor.y);
+      context.stroke();
+      context.beginPath();
+      context.arc(anchor.x, anchor.y, 3, 0, Math.PI * 2);
+      context.fill();
+      context.textAlign = side === "left" ? "left" : "right";
+      textLine(text, x, y, 13, colors.paper, "Space Mono", 700, labelWidth, 16);
+      context.restore();
+    }
+
     function drawDigestiveTorso(main) {
-      const scale = Math.min(main.width * .34 / 200, main.height * .76 / 230, 1);
-      const cx = main.x + main.width * .48;
-      const cy = main.y + main.height * .52;
+      const scale = Math.min((main.width - zoomLabelColumnWidth(main) * 2 - 16) / 166, (main.height - 32) / 217);
+      const cx = main.x + main.width / 2;
+      const cy = main.y + main.height / 2;
       context.save();
       context.translate(cx, cy);
       context.scale(scale, scale);
@@ -1779,29 +1728,15 @@
         large: { x: cx + 42 * scale, y: cy + 53 * scale },
         small: { x: cx - 2 * scale, y: cy + 61 * scale }
       };
-      const leftLabelX = main.x + 8 / gameScale;
-      const rightLabelX = main.x + main.width - 132 / gameScale;
-      const callouts = [
-        { point: anchors.liver, x: leftLabelX, y: cy - 61 * scale, label: "LIVER", left: true },
-        { point: anchors.stomach, x: rightLabelX, y: cy - 43 * scale, label: "STOMACH" },
-        { point: anchors.large, x: rightLabelX, y: cy + 16 * scale, label: "LARGE INTESTINE" },
-        { point: anchors.small, x: leftLabelX, y: cy + 66 * scale, label: "SMALL INTESTINE", left: true }
-      ];
-      callouts.forEach(({ point, x, y, label, left }) => {
-        context.beginPath();
-        context.moveTo(point.x, point.y);
-        context.lineTo(left ? x + zoomTextWidth(label, 14) + 8 / gameScale : x - 8 / gameScale,
-          y + 8 / gameScale);
-        context.strokeStyle = colors.paper;
-        context.lineWidth = 2 / gameScale;
-        context.stroke();
-        zoomTextLine(label, x, y, 14, colors.paper, "Space Mono", 700);
-      });
+      drawZoomCallout(main, "LIVER", "left", main.y + main.height * .25, anchors.liver);
+      drawZoomCallout(main, "SMALL INTESTINE", "left", main.y + main.height * .70, anchors.small);
+      drawZoomCallout(main, "STOMACH", "right", main.y + main.height * .25, anchors.stomach);
+      drawZoomCallout(main, "LARGE INTESTINE", "right", main.y + main.height * .70, anchors.large);
     }
 
     function drawDigestiveSystemScale(width, height, renderedStep = zoomPhase.step) {
-      const layout = drawZoomHeader(width, height, "DIGESTIVE SYSTEM SCALE",
-        "The liver is one organ in the digestive system. Cells group into tissues, tissues group into organs, and organs group into systems.",
+      const layout = drawZoomHeader(width, height, "DIGESTIVE SYSTEM",
+        "Liver is in the digestive system. Cells form tissues. Tissues form organs. Organs form systems.",
         renderedStep);
       drawDigestiveTorso(layout.main);
     }
@@ -1809,86 +1744,62 @@
     function liverScaleGeometry(width, height) {
       const layout = zoomLayout(width, height);
       const scale = Math.min(
-        layout.main.width * .6 / (liverShapeBounds.right - liverShapeBounds.left),
-        (layout.main.height - 48 / gameScale) / (liverShapeBounds.bottom - liverShapeBounds.top)
+        (layout.main.width - zoomLabelColumnWidth(layout.main) * 2 - 16) / (liverShapeBounds.right - liverShapeBounds.left),
+        (layout.main.height - 32) / (liverShapeBounds.bottom - liverShapeBounds.top)
       );
       return {
         layout,
-        cx: layout.main.x + layout.main.width * .43,
-        cy: layout.main.y + layout.main.height * .48,
+        cx: layout.main.x + layout.main.width / 2 - 22 * scale,
+        cy: layout.main.y + layout.main.height / 2,
         scale
       };
     }
 
     function liverDiscoveryPoints(width, height) {
-      const { cx, cy, scale } = liverScaleGeometry(width, height);
+      const { layout } = liverScaleGeometry(width, height);
+      const cx = layout.main.x + layout.main.width / 2;
+      const y = layout.main.y + 20;
       return [
-        { x: cx + 59 * scale, y: cy - 20 * scale },
-        { x: cx - 10 * scale, y: cy + 51 * scale },
-        { x: cx + 51 * scale, y: cy + 54 * scale }
+        { x: cx - 36, y },
+        { x: cx, y },
+        { x: cx + 36, y }
       ];
     }
 
     function drawLiverCallouts(main, cx, cy, scale) {
-      const leftX = main.x + 8 / gameScale;
-      const rightX = main.x + main.width - 88 / gameScale;
-      const labels = [
-        { text: "LEFT LOBE", x: leftX, y: cy - 54 * scale, from: { x: cx - 65 * scale, y: cy - 22 * scale }, left: true },
-        { text: "RIGHT LOBE", x: rightX, y: cy - 49 * scale, from: { x: cx + 72 * scale, y: cy - 25 * scale } },
-        { text: "BLOOD VESSELS", x: cx - 182 * scale, y: cy + 82 * scale, from: { x: cx - 10 * scale, y: cy + 53 * scale }, left: true },
-        { text: "GALLBLADDER", x: cx + 51 * scale, y: cy + 82 * scale, from: { x: cx + 51 * scale, y: cy + 58 * scale } }
-      ];
-      labels.forEach(({ text, x, y, from, left }) => {
-        context.beginPath();
-        context.moveTo(from.x, from.y);
-        context.lineTo(left ? x + zoomTextWidth(text, 14) + 8 / gameScale : x - 8 / gameScale,
-          y + 7 / gameScale);
-        context.strokeStyle = colors.paper;
-        context.lineWidth = 2 / gameScale;
-        context.stroke();
-        zoomTextLine(text, x, y, 14, colors.paper, "Space Mono", 700);
-      });
+      drawZoomCallout(main, "LEFT LOBE", "left", main.y + main.height * .25, { x: cx - 65 * scale, y: cy - 22 * scale });
+      drawZoomCallout(main, "BLOOD VESSELS", "left", main.y + main.height * .68, { x: cx - 10 * scale, y: cy + 53 * scale });
+      drawZoomCallout(main, "RIGHT LOBE", "right", main.y + main.height * .25, { x: cx + 72 * scale, y: cy - 25 * scale });
+      drawZoomCallout(main, "GALLBLADDER", "right", main.y + main.height * .68, { x: cx + 51 * scale, y: cy + 58 * scale });
     }
 
     function drawLiverScale(width, height, now, renderedStep = zoomPhase.step) {
-      const layout = drawZoomHeader(width, height, "LIVER ORGAN SCALE",
-        "Select all three marked points to explore the liver.", renderedStep);
+      const discoveredFacts = zoomDiscoveryFacts.filter((fact, index) => zoomPhase.discovered.has(index));
+      drawZoomHeader(width, height, "LIVER ORGAN",
+        ["Select all three numbered points.", ...discoveredFacts].join(" "), renderedStep);
       const geometry = liverScaleGeometry(width, height);
       drawLiver(geometry.cx, geometry.cy, geometry.scale);
-      drawLiverCallouts(layout.main, geometry.cx, geometry.cy, geometry.scale);
-
-      zoomDiscoveryFacts.forEach((fact, index) => {
-        const y = layout.fact.y + 104 / gameScale + index * (34 / gameScale);
-        const boxHeight = 30 / gameScale;
-        const found = zoomPhase.discovered.has(index);
-        zoomPanel(layout.fact.x + 16 / gameScale, y,
-          layout.fact.width - 32 / gameScale, boxHeight, found ? colors.green : colors.paper);
-        zoomTextLine(found ? fact : `POINT ${index + 1}`, layout.fact.x + 28 / gameScale,
-          y + 5 / gameScale, found ? 18 : 16,
-          found ? colors.paper : colors.green, found ? "IBM Plex Sans" : "Space Mono", 700);
-      });
+      drawLiverCallouts(geometry.layout.main, geometry.cx, geometry.cy, geometry.scale);
 
       liverDiscoveryPoints(width, height).forEach((point, index) => {
         const found = zoomPhase.discovered.has(index);
         const pulse = zoomMotionQuery.matches ? 0 : (Math.sin(now / 220) + 1) / 2;
-        const radius = 17 / gameScale;
+        const radius = 11;
         context.beginPath();
-        context.arc(point.x, point.y, radius + pulse * 5 / gameScale, 0, Math.PI * 2);
+        context.arc(point.x, point.y, radius + pulse * 3, 0, Math.PI * 2);
         context.strokeStyle = found ? colors.green : colors.paper;
-        context.lineWidth = 4 / gameScale;
+        context.lineWidth = 2;
         context.stroke();
         context.beginPath();
-        context.arc(point.x, point.y, radius * .56, 0, Math.PI * 2);
+        context.arc(point.x, point.y, radius, 0, Math.PI * 2);
         context.fillStyle = colors.green;
         context.fill();
         context.strokeStyle = colors.ink;
         context.lineWidth = 2 / gameScale;
         context.stroke();
-        context.fillStyle = colors.paper;
-        context.font = `700 ${16 / gameScale}px "Space Mono"`;
         context.textAlign = "center";
         context.textBaseline = "middle";
-        context.fillText(String(index + 1), point.x, point.y);
+        textLine(String(index + 1), point.x, point.y, 13, colors.paper, "Space Mono", 700, radius * 2, 0, "middle");
         context.textAlign = "left";
       });
     }
@@ -1943,12 +1854,12 @@
     }
 
     function drawLiverTissueScale(width, height, renderedStep = zoomPhase.step) {
-      const layout = drawZoomHeader(width, height, "LIVER TISSUE SCALE",
+      const layout = drawZoomHeader(width, height, "LIVER TISSUE",
         "Hepatocytes are the main liver cells. Thousands of hepatocytes form liver tissue.", renderedStep);
       const main = layout.main;
-      const cx = main.x + main.width * .52;
-      const cy = main.y + main.height * .52;
-      const radius = Math.min(main.width * .2, main.height * .37);
+      const cx = main.x + main.width / 2;
+      const cy = main.y + main.height / 2;
+      const radius = Math.min((main.width - zoomLabelColumnWidth(main) * 2 - 16) / 1.732, (main.height - 32) / 2);
       const cellRadius = radius * .11;
 
       traceZoomRoundedHexagon(cx, cy, radius);
@@ -2002,46 +1913,14 @@
       context.strokeStyle = colors.ink;
       context.lineWidth = 2 / gameScale;
       context.stroke();
-      const callouts = [
-        {
-          text: "HEPATOCYTES",
-          x: main.x + 8 / gameScale,
-          y: cy - radius * .42,
-          from: { x: cx - radius * .59, y: cy - radius * .34 },
-          left: true
-        },
-        {
-          text: "CENTRAL VEIN",
-          x: main.x + main.width - 132 / gameScale,
-          y: cy - 8 / gameScale,
-          from: { x: cx + radius * .17, y: cy },
-          left: false
-        },
-        {
-          text: "BLOOD CHANNEL",
-          x: main.x + main.width - 142 / gameScale,
-          y: cy + radius * .53,
-          from: { x: cx + radius * .52, y: cy + radius * .3 },
-          left: false
-        },
-        {
-          text: "BLOOD VESSELS IN",
-          x: main.x + 8 / gameScale,
-          y: cy + radius * .83,
-          from: { x: cx - radius * .82, y: cy + radius * .42 },
-          left: true
-        }
-      ];
-      callouts.forEach(({ text, x, y, from, left }) => {
-        context.beginPath();
-        context.moveTo(from.x, from.y);
-        context.lineTo(left ? x + zoomTextWidth(text, 14) + 8 / gameScale : x - 8 / gameScale,
-          y + 7 / gameScale);
-        context.strokeStyle = colors.paper;
-        context.lineWidth = 2 / gameScale;
-        context.stroke();
-        zoomTextLine(text, x, y, 14, colors.paper, "Space Mono", 700);
-      });
+      drawZoomCallout(main, "HEPATOCYTES", "left", main.y + main.height * .25,
+        { x: cx - radius * .59, y: cy - radius * .34 });
+      drawZoomCallout(main, "BLOOD VESSELS IN", "left", main.y + main.height * .70,
+        { x: cx - radius * .82, y: cy + radius * .42 });
+      drawZoomCallout(main, "CENTRAL VEIN", "right", main.y + main.height * .25,
+        { x: cx + radius * .17, y: cy });
+      drawZoomCallout(main, "BLOOD CHANNEL", "right", main.y + main.height * .70,
+        { x: cx + radius * .52, y: cy + radius * .3 });
     }
 
     function drawZoomHexCell(cx, cy, radius) {
@@ -2062,14 +1941,14 @@
 
     function recapGroupBounds(width, height, index) {
       const layout = zoomLayout(width, height);
-      const gap = 8 / gameScale;
-      const inset = 8 / gameScale;
+      const gap = 6;
+      const inset = 4;
       const itemWidth = (layout.main.width - inset * 2 - gap * 3) / 4;
       return {
         x: layout.main.x + inset + index * (itemWidth + gap),
-        y: layout.main.y + 92 / gameScale,
+        y: layout.main.y + Math.max(100, layout.main.height - 108),
         width: itemWidth,
-        height: 92 / gameScale
+        height: 102
       };
     }
 
@@ -2079,7 +1958,7 @@
         x: group.x,
         y: group.y,
         width: group.width,
-        height: 52 / gameScale
+        height: 60
       };
     }
 
@@ -2087,20 +1966,20 @@
       const group = recapGroupBounds(width, height, index);
       return {
         x: group.x,
-        y: group.y + 56 / gameScale,
+        y: group.y + 64,
         width: group.width,
-        height: 34 / gameScale
+        height: 38
       };
     }
 
     function drawHepatocyteScale(width, height, renderedStep = zoomPhase.step) {
-      const layout = drawZoomHeader(width, height, "HEPATOCYTE SCALE",
-        "Match each science word to the right zoom view.", renderedStep);
+      const layout = drawZoomHeader(width, height, "HEPATOCYTE",
+        "Match each word to its zoom view. Hepatitis B targets liver cells.", renderedStep);
       const main = layout.main;
       const cellX = main.x + main.width / 2;
-      const cellY = main.y + 32 / gameScale;
-      drawZoomHexCell(cellX, cellY, 27 / gameScale);
-      zoomCenteredTextLine("HEPATOCYTE", cellX, cellY + 37 / gameScale,
+      const cellY = main.y + 34;
+      drawZoomHexCell(cellX, cellY, 30);
+      zoomCenteredTextLine("HEPATOCYTE", cellX, cellY + 33,
         16, colors.paper, "Space Mono", 700);
       recapTargets.forEach((target, index) => {
         const box = recapTargetBounds(width, height, index);
@@ -2108,8 +1987,8 @@
         const matched = zoomPhase.assignments.has(target.answer);
         zoomPanel(group.x, group.y, group.width, group.height);
         context.beginPath();
-        context.roundRect(box.x + 4 / gameScale, box.y + 3 / gameScale,
-          box.width - 8 / gameScale, box.height - 6 / gameScale, 7 / gameScale);
+        context.roundRect(box.x + 4, box.y + 3,
+          box.width - 8, box.height - 6, 7);
         context.fillStyle = matched ? colors.green : colors.paper;
         context.fill();
         context.setLineDash([5 / gameScale, 4 / gameScale]);
@@ -2117,31 +1996,31 @@
         context.strokeStyle = matched ? colors.paper : colors.green;
         context.stroke();
         context.setLineDash([]);
-        const labelLines = target.label === "DIGESTIVE SYSTEM"
-          ? ["DIGESTIVE", "SYSTEM"]
-          : [target.label];
-        labelLines.forEach((line, lineIndex) => {
-          zoomCenteredTextLine(line, box.x + box.width / 2,
-            box.y + (labelLines.length > 1 ? 3 + lineIndex * 15 : 7) / gameScale,
-            14, matched ? colors.paper : colors.green, "Space Mono", 700);
-        });
-        zoomCenteredTextLine(matched ? "MATCHED" : "DROP HERE", box.x + box.width / 2,
-          box.y + (labelLines.length > 1 ? 36 : 31) / gameScale,
-          14, matched ? colors.paper : colors.ink, "IBM Plex Sans", 700);
+        context.save();
+        context.textAlign = "center";
+        const labelSize = Math.max(13, 13 / gameScale);
+        textLine(target.label, box.x + box.width / 2, box.y + 5, 13,
+          matched ? colors.paper : colors.green, "Space Mono", 700, box.width - 10, labelSize * 1.15);
+        textLine(matched ? "MATCHED" : "DROP HERE", box.x + box.width / 2,
+          box.y + box.height - labelSize - 5, 13,
+          matched ? colors.paper : colors.ink, "IBM Plex Sans", 700, box.width - 8);
+        context.restore();
       });
       recapLabels.forEach((label, index) => {
         if (zoomPhase.assignments.has(label)) return;
         const box = recapChipBounds(width, height, index);
         const dragging = zoomPhase.draggingItem === label;
-        const pointer = pointerState.active ? zoomPositionFromGame(pointerState.current) : null;
+        const pointer = pointerState.active ? zoomPositionFromGame(pointerState.current)
+          : zoomPhase.keyboardFocus ? zoomPhase.keyboardCursor : null;
         const x = dragging && pointer ? pointer.x - box.width / 2 : box.x;
         const y = dragging && pointer ? pointer.y - box.height / 2 : box.y;
         zoomPanel(x, y, box.width, box.height, colors.paper);
-        zoomCenteredTextLine(label.toUpperCase(), x + box.width / 2, y + 8 / gameScale,
-          16, colors.ink, "Space Mono", 700);
+        context.save();
+        context.textAlign = "center";
+        textLine(label.toUpperCase(), x + box.width / 2, y + 9,
+          13, colors.ink, "Space Mono", 700, box.width - 8);
+        context.restore();
       });
-      zoomTextLine("Hepatitis B is a virus that targets these exact cells.",
-        24 / gameScale, layout.footerY, 18, colors.paper, "IBM Plex Sans", 600);
       if (zoomPhase.keyboardFocus) {
         context.strokeStyle = colors.paper;
         context.lineWidth = 3 / gameScale;
@@ -2577,22 +2456,21 @@
     }
 
     function hepatocyteCellBounds(width, height) {
-      const radius = Math.min(height * .35, width * .3);
-      return { x: width * .32, y: height * .59, radius };
+      const radius = Math.min(height * .28, width * .2);
+      return { x: width * .27, y: height * .56, radius };
     }
 
     function hepatocytePartBounds(width, index) {
-      const gap = 14;
-      const left = width * .58;
-      const trayWidth = width - left - 24;
-      const cardWidth = (trayWidth - gap) / 2;
-      const height = canvas.clientHeight || 480;
-      const cardHeight = Math.min(88, Math.max(74, (height - 150) / 2));
-      const top = Math.max(104, height * .26);
+      const gap = 6;
+      const left = width * .56;
+      const trayWidth = width - left - 12;
+      const height = PHASE_HEIGHT;
+      const cardHeight = Math.min(54, Math.max(46, (height - 96) / 4.3));
+      const top = Math.max(72, height * .25);
       return {
-        x: left + (index % 2) * (cardWidth + gap),
-        y: top + Math.floor(index / 2) * (cardHeight + 14),
-        width: cardWidth,
+        x: left,
+        y: top + index * (cardHeight + gap),
+        width: trayWidth,
         height: cardHeight
       };
     }
@@ -2674,8 +2552,8 @@
         zoomPanel(home.x, home.y, home.width, home.height, colors.green);
         drawHepatocytePartIcon(part.id, home.x + 34 / gameScale, home.y + home.height / 2);
         const labelX = home.x + 48 / gameScale;
-        zoomTextLine(part.label, labelX, home.y + 30, 16, colors.paper, "Space Mono", 700);
-        zoomTextLine(part.role, labelX, home.y + 60, 16, colors.paper, "IBM Plex Sans", 700);
+        zoomTextLine(part.label, labelX, home.y + 5 / gameScale, 13, colors.paper, "Space Mono", 700);
+        zoomTextLine(part.role, labelX, home.y + 25 / gameScale, 13, colors.paper, "IBM Plex Sans", 700);
         return;
       }
       if (hepatocyteBuild.draggingItem === part.id) return;
@@ -2689,8 +2567,8 @@
       zoomPanel(x, y, home.width, home.height, colors.paper);
       drawHepatocytePartIcon(part.id, x + 34 / gameScale, y + home.height / 2);
       const labelX = x + 48 / gameScale;
-      zoomTextLine(part.label, labelX, y + 30, 16, colors.ink, "Space Mono", 700);
-      zoomTextLine(part.role, labelX, y + 60, 16, colors.ink, "IBM Plex Sans", 700);
+      zoomTextLine(part.label, labelX, y + 5 / gameScale, 13, colors.ink, "Space Mono", 700);
+      zoomTextLine(part.role, labelX, y + 25 / gameScale, 13, colors.ink, "IBM Plex Sans", 700);
     }
 
     function renderBuildHepatocyte(width, height) {
@@ -2699,15 +2577,14 @@
       context.fillStyle = colors.ink;
       context.fillRect(0, 0, width, height);
       zoomPanel(20, 16, width - 40, height - 32, colors.ink);
-      zoomTextLine("PHASE 2 / 6", 44, 32, 16, colors.paper, "Space Mono", 700);
-      zoomTextLine("BUILD A HEPATOCYTE", width * .58, 32, 22, colors.paper, "Space Mono", 700);
+      zoomTextLine("BUILD A HEPATOCYTE", width * .58, 24, 18, colors.paper, "Space Mono", 700);
       zoomTextLine(
         hepatocyteBuild.placed.size === hepatocytePartIds.length
           ? "Cell complete. Continue when you are ready."
           : "Drag each organelle to its dashed outline.",
         width * .58,
-        64,
-        18,
+        50,
+        14,
         colors.paper,
         "IBM Plex Sans",
         500
@@ -2745,8 +2622,8 @@
         zoomPanel(x, y, home.width, home.height, colors.paper);
         drawHepatocytePartIcon(part.id, x + 34 / gameScale, y + home.height / 2);
         const labelX = x + 48 / gameScale;
-        zoomTextLine(part.label, labelX, y + 30, 16, colors.ink, "Space Mono", 700);
-        zoomTextLine(part.role, labelX, y + 60, 16, colors.ink, "IBM Plex Sans", 700);
+        zoomTextLine(part.label, labelX, y + 5 / gameScale, 13, colors.ink, "Space Mono", 700);
+        zoomTextLine(part.role, labelX, y + 25 / gameScale, 13, colors.ink, "IBM Plex Sans", 700);
       }
       if (hepatocyteBuild.keyboardFocus) {
         context.strokeStyle = colors.paper;
@@ -2784,11 +2661,17 @@
       const scenario = transmissionTriage.scenarios[transmissionTriage.currentIndex];
       const card = { x: 8, y: 4, width: width - 16, height: height - 8 };
       zoomPanel(card.x, card.y, card.width, card.height, colors.paper);
-      zoomTextLine(
+      const round = Math.floor(transmissionTriage.currentIndex / 3) + 1;
+      const cardNumber = transmissionTriage.currentIndex % 3 + 1;
+      const seconds = Math.ceil(transmissionTimeRemaining() / 1000);
+      zoomTextLine(`ROUND ${round}/3  CARD ${cardNumber}/3  ${seconds} SEC  LAB $${transmissionTriage.labBudget}`,
+        card.x + 16 / gameScale, card.y + 7 / gameScale, 13, colors.green, "Space Mono", 700);
+      zoomWrapText(
         "Hepatitis B spreads through blood and some body fluids.",
         card.x + 16 / gameScale,
-        card.y + 6 / gameScale,
-        18,
+        card.y + 29 / gameScale,
+        card.width - 32 / gameScale,
+        14,
         colors.ink,
         "IBM Plex Sans",
         600
@@ -2796,7 +2679,7 @@
       zoomWrapText(
         transmissionTriage.feedbackType ? scenario.explanation : scenario.text,
         card.x + 16 / gameScale,
-        card.y + 31 / gameScale,
+        card.y + 56 / gameScale,
         card.width - 32 / gameScale,
         18,
         colors.ink,
@@ -2818,14 +2701,14 @@
         return;
       }
 
-      const screenWidth = width * sceneScale;
-      const screenHeight = height * sceneScale;
+      const screenWidth = width * gameScale;
+      const screenHeight = height * gameScale;
       const labelColor = tissueDefense.healthState === "Healthy"
         ? colors.green
         : tissueDefense.healthState === "Inflamed" ? colors.red : colors.paper;
-      zoomTextLine("TISSUE HEALTH", 18 / sceneScale, 2 / sceneScale, 16, colors.paper, "Space Mono", 700);
+      zoomTextLine("TISSUE HEALTH", 18 / gameScale, 2 / gameScale, 16, colors.paper, "Space Mono", 700);
       context.textAlign = "right";
-      zoomTextLine(`${Math.ceil(tissueDefense.health)}%`, (screenWidth - 18) / sceneScale, 2 / sceneScale, 16, labelColor, "Space Mono", 700);
+      zoomTextLine(`${Math.ceil(tissueDefense.health)}%`, (screenWidth - 18) / gameScale, 2 / gameScale, 16, labelColor, "Space Mono", 700);
       context.textAlign = "left";
 
       const barX = 18;
@@ -2835,13 +2718,13 @@
       const segmentWidth = (barWidth - segmentGap * 11) / 12;
       const filledSegments = Math.ceil(tissueDefense.health / 100 * 12);
       for (let index = 0; index < 12; index += 1) {
-        const x = (barX + index * (segmentWidth + segmentGap)) / sceneScale;
-        const y = barY / sceneScale;
+        const x = (barX + index * (segmentWidth + segmentGap)) / gameScale;
+        const y = barY / gameScale;
         context.fillStyle = index < filledSegments ? labelColor : colors.ink;
-        context.fillRect(x, y, segmentWidth / sceneScale, 8 / sceneScale);
-        context.lineWidth = 2 / sceneScale;
+        context.fillRect(x, y, segmentWidth / gameScale, 8 / gameScale);
+        context.lineWidth = 2 / gameScale;
         context.strokeStyle = colors.paper;
-        context.strokeRect(x, y, segmentWidth / sceneScale, 8 / sceneScale);
+        context.strokeRect(x, y, segmentWidth / gameScale, 8 / gameScale);
       }
 
       const stateLabels = ["HEALTHY", "INFLAMED", "SCARRED"];
@@ -2849,44 +2732,49 @@
       for (let index = 0; index < stateLabels.length; index += 1) {
         context.textAlign = "center";
         const centerX = barX + barWidth * (index + .5) / stateLabels.length;
-        zoomTextLine(stateLabels[index], centerX / sceneScale, 34 / sceneScale, 16, stateColors[index], "Space Mono", 700);
+        zoomTextLine(stateLabels[index], centerX / gameScale, 34 / gameScale, 13, stateColors[index], "Space Mono", 700);
       }
       context.textAlign = "left";
 
+      const visibleWave = tissueDefense.active ? tissueDefense.wave : Math.min(tissueDefense.wave + 1, 4);
+      const waveLabel = tissueDefense.wave === 4 ? "CHRONIC INFECTION" : `WAVE ${visibleWave} / 4`;
+      zoomTextLine(`${waveLabel}   LAB BUDGET $${tissueDefense.budget}`,
+        18 / gameScale, 52 / gameScale, 13, colors.paper, "Space Mono", 700);
       const infoLine = tissueDefense.notice
         || (tissueDefense.wave === 4
           ? "Antiviral medicine is mainly used for chronic infection."
           : "Vaccine prevents infection and best protects tissue.");
-      zoomTextLine(infoLine, 18 / sceneScale, 52 / sceneScale, 18, colors.paper, "IBM Plex Sans", 600);
+      zoomWrapText(infoLine, 18 / gameScale, 70 / gameScale,
+        width - 36 / gameScale, 14, colors.paper, "IBM Plex Sans", 600);
 
-      const compact = screenHeight < 180;
+      const compact = screenHeight < 220;
       const columns = compact ? TISSUE_CELL_COUNT : 4;
       const showCellInset = screenHeight >= 250 && screenWidth >= 620 && state.hepatocyteSeed?.complete;
       const horizontalMargin = 20;
       const cellAreaWidth = showCellInset ? screenWidth * .68 : screenWidth;
       const cellStep = (cellAreaWidth - horizontalMargin * 2) / columns;
       const cellRadius = compact
-        ? Math.min(20, (screenHeight - 76) / 2)
-        : Math.min(34, (screenHeight - 116) / 4, cellStep * .36);
-      const cellRadiusInCanvas = cellRadius / sceneScale;
+        ? Math.min(16, (screenHeight - 76) / 2, cellStep * .36)
+        : Math.min(28, (screenHeight - 140) / 8, cellStep * .34);
+      const cellRadiusInCanvas = cellRadius / gameScale;
       tissueDefense.cellTargets = [];
       for (let index = 0; index < TISSUE_CELL_COUNT; index += 1) {
         const col = index % columns;
         const row = Math.floor(index / columns);
         const centerX = horizontalMargin + cellStep * (col + .5);
         const centerY = compact
-          ? screenHeight - 21
-          : 84 + cellRadius + row * (cellRadius * 2 + 8);
+          ? screenHeight - 20
+          : 108 + cellRadius + row * (cellRadius * 2 + 8);
         const cell = {
-          x: centerX / sceneScale,
-          y: centerY / sceneScale,
+          x: centerX / gameScale,
+          y: centerY / gameScale,
           radius: cellRadiusInCanvas
         };
         tissueDefense.cellTargets.push({
-          x: (horizontalMargin + cellStep * col) / sceneScale,
-          y: (centerY - 22) / sceneScale,
-          width: cellStep / sceneScale,
-          height: 44 / sceneScale
+          x: (horizontalMargin + cellStep * col) / gameScale,
+          y: (centerY - 22) / gameScale,
+          width: cellStep / gameScale,
+          height: 44 / gameScale
         });
         drawTissueDefenseCell(index, cell, tissueDefense.cellTargets[index]);
       }
@@ -2904,11 +2792,11 @@
       }
 
       if (showCellInset) {
-        const insetX = screenWidth * .84 / sceneScale;
-        const insetY = screenHeight * .62 / sceneScale;
-        drawHepatocyte(insetX, insetY, 62 / sceneScale, { showLabels: false });
+        const insetX = screenWidth * .84 / gameScale;
+        const insetY = screenHeight * .62 / gameScale;
+        drawHepatocyte(insetX, insetY, 62 / gameScale, { showLabels: false });
         context.textAlign = "center";
-        zoomTextLine("HEPATOCYTE", insetX, insetY + 68 / sceneScale, 14, colors.paper, "Space Mono", 700);
+        zoomTextLine("HEPATOCYTE", insetX, insetY + 68 / gameScale, 13, colors.paper, "Space Mono", 700);
         context.textAlign = "left";
       }
     }
@@ -3007,8 +2895,8 @@
         ? "Immune attack clears the virus but also causes inflammation."
         : "Long-lasting inflammation can lead to scarring.";
       context.textAlign = "center";
-      zoomTextLine(title, width / 2, 14 / sceneScale, 20, colors.red, "Space Mono", 700);
-      zoomWrapText(note, 22 / sceneScale, 46 / sceneScale, width - 44 / sceneScale, 18, colors.ink, "IBM Plex Sans", 600);
+      zoomTextLine(title, width / 2, 14 / gameScale, 20, colors.red, "Space Mono", 700);
+      zoomWrapText(note, 22 / gameScale, 46 / gameScale, width - 44 / gameScale, 14, colors.ink, "IBM Plex Sans", 600);
       context.textAlign = "left";
     }
 
@@ -3016,17 +2904,17 @@
       zoomPanel(8, 8, width - 16, height - 16, colors.paper);
       const title = tissueDefense.lost ? "TISSUE DEFENSE DEBRIEF" : "DEFENSE COMPLETE";
       context.textAlign = "center";
-      zoomTextLine(title, width / 2, 10 / sceneScale, 20, colors.green, "Space Mono", 700);
+      zoomTextLine(title, width / 2, 10 / gameScale, 20, colors.green, "Space Mono", 700);
       const message = tissueDefense.lost
         ? "Try again. Choose a defense before the waves."
         : "Vaccination prevents infection and protects tissue best.";
-      zoomTextLine(message, width / 2, 30 / sceneScale, 18, colors.ink, "IBM Plex Sans", 600);
-      zoomTextLine(`Cells infected: ${tissueDefense.infectedEver.size}`, width / 2, 54 / sceneScale, 18, colors.ink, "IBM Plex Sans", 600);
+      zoomWrapText(message, 22 / gameScale, 34 / gameScale, width - 44 / gameScale, 14, colors.ink, "IBM Plex Sans", 600);
+      zoomTextLine(`Cells infected: ${tissueDefense.infectedEver.size}`, width / 2, 66 / gameScale, 14, colors.ink, "IBM Plex Sans", 600);
       zoomTextLine(
         `Tissue health left: ${Math.ceil(tissueDefense.health)}% (${tissueDefense.healthState})`,
         width / 2,
-        78 / sceneScale,
-        18,
+        88 / gameScale,
+        14,
         colors.ink,
         "IBM Plex Sans",
         600
@@ -3045,15 +2933,18 @@
     function renderMissionComplete(width, height) {
       context.fillStyle = colors.ink;
       context.fillRect(0, 0, width, height);
-      const cardWidth = Math.min(720, width - 36);
+      const cardWidth = width - 24;
       const cardX = (width - cardWidth) / 2;
-      const cardY = Math.max(24, (height - 420) / 2);
-      panel(cardX, cardY, cardWidth, Math.min(420, height - 48));
-      textLine("LAB REPORT  /  FINAL ENTRY", cardX + 28, cardY + 28, 16, colors.green, "Space Mono", 700);
-      wrapText("MISSION COMPLETE", cardX + 28, cardY + 72, cardWidth - 56, 38, cardWidth < 470 ? 24 : 34, colors.ink, "Space Mono", 700);
-      wrapText("You explored liver cells, tissue, and the body's defenses.", cardX + 28, cardY + 142, cardWidth - 56, 30, 19);
-      wrapText("Six badges. One strong science team.", cardX + 28, cardY + 200, cardWidth - 56, 30, 19, colors.green, "IBM Plex Sans", 600);
-      drawBadgeNotebook(cardX + 28, cardY + 252, Math.min(cardWidth - 56, 300));
+      const cardY = 6;
+      const cardHeight = height - 12;
+      panel(cardX, cardY, cardWidth, cardHeight);
+      textLine("LAB REPORT / FINAL ENTRY", cardX + 20, cardY + 16, 13, colors.green, "Space Mono", 700);
+      drawWrappedText("MISSION COMPLETE", cardX + 20, cardY + 42, cardWidth - 40, 24, 18, colors.ink, "Space Mono", 700);
+      drawWrappedText("You explored liver cells, tissue, and the body's defenses.",
+        cardX + 20, cardY + 74, cardWidth - 40, 19, 14);
+      drawWrappedText("Six badges. One strong science team.",
+        cardX + 20, cardY + 110, cardWidth - 40, 19, 14, colors.green, "IBM Plex Sans", 600);
+      drawBadgeNotebook(cardX + 20, cardY + 154, Math.min(cardWidth - 40, 300));
     }
 
     function renderPhaseCard(width, height, index) {
@@ -3061,38 +2952,45 @@
       context.fillStyle = colors.ink;
       context.fillRect(0, 0, width, height);
       const compact = width < 600;
-      const outer = compact ? 18 : 30;
-      const gap = 18;
-      const notebookWidth = compact ? width - outer * 2 : Math.max(220, Math.min(270, width * .27));
+      const outer = 12;
+      const gap = 12;
+      const notebookWidth = compact ? width - outer * 2 : 220;
       const cardWidth = compact ? width - outer * 2 : width - outer * 2 - notebookWidth - gap;
       const cardX = outer;
-      const cardY = 26;
-      const cardHeight = compact ? Math.max(260, height - 168) : height - 52;
+      const cardY = 10;
+      const textWidth = cardWidth - 32;
+      const titleFontSize = Math.max(18, 13 / gameScale);
+      const titleRows = wrapText(phase.title, textWidth, `700 ${titleFontSize}px "Space Mono"`).length;
+      const placeholderY = cardY + 18 + titleRows * 23;
+      const factY = placeholderY + 30;
+      const factRows = wrapText(phase.fact, textWidth, `600 ${Math.max(14, 13 / gameScale)}px "IBM Plex Sans"`).length;
+      const clueY = factY + factRows * 18 + 8;
+      const clueRows = wrapText(phase.clue, textWidth, `500 ${Math.max(14, 13 / gameScale)}px "IBM Plex Sans"`).length;
+      const neededHeight = clueY - cardY + clueRows * 18 + 14;
+      const cardHeight = Math.min(height - 20, Math.max(220, neededHeight));
       panel(cardX, cardY, cardWidth, cardHeight);
-      textLine(phase.tag, cardX + 22, cardY + 20, 16, colors.green, "Space Mono", 700);
-      wrapText(phase.title, cardX + 22, cardY + 54, cardWidth - 44, 35, compact ? 24 : 30, colors.ink, "Space Mono", 700);
+      drawWrappedText(phase.title, cardX + 16, cardY + 14, textWidth, 23, 18, colors.ink, "Space Mono", 700);
       context.fillStyle = colors.ink;
-      context.fillRect(cardX + 22, cardY + 101, Math.min(112, cardWidth - 44), 3);
-      wrapText("PLACEHOLDER PHASE", cardX + 22, cardY + 124, cardWidth - 44, 22, 16, colors.red, "Space Mono", 700);
-      const factY = cardY + 166;
-      const factRows = wrapText(phase.fact, cardX + 22, factY, cardWidth - 44, 30, 19, colors.ink, "IBM Plex Sans", 600);
-      wrapText(phase.clue, cardX + 22, factY + factRows * 30 + 14, cardWidth - 44, 30, 19, colors.green, "IBM Plex Sans", 500);
+      context.fillRect(cardX + 16, placeholderY - 5, Math.min(112, cardWidth - 32), 2);
+      drawWrappedText("PLACEHOLDER PHASE", cardX + 16, placeholderY + 2, cardWidth - 32, 18, 13, colors.red, "Space Mono", 700);
+      drawWrappedText(phase.fact, cardX + 16, factY, textWidth, 18, 14, colors.ink, "IBM Plex Sans", 600);
+      drawWrappedText(phase.clue, cardX + 16, clueY, textWidth, 18, 14, colors.green, "IBM Plex Sans", 500);
       if (!compact) {
-        drawHexagon(cardX + cardWidth - 76, cardY + cardHeight - 80, 36, "CELL");
-        drawVirus(cardX + cardWidth - 162, cardY + cardHeight - 80, 24, "HBV");
+        drawHexagon(cardX + cardWidth - 48, cardY + cardHeight - 44, 22, "CELL");
+        drawVirus(cardX + cardWidth - 106, cardY + cardHeight - 44, 15, "HBV");
       }
       if (index === 3) {
         drawImmuneCell(
-          compact ? cardX + cardWidth - 44 : cardX + cardWidth - 246,
-          cardY + cardHeight - (compact ? 45 : 80),
-          compact ? 15 : 20,
+          compact ? cardX + cardWidth - 30 : cardX + cardWidth - 170,
+          cardY + cardHeight - 38,
+          13,
           "T CELL"
         );
       }
       if (compact) {
-        drawBadgeNotebook(outer, height - 126, notebookWidth);
+        drawBadgeNotebook(outer, height - 112, notebookWidth);
       } else {
-        drawBadgeNotebook(cardX + cardWidth + gap, cardY, notebookWidth);
+        drawBadgeNotebook(cardX + cardWidth + gap, cardY, notebookWidth, Math.min(105, cardHeight));
       }
     }
 
@@ -3113,19 +3011,68 @@
       const cardY = Math.max(30, height / 2 - 100);
       panel(cardX, cardY, cardWidth, 190);
       textLine("LAB PAUSED", cardX + 24, cardY + 24, 24, colors.ink, "Space Mono", 700);
-      wrapText("Take a breath. Your progress and badges are saved.", cardX + 24, cardY + 76, cardWidth - 48, 30, 19);
+      drawWrappedText("Take a breath. Your progress and badges are saved.", cardX + 24, cardY + 76, cardWidth - 48, 20, 14);
       textLine("Select Resume when you are ready.", cardX + 24, cardY + 130, 16, colors.green, "IBM Plex Sans", 600);
     }
 
     function draw() {
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      if (!width || !height) return;
-      context.clearRect(0, 0, width, height);
-      if (state.paused) renderPause(width, height);
-      else if (state.screen === "title") renderTitleScreen(width, height);
-      else if (state.screen === "complete") renderMissionComplete(width, height);
-      else phaseRenderers[state.phase](width, height);
+      if (!canvas.clientWidth || !canvas.clientHeight) return;
+      context.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+      context.save();
+      context.beginPath();
+      context.rect(
+        CONTENT_RECT.x,
+        CONTENT_RECT.y,
+        PHASE_WIDTH,
+        PHASE_HEIGHT
+      );
+      context.clip();
+      context.translate(CONTENT_RECT.x, CONTENT_RECT.y);
+      if (state.paused) renderPause(PHASE_WIDTH, PHASE_HEIGHT);
+      else if (state.screen === "title") renderTitleScreen(PHASE_WIDTH, PHASE_HEIGHT);
+      else if (state.screen === "complete") renderMissionComplete(PHASE_WIDTH, PHASE_HEIGHT);
+      else phaseRenderers[state.phase](PHASE_WIDTH, PHASE_HEIGHT);
+      context.restore();
+    }
+
+    function sizeControlLabels() {
+      document.querySelectorAll(".top-actions button, .action-row button").forEach(button => {
+        if (button.hidden || !button.clientWidth) return;
+        const label = button.textContent.replace(/\s+/g, " ").trim();
+        const style = window.getComputedStyle(button);
+        const horizontalPadding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        const verticalPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        if (button.closest(".top-actions")) {
+          const naturalLines = wrapText(label, 10000, style.font);
+          context.save();
+          context.font = style.font;
+          const labelWidth = Math.max(...naturalLines.map(line => context.measureText(line).width), 0);
+          context.restore();
+          const borderWidth = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+          button.style.minWidth = `${Math.ceil(labelWidth + horizontalPadding + borderWidth)}px`;
+        }
+        const maxWidth = Math.max(1, button.clientWidth - horizontalPadding);
+        const lines = wrapText(label, maxWidth, style.font);
+        const size = parseFloat(style.fontSize) || 13;
+        const lineHeight = Math.max(size * 1.1, size);
+        const lineHeightPx = Math.max(30, Math.ceil(lines.length * lineHeight + verticalPadding));
+        if (button.dataset.wrappedLabel !== `${label}:${maxWidth}:${style.font}`) {
+          const span = document.createElement("span");
+          span.className = "button-label";
+          span.textContent = lines.join("\n");
+          button.replaceChildren(span);
+          button.dataset.wrappedLabel = `${label}:${maxWidth}:${style.font}`;
+        }
+        button.style.height = `${lineHeightPx}px`;
+        button.style.minHeight = `${lineHeightPx}px`;
+      });
+
+      if (!actionNote.hidden && actionNote.clientWidth) {
+        const style = window.getComputedStyle(actionNote);
+        const lines = wrapText(actionNote.textContent, actionNote.clientWidth, style.font);
+        actionNote.dataset.lineCount = String(lines.length);
+      }
+      PHASE_HEIGHT = Math.max(0, CONTENT_RECT.height - actionRow.getBoundingClientRect().height / gameScale);
     }
 
     function pointInRect(point, rect) {
@@ -3142,7 +3089,7 @@
       const part = firstUnplacedHepatocytePart();
       if (!part) return;
       const index = hepatocyteParts.indexOf(part);
-      const bounds = hepatocytePartBounds(canvas.clientWidth || GAME_WIDTH, index);
+      const bounds = hepatocytePartBounds(PHASE_WIDTH, index);
       hepatocyteBuild.keyboardCursor = {
         x: bounds.x + bounds.width / 2,
         y: bounds.y + bounds.height / 2
@@ -3154,7 +3101,7 @@
       for (let index = 0; index < hepatocyteParts.length; index += 1) {
         const part = hepatocyteParts[index];
         if (hepatocyteBuild.placed.has(part.id)) continue;
-        if (!pointInRect(point, hepatocytePartBounds(canvas.clientWidth || GAME_WIDTH, index))) continue;
+        if (!pointInRect(point, hepatocytePartBounds(PHASE_WIDTH, index))) continue;
         hepatocyteBuild.draggingItem = part.id;
         hepatocyteBuild.pointer = point;
         hepatocyteBuild.keyboardCursor = point;
@@ -3167,7 +3114,7 @@
       const id = hepatocyteBuild.draggingItem;
       if (!id) return;
       const part = hepatocyteParts.find((item) => item.id === id);
-      const cell = hepatocyteCellBounds(canvas.clientWidth || GAME_WIDTH, canvas.clientHeight || 480);
+      const cell = hepatocyteCellBounds(PHASE_WIDTH, PHASE_HEIGHT);
       hepatocyteBuild.draggingItem = null;
       hepatocyteBuild.pointer = null;
       hepatocyteBuild.keyboardCursor = point;
@@ -3217,8 +3164,8 @@
       if (keyDeltas[event.key]) {
         event.preventDefault();
         const [dx, dy] = keyDeltas[event.key];
-        const width = canvas.clientWidth || GAME_WIDTH;
-        const height = canvas.clientHeight || 480;
+        const width = PHASE_WIDTH;
+        const height = PHASE_HEIGHT;
         hepatocyteBuild.keyboardCursor = {
           x: Math.max(30 / gameScale, Math.min(width - 30 / gameScale, hepatocyteBuild.keyboardCursor.x + dx)),
           y: Math.max(30 / gameScale, Math.min(height - 30 / gameScale, hepatocyteBuild.keyboardCursor.y + dy))
@@ -3884,7 +3831,7 @@
       zoomPhase.draggingItem = null;
       if (!item) return;
       if (zoomPhase.step === 0 && item === "liver") {
-        const target = systemTargetBounds(canvas.clientWidth, canvas.clientHeight, 1);
+        const target = systemTargetBounds(PHASE_WIDTH, PHASE_HEIGHT, 1);
         if (pointInRect(position, target)) {
           zoomPhase.bodySolved = true;
           zoomPhase.hint = "Correct. Liver is in the digestive system.";
@@ -3893,7 +3840,7 @@
         }
       } else if (zoomPhase.step === 4 && recapLabels.includes(item)) {
         const targetIndex = recapTargets.findIndex((target, index) =>
-          pointInRect(position, recapTargetBounds(canvas.clientWidth, canvas.clientHeight, index))
+          pointInRect(position, recapTargetBounds(PHASE_WIDTH, PHASE_HEIGHT, index))
         );
         if (targetIndex >= 0 && recapTargets[targetIndex].answer === item) {
           zoomPhase.assignments.set(item, targetIndex);
@@ -3910,14 +3857,14 @@
 
     function startZoomDragAt(position) {
       if (zoomPhase.transition) return;
-      if (zoomPhase.step === 0 && pointInRect(position, bodyLiverBounds(canvas.clientWidth, canvas.clientHeight))) {
+      if (zoomPhase.step === 0 && pointInRect(position, bodyLiverBounds(PHASE_WIDTH, PHASE_HEIGHT))) {
         zoomPhase.draggingItem = "liver";
         zoomPhase.hint = "Move the liver to a system card.";
         return;
       }
       if (zoomPhase.step === 4) {
         const index = recapLabels.findIndex((label, itemIndex) =>
-          pointInRect(position, recapChipBounds(canvas.clientWidth, canvas.clientHeight, itemIndex))
+          pointInRect(position, recapChipBounds(PHASE_WIDTH, PHASE_HEIGHT, itemIndex))
         );
         if (index >= 0) {
           zoomPhase.draggingItem = recapLabels[index];
@@ -3928,10 +3875,12 @@
 
     function activateZoomPoint(position) {
       if (zoomPhase.step !== 2 || zoomPhase.transition) return false;
-      const index = liverDiscoveryPoints(canvas.clientWidth, canvas.clientHeight).findIndex(point =>
-        Math.hypot(point.x - position.x, point.y - position.y) <= 22 / gameScale
-      );
-      if (index < 0) return false;
+      const points = liverDiscoveryPoints(PHASE_WIDTH, PHASE_HEIGHT);
+      const index = points.reduce((nearest, point, candidate) =>
+        Math.hypot(point.x - position.x, point.y - position.y)
+          < Math.hypot(points[nearest].x - position.x, points[nearest].y - position.y)
+          ? candidate : nearest, 0);
+      if (Math.hypot(points[index].x - position.x, points[index].y - position.y) > 22 / gameScale) return false;
       if (!zoomPhase.discovered.has(index)) {
         zoomPhase.discovered.add(index);
         zoomPhase.hint = zoomDiscoveryFacts[index];
@@ -3979,8 +3928,8 @@
     }
 
     function positionZoomKeyboardCursor() {
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
+      const width = PHASE_WIDTH;
+      const height = PHASE_HEIGHT;
       if (zoomPhase.step === 0) {
         const bounds = bodyLiverBounds(width, height);
         zoomPhase.keyboardCursor = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
@@ -4007,8 +3956,8 @@
       if (directions[event.key]) {
         event.preventDefault();
         const [dx, dy] = directions[event.key];
-        zoomPhase.keyboardCursor.x = Math.max(24, Math.min(canvas.clientWidth - 24, zoomPhase.keyboardCursor.x + dx));
-        zoomPhase.keyboardCursor.y = Math.max(24, Math.min(canvas.clientHeight - 24, zoomPhase.keyboardCursor.y + dy));
+        zoomPhase.keyboardCursor.x = Math.max(24, Math.min(PHASE_WIDTH - 24, zoomPhase.keyboardCursor.x + dx));
+        zoomPhase.keyboardCursor.y = Math.max(24, Math.min(PHASE_HEIGHT - 24, zoomPhase.keyboardCursor.y + dy));
         draw();
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
@@ -4067,6 +4016,11 @@
         || (state.screen === "phase" && state.phase === 1 && !state.paused
           && hepatocyteBuild.placed.size !== hepatocytePartIds.length)
         || (inTissuePhase && tissueDefense.active && !state.paused && !tissueDefense.debrief && !tissueAlert);
+      actionButton.disabled = state.screen === "phase" && state.phase === 0 && !state.paused
+        && (Boolean(zoomPhase.transition)
+          || (zoomPhase.step === 0 && !zoomPhase.bodySolved)
+          || (zoomPhase.step === 2 && zoomPhase.discovered.size < zoomDiscoveryFacts.length)
+          || (zoomPhase.step === 4 && !zoomRecapComplete()));
       tissueAntiviralButton.hidden = !inTissuePhase || tissueDefense.wave !== 4 || tissueDefense.debrief;
       tissueVaccineButton.setAttribute("aria-pressed", String(tissueDefense.vaccinated));
       tissueAntibodyButton.setAttribute("aria-pressed", String(tissueDefense.selectedDefense === "antibody"));
@@ -4088,27 +4042,24 @@
       const missionComplete = state.screen === "complete";
       printCertificateButton.hidden = !missionComplete;
       document.body.classList.toggle("certificate-ready", missionComplete);
-      badgeSummary.textContent = `BADGES: ${earned} / 6`;
+      phaseLabel.textContent = `PHASE ${currentPhase} OF 6`;
+      badgeSummary.textContent = `BADGES ${earned} / 6`;
+      badgeSummary.setAttribute("aria-label", `Badges ${earned} of 6`);
       progressTrack.setAttribute("aria-valuenow", String(currentPhase));
       progressFill.style.width = `${currentPhase / phases.length * 100}%`;
-      progressLabel.textContent = `PHASE ${currentPhase} / 6`;
       if (state.screen === "title") {
-        phaseLabel.textContent = "READY / PHASE 1 OF 6";
         actionNote.textContent = "A 15-minute science mission about liver cells and hepatitis B.";
         actionButton.textContent = "Start the lab";
       } else if (state.paused) {
         actionNote.textContent = "Your place is saved. Resume when you are ready.";
         actionButton.textContent = "Resume";
       } else if (state.screen === "complete") {
-        phaseLabel.textContent = "MISSION COMPLETE";
         actionNote.textContent = "You earned all six badges. Great work, Lab Defender.";
         actionButton.textContent = "Play again";
       } else if (state.phase === 0) {
-        phaseLabel.textContent = `PHASE 1 OF 6`;
-        actionNote.textContent = zoomPhase.hint;
+        actionNote.textContent = zoomPhase.hint.startsWith("Not quite") ? zoomPhase.hint : "";
         actionButton.textContent = zoomPhase.step === 4 ? "Continue" : "Zoom in";
       } else if (state.phase === 1) {
-        phaseLabel.textContent = "PHASE 2 OF 6";
         const complete = hepatocyteBuild.placed.size === hepatocytePartIds.length;
         const lastPlaced = hepatocyteParts.find((part) => part.id === hepatocyteBuild.lastPlaced);
         actionNote.textContent = complete
@@ -4116,20 +4067,9 @@
           : lastPlaced ? lastPlaced.function : hepatocyteBuild.hint;
         actionButton.textContent = "Continue";
       } else if (state.phase === 2) {
-        phaseLabel.textContent = "PHASE 3 OF 6";
         if (transmissionTriage.complete) {
-          progressLabel.textContent = "3 ROUNDS DONE";
-          badgeSummary.textContent = `LAB BUDGET: $${state.labBudget}`;
-          badgeSummary.setAttribute("aria-label", `Lab Budget $${state.labBudget}`);
           actionNote.textContent = `Risk Spotter badge earned. Lab Budget total: $${state.labBudget}.`;
           actionButton.textContent = "Continue";
-        } else {
-          const round = Math.floor(transmissionTriage.currentIndex / 3) + 1;
-          const card = transmissionTriage.currentIndex % 3 + 1;
-          const seconds = Math.ceil(transmissionTimeRemaining() / 1000);
-          progressLabel.textContent = `R${round}/3 C${card}/3`;
-          badgeSummary.textContent = `${seconds} SEC / LAB $${transmissionTriage.labBudget}`;
-          badgeSummary.setAttribute("aria-label", `Lab Budget $${transmissionTriage.labBudget}, ${seconds} seconds remaining`);
         }
         if (!transmissionTriage.complete && transmissionTriage.feedbackType) {
           actionNote.textContent = transmissionTriage.feedbackType === "wrong"
@@ -4146,26 +4086,14 @@
           actionButton.textContent = "Choose an answer";
         }
       } else if (state.phase === 3) {
-        phaseLabel.textContent = "PHASE 4 OF 6";
-        const health = Math.ceil(tissueDefense.health);
         if (tissueAlert) {
-          progressLabel.textContent = `WAVE ${tissueDefense.wave} / 4`;
-          badgeSummary.textContent = `HEALTH ${health}%`;
-          badgeSummary.setAttribute("aria-label", `Tissue health ${health} percent`);
           actionNote.textContent = tissueDefense.alerts[0] === "Inflamed"
             ? "Immune attack clears the virus but also causes inflammation."
             : "Long-lasting inflammation can lead to scarring.";
           actionButton.textContent = "Continue";
         } else if (tissueDefense.debrief) {
-          progressLabel.textContent = "DEBRIEF";
-          badgeSummary.textContent = `HEALTH ${health}%`;
-          badgeSummary.setAttribute("aria-label", `Final tissue health ${health} percent`);
           actionButton.textContent = tissueDefense.lost ? "Try again" : "Continue";
         } else {
-          const visibleWave = tissueDefense.active ? tissueDefense.wave : Math.min(tissueDefense.wave + 1, 4);
-          progressLabel.textContent = tissueDefense.wave === 4 ? "CHRONIC INFECTION" : `WAVE ${visibleWave} / 4`;
-          badgeSummary.textContent = `LAB $${tissueDefense.budget}`;
-          badgeSummary.setAttribute("aria-label", `Lab Budget $${tissueDefense.budget}`);
           actionNote.textContent = tissueDefense.notice;
           actionButton.textContent = tissueDefense.wave === 0
             ? "Start wave 1"
@@ -4173,7 +4101,6 @@
         }
       } else {
         const phase = phases[state.phase];
-        phaseLabel.textContent = `${phase.tag} OF 6`;
         actionNote.textContent = `${phase.clue} No penalties. Try again or open the glossary.`;
         actionButton.textContent = "Complete phase";
       }
@@ -4189,6 +4116,7 @@
                 : state.phase === 3
                   ? `Phase 4, Liver Tissue Defense. Tissue health ${Math.ceil(tissueDefense.health)}% and ${tissueDefense.infected.size} infected cells. ${tissueDefense.alerts[0] || tissueDefense.notice || "Choose a defense, then select liver cells with arrow keys and Enter."}`
                   : `Phase ${state.phase + 1}: ${phases[state.phase].title}`);
+      sizeControlLabels();
       draw();
       syncZoomAnimation();
       syncHepatocyteAnimation();
@@ -4349,6 +4277,7 @@
       const isFullscreen = fullscreenElement === gameContainer;
       fullscreenButton.textContent = isFullscreen ? "Exit fullscreen" : "Fullscreen";
       fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+      sizeControlLabels();
     }
 
     function handleFullscreenChange() {
