@@ -362,6 +362,172 @@
     .glossary-list dt { margin-bottom: 5px; font: 700 max(24px, calc(13px / var(--scene-scale, 1))) var(--mono); }
     .glossary-list dd { margin: 0; font-size: max(19px, calc(13px / var(--scene-scale, 1))); line-height: 1.5; }
 
+    /* Shared monitor interface */
+    .topbar {
+      padding: 0 3px;
+      border: 2px solid #55C8CC;
+      background: #26374A;
+      box-shadow: inset 0 3px 0 #496779, 3px 3px 0 #141815;
+    }
+    .brand {
+      color: #F7EBCF;
+      font-family: "Pixelify Sans", var(--mono);
+      letter-spacing: -.08em;
+    }
+    .brand span, :is(.phase-four-active, .phase-five-active) .brand span { color: #75DAD2; }
+    .top-actions { gap: 3px; }
+    .top-actions .utility-button {
+      position: relative;
+      min-width: calc(44px / var(--game-scale, 1));
+      padding: 0 5px 0 18px;
+      border: 2px solid #141815;
+      border-radius: 0;
+      background: #55C8CC;
+      color: #182839;
+      box-shadow: inset 0 3px 0 #A7E9DE, 2px 2px 0 #141815;
+      font-family: "Pixelify Sans", var(--mono);
+    }
+    .top-actions .utility-button::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      transform: translateY(-50%);
+      border: 2px solid currentColor;
+    }
+    .top-actions .utility-button::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: max(100%, calc(44px / var(--game-scale, 1)));
+      transform: translateY(-50%);
+    }
+    .top-actions #pause-button { background: #F1C15D; box-shadow: inset 0 3px 0 #FBE1A1, 2px 2px 0 #141815; }
+    .top-actions #pause-button::before { border-width: 0 3px; }
+    .top-actions #fullscreen-button { background: #CFABD9; box-shadow: inset 0 3px 0 #EBD7EF, 2px 2px 0 #141815; }
+    .top-actions .utility-button[aria-pressed="true"] { background: #F28C85; color: #182839; }
+    .top-actions .utility-button:hover:not(:disabled) { filter: brightness(1.12); }
+    .top-actions .utility-button:active { transform: translate(2px, 2px); box-shadow: inset 0 2px 0 #141815; }
+    .status-strip {
+      padding: 1px 5px;
+      background: #182839;
+      color: #F7EBCF;
+      font-family: "Pixelify Sans", var(--mono);
+    }
+    .status-label { color: #75DAD2; }
+    .badge-summary { color: #F1C15D; }
+    .progress-track { height: 9px; border: 2px solid #526D7A; border-radius: 0; background: #141F2C; }
+    .progress-fill { background: #F28C85; box-shadow: inset 0 2px 0 #FFD0B6; }
+    .action-row {
+      padding: 1px 5px;
+      border: 2px solid #526D7A;
+      background: #26374A;
+      box-shadow: inset 0 3px 0 #405C6B;
+    }
+    .title-active .action-row { justify-content: center; }
+    .action-row button {
+      position: relative;
+      min-height: calc(44px / var(--game-scale, 1)) !important;
+      border: 2px solid #141815;
+      border-radius: 0;
+      box-shadow: inset 0 3px 0 #FBE1A1, 3px 3px 0 #141815;
+      background: #F1C15D;
+      color: #182839;
+      font-family: "Pixelify Sans", var(--mono);
+    }
+    .action-row .utility-button { border-radius: 0; }
+    .action-row #print-certificate-button { min-width: calc(120px / var(--game-scale, 1)); }
+    .action-row #action-button { padding-left: 26px; }
+    .action-row #action-button::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      transform: translateY(-50%);
+      background: currentColor;
+      clip-path: polygon(0 28%, 42% 28%, 42% 0, 100% 50%, 42% 100%, 42% 72%, 0 72%);
+    }
+    .action-row #tissue-zoom-button, .action-row #print-certificate-button,
+    .action-row #cell-defense-answer-one {
+      background: #75DAD2;
+      box-shadow: inset 0 3px 0 #C4F1E8, 3px 3px 0 #141815;
+    }
+    .action-row #cell-defense-answer-two {
+      background: #CFABD9;
+      color: #182839;
+      box-shadow: inset 0 3px 0 #EBD7EF, 3px 3px 0 #141815;
+    }
+    .action-row button:hover:not(:disabled),
+    :is(.phase-four-active, .phase-five-active) .primary-button:hover:not(:disabled) { filter: brightness(1.12); background-color: #F7D083; }
+    .action-row button:active { transform: translate(2px, 2px); box-shadow: inset 0 2px 0 #141815; }
+    .top-actions button:focus-visible, .action-row button:focus-visible {
+      outline: 3px solid #F7EBCF;
+      outline-offset: -5px;
+    }
+    .action-row button:disabled,
+    :is(.phase-four-active, .phase-five-active) .primary-button:disabled {
+      background: #485764;
+      color: #E1DCCE;
+      border-color: #141815;
+      box-shadow: inset 0 3px 0 #667782, 3px 3px 0 #141815;
+      opacity: 1;
+    }
+    .action-note.function-card { border-radius: 0; border-color: #75DAD2; }
+
+    #glossary-dialog {
+      width: 880px;
+      max-width: 880px;
+      max-height: 500px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #75DAD2 #182839;
+      border: 4px solid #75DAD2;
+      border-radius: 0;
+      background: #182839;
+      color: #F7EBCF;
+      box-shadow: inset 0 0 0 5px #26374A, 6px 6px 0 #141815;
+    }
+    #glossary-dialog::backdrop { background: transparent; }
+    .dialog-inner { padding: 18px; }
+    .dialog-heading { align-items: center; gap: 14px; margin-bottom: 14px; border-bottom: 4px solid #526D7A; }
+    .dialog-heading h2 {
+      color: #75DAD2;
+      font: 700 max(34px, calc(16px / var(--scene-scale, 1))) "Pixelify Sans", var(--mono);
+    }
+    .dialog-close {
+      min-width: calc(44px / var(--scene-scale, 1));
+      min-height: calc(44px / var(--scene-scale, 1));
+      padding: 5px 14px;
+      border: 3px solid #141815;
+      border-radius: 0;
+      background: #F28C85;
+      color: #182839;
+      box-shadow: inset 0 4px 0 #FFD0B6, 4px 4px 0 #141815;
+      font: 700 max(24px, calc(14px / var(--scene-scale, 1))) "Pixelify Sans", var(--mono);
+    }
+    .dialog-close:hover { background: #FFB1A2; }
+    .dialog-close:active { transform: translate(2px, 2px); box-shadow: inset 0 3px 0 #141815; }
+    .glossary-list { gap: 12px; }
+    .glossary-list div {
+      padding: 12px;
+      border: 3px solid #526D7A;
+      border-radius: 0;
+      background: #26374A;
+      box-shadow: inset 0 4px 0 #405C6B, 4px 4px 0 #141815;
+    }
+    .glossary-list div:nth-child(even) { border-color: #9C83B5; }
+    .glossary-list dt {
+      color: #F1C15D;
+      font: 700 max(27px, calc(14px / var(--scene-scale, 1))) "Pixelify Sans", var(--mono);
+    }
+    .glossary-list dd { color: #F7EBCF; font-size: max(24px, calc(14px / var(--scene-scale, 1))); line-height: 1.3; }
+
     #certificate { display: none; }
 
     .certificate-page {
@@ -859,7 +1025,7 @@
           <h2 id="glossary-title">Lab glossary</h2>
           <button class="dialog-close" id="close-glossary" type="button" aria-label="Close glossary">Close</button>
         </div>
-        <dl class="glossary-list">
+        <dl class="glossary-list" tabindex="0" aria-label="Glossary terms">
           <div><dt>Hepatocyte</dt><dd>A liver cell that does many jobs to keep your body healthy.</dd></div>
           <div><dt>Antibody</dt><dd>A protein your immune system uses to recognize a target.</dd></div>
           <div><dt>Antigen</dt><dd>A marker that the immune system can recognize.</dd></div>
@@ -1318,24 +1484,72 @@
     }
 
     function renderTitleScreen(width, height) {
-      context.fillStyle = colors.ink;
+      context.fillStyle = "#182839";
       context.fillRect(0, 0, width, height);
-      const cardWidth = width - 20;
-      const cardHeight = height - 20;
-      const cardX = (width - cardWidth) / 2;
-      const cardY = (height - cardHeight) / 2;
-      panel(cardX, cardY, cardWidth, cardHeight);
-      textLine("FIELD GUIDE / LIVER LAB", cardX + 18, cardY + 16, 13, colors.green, "Space Mono", 700);
-      textLine("LIVER DEFENDERS", cardX + 18, cardY + 42, 28, colors.ink, "Space Mono", 700);
-      drawWrappedText("A science mission for curious minds in Grades 7 and 8.",
-        cardX + 18, cardY + 82, cardWidth - 310, 19, 14);
-      drawWrappedText("Explore liver cells, meet the immune system, and earn six lab badges.",
-        cardX + 18, cardY + 120, cardWidth - 310, 19, 14);
-      textLine("15 MINUTES / CLICK TO EXPLORE", cardX + 18, cardY + cardHeight - 22,
-        13, colors.ink, "Space Mono", 700);
-      drawHexagon(cardX + cardWidth - 54, cardY + 50, 20, "CELL");
-      drawVirus(cardX + cardWidth - 108, cardY + 50, 15, "HBV");
-      drawBadgeNotebook(cardX + cardWidth - 270, cardY + 78, 250, 132);
+      pixelZoomPanel(4, 4, width - 11, height - 11, "#26374A", "#75DAD2");
+      const left = 23;
+      const textWidth = width * .58;
+      const titleSize = Math.max(34, 20 / gameScale);
+      const labelSize = Math.max(15, 13 / gameScale);
+      const bodySize = Math.max(16, 14 / gameScale);
+      const compact = height * gameScale < 150;
+      context.textBaseline = "top";
+      context.font = `700 ${labelSize}px "Pixelify Sans"`;
+      context.fillStyle = "#75DAD2";
+      context.fillText("FIELD GUIDE / LIVER LAB", left, 18);
+      context.font = `700 ${titleSize}px "Pixelify Sans"`;
+      context.fillStyle = "#141815";
+      context.fillText("LIVER DEFENDERS", left + 3, 42);
+      context.fillStyle = "#F7EBCF";
+      context.fillText("LIVER DEFENDERS", left, 39);
+      const missionY = 44 + titleSize;
+      context.font = `700 ${bodySize}px "Pixelify Sans"`;
+      context.fillStyle = "#F1C15D";
+      const mission = "YOUR MISSION: PROTECT THE LIVER!";
+      const missionLines = wrapText(mission, compact ? width - 46 : textWidth, context.font);
+      missionLines.forEach((line, index) => context.fillText(line, left, missionY + index * bodySize * 1.15));
+      const descriptionY = missionY + missionLines.length * bodySize * 1.15 + 8;
+      context.font = `500 ${bodySize}px "IBM Plex Sans"`;
+      context.fillStyle = "#F7EBCF";
+      const description = "Explore liver cells. Earn six lab badges.";
+      wrapText(description, textWidth, context.font).forEach((line, index) => {
+        context.fillText(line, left, descriptionY + index * bodySize * 1.2);
+      });
+      const badgeY = height - 35;
+      context.font = `700 ${labelSize}px "Pixelify Sans"`;
+      context.fillStyle = "#CFABD9";
+      context.fillText("LAB NOTEBOOK / 15 MIN", left, badgeY - labelSize - 3);
+      context.fillStyle = "#9C83B5";
+      for (let index = 0; index < 6; index += 1) {
+        context.fillRect(left + index * 23, badgeY, 17, 17);
+        context.fillStyle = "#182839";
+        context.fillRect(left + index * 23 + 3, badgeY + 3, 11, 11);
+        context.fillStyle = "#9C83B5";
+      }
+
+      const artX = width * .79;
+      const artTop = compact ? descriptionY - 5 : 16;
+      const artY = compact ? (artTop + height - 20) / 2 : height * .48;
+      const liverScale = Math.min(.82, (height - artTop - 48) / 130, (width - textWidth - 45) / 280);
+      context.fillStyle = "#182839";
+      context.fillRect(width * .62, artTop, width * .35, height - artTop - 16);
+      context.fillStyle = "#526D7A";
+      context.fillRect(width * .62, artTop, width * .35, 4);
+      context.fillRect(width * .62, height - 20, width * .35, 4);
+      drawLiver(artX - 18 * liverScale, artY, liverScale);
+      drawPixelHepatocyte(width * .72, height - 48, Math.min(20, height * .09));
+      context.fillStyle = "#75DAD2";
+      context.fillRect(width * .87, height - 53, 26, 30);
+      context.fillStyle = "#182839";
+      context.fillRect(width * .87 + 4, height - 49, 18, 22);
+      context.fillStyle = "#F28C85";
+      context.fillRect(width * .87 + 7, height - 38, 12, 8);
+      context.fillStyle = titleSparkle ? "#F1C15D" : "#CFABD9";
+      [[.68, .12], [.92, .28], [.94, .68]].forEach(([x, y]) => {
+        const starY = Math.floor(artTop + (height - artTop - 20) * y);
+        context.fillRect(Math.floor(width * x), starY, 5, 5);
+        context.fillRect(Math.floor(width * x) - 3, starY + 1, 11, 3);
+      });
     }
 
     const zoomDiscoveryFacts = [
@@ -1354,6 +1568,22 @@
     ];
     const zoomMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let zoomAnimationFrame = 0;
+    let titleAnimationTimer = 0;
+    let titleSparkle = false;
+
+    function syncTitleAnimation() {
+      const active = state.screen === "title" && !state.paused && !document.hidden
+        && !zoomMotionQuery.matches && !glossaryDialog.open;
+      if (active && !titleAnimationTimer) {
+        titleAnimationTimer = window.setInterval(() => {
+          titleSparkle = !titleSparkle;
+          draw();
+        }, 650);
+      } else if (!active && titleAnimationTimer) {
+        window.clearInterval(titleAnimationTimer);
+        titleAnimationTimer = 0;
+      }
+    }
 
     function zoomPanel(x, y, width, height, fill = colors.paper) {
       const offset = 3 / gameScale;
@@ -4398,15 +4628,22 @@
     ];
 
     function renderPause(width, height) {
-      context.fillStyle = colors.ink;
+      context.fillStyle = "rgba(20, 24, 21, .68)";
       context.fillRect(0, 0, width, height);
       const cardWidth = Math.min(440, width - 36);
+      const cardHeight = Math.min(150, height - 20);
       const cardX = (width - cardWidth) / 2;
-      const cardY = Math.max(30, height / 2 - 100);
-      panel(cardX, cardY, cardWidth, 190);
-      textLine("LAB PAUSED", cardX + 24, cardY + 24, 24, colors.ink, "Space Mono", 700);
-      drawWrappedText("Take a breath. Your progress and badges are saved.", cardX + 24, cardY + 76, cardWidth - 48, 20, 14);
-      textLine("Select Resume when you are ready.", cardX + 24, cardY + 130, 16, colors.green, "IBM Plex Sans", 600);
+      const cardY = (height - cardHeight) / 2;
+      pixelZoomPanel(cardX, cardY, cardWidth, cardHeight, "#26374A", "#CFABD9");
+      context.fillStyle = "#F1C15D";
+      context.fillRect(cardX + 22, cardY + 24, 10, 28);
+      context.fillRect(cardX + 38, cardY + 24, 10, 28);
+      context.fillStyle = "#F7EBCF";
+      context.font = `700 ${Math.max(28, 18 / gameScale)}px "Pixelify Sans"`;
+      context.textBaseline = "top";
+      context.fillText("GAME PAUSED", cardX + 65, cardY + 22);
+      drawWrappedText("Take a breath. Your progress and badges are saved.",
+        cardX + 22, cardY + 68, cardWidth - 44, Math.max(19, 16 / gameScale), 14, "#F7EBCF");
     }
 
     function draw() {
@@ -4422,17 +4659,19 @@
       );
       context.clip();
       context.translate(CONTENT_RECT.x, CONTENT_RECT.y);
-      if (state.paused) renderPause(PHASE_WIDTH, PHASE_HEIGHT);
-      else if (state.screen === "title") renderTitleScreen(PHASE_WIDTH, PHASE_HEIGHT);
+      if (state.screen === "title") renderTitleScreen(PHASE_WIDTH, PHASE_HEIGHT);
       else if (state.screen === "complete") renderMissionComplete(PHASE_WIDTH, PHASE_HEIGHT);
       else phaseRenderers[state.phase](PHASE_WIDTH, PHASE_HEIGHT);
+      if (state.paused) renderPause(PHASE_WIDTH, PHASE_HEIGHT);
       context.restore();
     }
 
     function sizeControlLabels() {
       document.querySelectorAll(".top-actions button, .action-row button").forEach(button => {
         if (button.hidden || !button.clientWidth) return;
-        const label = button.textContent.replace(/\s+/g, " ").trim();
+        const label = button.querySelector(".button-label") && button.dataset.controlLabel
+          ? button.dataset.controlLabel : button.textContent.replace(/\s+/g, " ").trim();
+        button.dataset.controlLabel = label;
         const style = window.getComputedStyle(button);
         const horizontalPadding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
         const verticalPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
@@ -4443,7 +4682,7 @@
           const labelWidth = Math.max(...naturalLines.map(line => context.measureText(line).width), 0);
           context.restore();
           const borderWidth = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
-          button.style.minWidth = `${Math.ceil(labelWidth + horizontalPadding + borderWidth)}px`;
+          button.style.minWidth = `${Math.ceil(Math.max(44 / gameScale, labelWidth + horizontalPadding + borderWidth))}px`;
         }
         const maxWidth = Math.max(1, button.clientWidth - horizontalPadding);
         const lines = wrapText(label, maxWidth, style.font);
@@ -5804,6 +6043,7 @@
 
     function updateInterface() {
       const inGame = state.screen !== "title";
+      gameContainer.classList.toggle("title-active", state.screen === "title");
       gameContainer.classList.toggle("phase-one-active", state.screen === "phase" && state.phase === 0);
       gameContainer.classList.toggle("phase-two-active", state.screen === "phase" && state.phase === 1);
       gameContainer.classList.toggle("phase-three-active", state.screen === "phase" && state.phase === 2);
@@ -5822,7 +6062,7 @@
       tissueZoomButton.hidden = !inTissuePhase || state.paused || tissueDetective.view !== "slide";
       tissueZoomButton.textContent = tissueDetective.zoomed ? "Zoom out" : "Zoom in";
       tissueZoomButton.setAttribute("aria-pressed", String(tissueDetective.zoomed));
-      actionNote.hidden = choosingCellDefenseAnswer;
+      actionNote.hidden = choosingCellDefenseAnswer || state.screen === "title";
       actionButton.hidden = choosingCellDefenseAnswer
         || (state.screen === "phase" && state.phase === 1 && !state.paused
           && hepatocyteBuild.placed.size !== hepatocytePartIds.length);
@@ -5868,10 +6108,10 @@
       progressFill.style.width = `${currentPhase / phases.length * 100}%`;
       if (state.screen === "title") {
         actionNote.textContent = "A 15-minute science mission about liver cells and hepatitis B.";
-        actionButton.textContent = "Start the lab";
+        actionButton.textContent = "Start game";
       } else if (state.paused) {
         actionNote.textContent = "Your place is saved. Resume when you are ready.";
-        actionButton.textContent = "Resume";
+        actionButton.textContent = "Resume game";
       } else if (state.screen === "complete") {
         actionNote.textContent = "You earned all six badges. Great work, Lab Defender.";
         actionButton.textContent = "Play again";
@@ -5936,6 +6176,7 @@
       syncHepatocyteAnimation();
       syncClinicAnimation();
       syncFinalAnimation();
+      syncTitleAnimation();
     }
 
     function startGame() {
@@ -6123,8 +6364,10 @@
     document.getElementById("glossary-button").addEventListener("click", () => {
       glossaryDialog.showModal();
       document.getElementById("close-glossary").focus();
+      syncTitleAnimation();
     });
     document.getElementById("close-glossary").addEventListener("click", () => glossaryDialog.close());
+    glossaryDialog.addEventListener("close", syncTitleAnimation);
     glossaryDialog.addEventListener("click", (event) => {
       if (event.target === glossaryDialog) glossaryDialog.close();
     });
@@ -6308,6 +6551,7 @@
       syncZoomAnimation();
       syncClinicAnimation();
       syncFinalAnimation();
+      syncTitleAnimation();
     });
     document.addEventListener("visibilitychange", syncHepatocyteAnimation);
     if (zoomMotionQuery.addEventListener) {
@@ -6339,6 +6583,7 @@
     if (zoomMotionQuery.addEventListener) {
       zoomMotionQuery.addEventListener("change", syncHepatocyteAnimation);
       zoomMotionQuery.addEventListener("change", syncFinalAnimation);
+      zoomMotionQuery.addEventListener("change", syncTitleAnimation);
     }
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
