@@ -107,13 +107,18 @@
       background: var(--ink);
     }
 
-    .topbar {
+    .top-shell {
       position: absolute;
       z-index: 3;
       top: 12px;
       left: 12px;
       right: 12px;
-      height: 32px;
+    }
+
+    .topbar {
+      position: relative;
+      margin: 0 4px;
+      min-height: 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -122,15 +127,16 @@
 
     .brand {
       margin: 0;
+      min-width: 0;
       color: var(--paper);
       font: 700 max(20px, calc(13px / var(--game-scale, 1))) var(--mono);
       letter-spacing: -.06em;
-      white-space: nowrap;
+      line-height: 1.05;
     }
 
     .brand span { color: #6FCF97; }
 
-    .top-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
+    .top-actions { display: flex; flex: 0 0 auto; align-items: center; flex-wrap: nowrap; gap: 8px; }
     .utility-button {
       width: auto;
       height: 30px;
@@ -153,11 +159,7 @@
     }
 
     .status-strip {
-      position: absolute;
-      z-index: 2;
-      top: 44px;
-      left: 12px;
-      right: 12px;
+      position: relative;
       height: 24px;
       display: flex;
       align-items: center;
@@ -196,9 +198,9 @@
     .action-row {
       position: absolute;
       z-index: 2;
-      right: 12px;
-      bottom: 0;
-      left: 12px;
+      right: 16px;
+      bottom: 6px;
+      left: 16px;
       min-height: 34px;
       display: flex;
       align-items: center;
@@ -560,17 +562,8 @@
     :is(.phase-four-active, .phase-five-active) .action-row button {
       min-height: calc(44px / var(--game-scale, 1)) !important;
     }
-    :is(.phase-four-active, .phase-five-active) {
-      --tissue-header-extra: max(0px, calc(44px / var(--game-scale, 1) - 32px));
-    }
-    :is(.phase-four-active, .phase-five-active) .topbar {
-      height: max(32px, calc(44px / var(--game-scale, 1)));
-    }
     :is(.phase-four-active, .phase-five-active) .top-actions .utility-button {
       min-height: calc(44px / var(--game-scale, 1)) !important;
-    }
-    :is(.phase-four-active, .phase-five-active) .status-strip {
-      top: calc(44px + var(--tissue-header-extra));
     }
     :is(.phase-four-active, .phase-five-active) .brand span { color: var(--paper); }
     :is(.phase-four-active, .phase-five-active) .utility-button { border-radius: 10px; }
@@ -653,10 +646,11 @@
 
     /* Shared monitor interface */
     .topbar {
-      padding: 0 3px;
-      border: 2px solid #55C8CC;
+      padding: 1px 6px;
+      border: 2px solid #141815;
+      border-radius: 9px;
       background: #26374A;
-      box-shadow: inset 0 3px 0 #496779, 3px 3px 0 #141815;
+      box-shadow: inset 0 3px 0 #496779;
     }
     .brand {
       color: #F7EBCF;
@@ -668,12 +662,14 @@
     .top-actions .utility-button {
       position: relative;
       min-width: calc(44px / var(--game-scale, 1));
-      padding: 0 5px 0 18px;
+      height: auto;
+      min-height: 0;
+      padding: 2px 5px 2px 18px;
       border: 2px solid #141815;
       border-radius: 0;
       background: #55C8CC;
       color: #0B1722;
-      box-shadow: inset 0 3px 0 #A7E9DE, 2px 2px 0 #141815;
+      box-shadow: inset 0 3px 0 #A7E9DE;
       font-family: "IBM Plex Sans", Arial, sans-serif;
     }
     .top-actions .utility-button::before {
@@ -695,9 +691,10 @@
       height: max(100%, calc(44px / var(--game-scale, 1)));
       transform: translateY(-50%);
     }
-    .top-actions #pause-button { background: #F1C15D; box-shadow: inset 0 3px 0 #FBE1A1, 2px 2px 0 #141815; }
+    .top-actions #pause-button { background: #F1C15D; box-shadow: inset 0 3px 0 #FBE1A1; }
     .top-actions #pause-button::before { border-width: 0 3px; }
-    .top-actions #fullscreen-button { background: #CFABD9; box-shadow: inset 0 3px 0 #EBD7EF, 2px 2px 0 #141815; }
+    .top-actions #fullscreen-button { background: #CFABD9; box-shadow: inset 0 3px 0 #EBD7EF; }
+    .phase-one-active .top-actions .utility-button { box-shadow: inset 0 3px 0 #A7E9DE; }
     .top-actions .utility-button[aria-pressed="true"] { background: #F28C85; color: #0B1722; }
     .top-actions .utility-button:hover:not(:disabled) { filter: brightness(1.12); }
     .top-actions .utility-button:active { transform: translate(2px, 2px); box-shadow: inset 0 2px 0 #141815; }
@@ -712,8 +709,9 @@
     .progress-track { height: 9px; border: 2px solid #526D7A; border-radius: 0; background: #141F2C; }
     .progress-fill { background: #F28C85; box-shadow: inset 0 2px 0 #FFD0B6; }
     .action-row {
-      padding: 1px 5px;
-      border: 2px solid #526D7A;
+      padding: 3px 8px;
+      border: 2px solid #141815;
+      border-radius: 9px;
       background: #26374A;
       box-shadow: inset 0 3px 0 #405C6B;
     }
@@ -1227,16 +1225,15 @@
           <foreignObject x="480" y="225" width="960" height="540">
             <div class="game-screen-html" xmlns="http://www.w3.org/1999/xhtml">
               <div class="game-layout" id="game-layout">
-                <header class="topbar">
-                  <h1 class="brand">LIVER <span>DEFENDERS</span></h1>
-                  <nav class="top-actions" aria-label="Game tools">
-                    <button class="utility-button" id="glossary-button" type="button">Glossary</button>
-                    <button class="utility-button" id="pause-button" type="button" aria-pressed="false" hidden="hidden">Pause</button>
-                    <button class="utility-button" id="fullscreen-button" type="button" aria-pressed="false">Fullscreen</button>
-                  </nav>
-                </header>
-
-                <section class="game-frame" aria-label="Liver Defenders game">
+                <div class="top-shell">
+                  <header class="topbar">
+                    <h1 class="brand">LIVER <span>DEFENDERS</span></h1>
+                    <nav class="top-actions" aria-label="Game tools">
+                      <button class="utility-button" id="glossary-button" type="button">Glossary</button>
+                      <button class="utility-button" id="pause-button" type="button" aria-pressed="false" hidden="hidden">Pause</button>
+                      <button class="utility-button" id="fullscreen-button" type="button" aria-pressed="false">Fullscreen</button>
+                    </nav>
+                  </header>
                   <div class="status-strip" id="status-strip" hidden="hidden">
                     <span class="status-label" id="phase-label">PHASE 1 OF 6</span>
                     <div class="progress-track" role="progressbar" aria-label="Phase progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
@@ -1244,6 +1241,9 @@
                     </div>
                     <div class="badge-summary" id="badge-summary" aria-label="Badges earned">BADGES 0 / 6</div>
                   </div>
+                </div>
+
+                <section class="game-frame" aria-label="Liver Defenders game">
                   <div class="canvas-wrap">
                     <canvas id="game-canvas" tabindex="0" role="application" aria-label="Liver Defenders title screen. In Phase 1, use arrow keys to move the focus marker and Enter or Space to select, drop or explore."></canvas>
                   </div>
@@ -1465,7 +1465,7 @@
     const SCENE_WIDTH = 1920;
     const SCENE_HEIGHT = 1080;
     const GAME_LAYOUT_SCALE = 4 / 3;
-    const CONTENT_RECT = Object.freeze({ x: 12, y: 68, width: 696, height: 337 });
+    const CONTENT_RECT = { x: 12, y: 68, width: 696, height: 337 };
     const PHASE_WIDTH = CONTENT_RECT.width;
     let PHASE_HEIGHT = CONTENT_RECT.height - 34;
     const TEXT_SIZE = Object.freeze({ heading: 18, body: 14, label: 13 });
@@ -1609,6 +1609,7 @@
     const gameContainer = document.getElementById("game-container");
     const canvas = document.getElementById("game-canvas");
     const context = canvas.getContext("2d");
+    const topBar = document.querySelector(".topbar");
     const statusStrip = document.getElementById("status-strip");
     const phaseLabel = document.getElementById("phase-label");
     const progressFill = document.getElementById("progress-fill");
@@ -3765,7 +3766,7 @@
     }
 
     function tissueHeaderOffset() {
-      return Math.max(0, 44 / gameScale - 32);
+      return 0;
     }
 
     function tissueContentHeight() {
@@ -5422,22 +5423,13 @@
     function sizeControlLabels() {
       document.querySelectorAll(".top-actions button, .action-row button").forEach(button => {
         if (button.hidden || !button.clientWidth) return;
+        if (button.closest(".top-actions")) return;
         const label = button.querySelector(".button-label") && button.dataset.controlLabel
           ? button.dataset.controlLabel : button.textContent.replace(/\s+/g, " ").trim();
         button.dataset.controlLabel = label;
         const style = window.getComputedStyle(button);
         const horizontalPadding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
         const verticalPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-        if (button.closest(".top-actions")) {
-          const naturalLines = wrapText(label, 10000, style.font);
-          context.save();
-          // Keep the existing tab widths while using the more legible label font.
-          context.font = style.font.replace('"IBM Plex Sans"', '"Pixelify Sans"');
-          const labelWidth = Math.max(...naturalLines.map(line => context.measureText(line).width), 0);
-          context.restore();
-          const borderWidth = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
-          button.style.minWidth = `${Math.ceil(Math.max(44 / gameScale, labelWidth + horizontalPadding + borderWidth))}px`;
-        }
         const maxWidth = Math.max(1, button.clientWidth - horizontalPadding);
         const lines = wrapText(label, maxWidth, style.font);
         const size = parseFloat(style.fontSize) || 13;
@@ -5446,7 +5438,8 @@
           && (button === actionButton || button === cellDefenseAnswerOne || button === cellDefenseAnswerTwo);
         const minimumHeight = isCellDefenseControl ? Math.max(44, 44 / gameScale)
           : button === actionButton && gameContainer.classList.contains("phase-one-active") ? 44 : 30;
-        const lineHeightPx = Math.max(minimumHeight, Math.ceil(lines.length * lineHeight + verticalPadding));
+        const verticalBorders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+        const lineHeightPx = Math.max(minimumHeight, Math.ceil(lines.length * lineHeight + verticalPadding + verticalBorders));
         if (button.dataset.wrappedLabel !== `${label}:${maxWidth}:${style.font}`) {
           const span = document.createElement("span");
           span.className = "button-label";
@@ -5463,7 +5456,10 @@
         const lines = wrapText(actionNote.textContent, actionNote.clientWidth, style.font);
         actionNote.dataset.lineCount = String(lines.length);
       }
-      PHASE_HEIGHT = Math.max(0, CONTENT_RECT.height - actionRow.getBoundingClientRect().height / gameScale);
+      const headerExtra = Math.max(0, topBar.offsetHeight - 32);
+      CONTENT_RECT.y = 68 + headerExtra;
+      CONTENT_RECT.height = 337 - headerExtra;
+      PHASE_HEIGHT = Math.max(0, actionRow.offsetTop - CONTENT_RECT.y);
       if (!defenseInfo.hidden) {
         const recap = cellDefense.step === "recap";
         const card = recap
@@ -5485,9 +5481,10 @@
         vaccineSummaryHint.hidden = true;
         vaccineSummaryHint.hidden = vaccineSummaryBody.scrollHeight <= vaccineSummaryBody.clientHeight + 1;
       }
-      const footerHeight = actionRow.getBoundingClientRect().height / gameScale;
+      const footerHeight = GAME_HEIGHT - actionRow.offsetTop;
       finalResults.parentElement.style.setProperty("--results-footer-height", `${footerHeight}px`);
       finalResults.classList.toggle("results-compact", gameScale < .65);
+      finalResults.style.top = `${CONTENT_RECT.y}px`;
       finalResults.style.bottom = `${footerHeight}px`;
       const resultsOverflow = !finalResults.hidden && finalResults.scrollHeight > finalResults.clientHeight + 1;
       resultsScrollHint.hidden = !resultsOverflow;
@@ -7538,6 +7535,12 @@
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
     document.fonts.ready.then(scheduleResizeGame);
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(() => {
+        sizeControlLabels();
+        draw();
+      }).observe(topBar);
+    }
     watchDevicePixelRatio();
     resizeGame();
     updateFullscreenButton();
