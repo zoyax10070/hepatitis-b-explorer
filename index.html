@@ -731,8 +731,17 @@
       height: max(100%, calc(44px / var(--game-scale, 1)));
       transform: translateY(-50%);
     }
-    .top-actions #pause-button { background: #F1C15D; box-shadow: inset 0 3px 0 #FBE1A1; }
-    .top-actions #pause-button::before { border-width: 0 3px; }
+    .top-actions #pause-button {
+      padding-left: max(21px, calc(21px / var(--game-scale, 1)));
+      background: #F1C15D;
+      box-shadow: inset 0 3px 0 #FBE1A1;
+    }
+    .top-actions #pause-button::before {
+      left: max(4px, calc(4px / var(--game-scale, 1)));
+      width: max(9px, calc(9px / var(--game-scale, 1)));
+      height: max(12px, calc(12px / var(--game-scale, 1)));
+      border-width: 0 max(3px, calc(3px / var(--game-scale, 1)));
+    }
     .top-actions #fullscreen-button { background: #CFABD9; box-shadow: inset 0 3px 0 #EBD7EF; }
     .phase-one-active .top-actions .utility-button { box-shadow: inset 0 3px 0 #A7E9DE; }
     .top-actions .utility-button[aria-pressed="true"] { background: #F28C85; color: #0B1722; }
@@ -2543,10 +2552,10 @@
     const zoomTissueFact = "Thousands of hepatocytes form liver tissue. Cells group into tissues.";
     const recapLabels = ["Tissue", "System", "Cell", "Organ"];
     const recapTargets = [
-      { label: "The liver", answer: "Organ" },
-      { label: "One hepatocyte", answer: "Cell" },
-      { label: "Digestive system", answer: "System" },
-      { label: "Liver tissue", answer: "Tissue" }
+      { label: "The liver", answer: "Organ", illustration: "liver" },
+      { label: "One hepatocyte", answer: "Cell", illustration: "hepatocyte" },
+      { label: "Digestive system", answer: "System", illustration: "system" },
+      { label: "Liver tissue", answer: "Tissue", illustration: "tissue" }
     ];
     const zoomMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let zoomAnimationFrame = 0;
@@ -3284,13 +3293,17 @@
       };
     }
 
-    function drawRecapThumbnail(index, cx, cy, size) {
-      if (index === 0) drawZoomHexCell(cx, cy, size * .42);
-      else if (index === 1) {
+    function drawRecapThumbnail(illustration, cx, cy, size) {
+      if (illustration === "liver") {
+        drawLiver(cx, cy, size / 290);
+      } else if (illustration === "hepatocyte") {
+        drawZoomHexCell(cx, cy, size * .42);
+      } else if (illustration === "system") {
+        drawSystemIcon("DIGESTIVE", cx, cy, size);
+      } else if (illustration === "tissue") {
         [-1, 1].forEach(row => [-1, 1].forEach(col =>
           drawZoomHexCell(cx + col * size * .21, cy + row * size * .21, size * .22)));
-      } else if (index === 2) drawLiver(cx, cy, size / 290);
-      else drawSystemIcon("DIGESTIVE", cx, cy, size, false);
+      }
     }
 
     function drawRecapInstructionText(text, x, y, width, size, color, font, weight, leading = 1.1) {
@@ -3351,7 +3364,7 @@
         context.stroke();
         context.setLineDash([]);
         const iconSize = Math.min(32, box.height - 10);
-        drawRecapThumbnail(index, box.x + 26, box.y + box.height / 2, iconSize);
+        drawRecapThumbnail(target.illustration, box.x + 26, box.y + box.height / 2, iconSize);
         const captionSize = Math.max(14, 14 / gameScale);
         const captionWidth = box.width - 165;
         const lines = wrapText(target.label, captionWidth, `600 ${captionSize}px "IBM Plex Sans"`);
