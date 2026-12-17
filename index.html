@@ -217,6 +217,24 @@
       font-size: max(13px, calc(13px / var(--game-scale, 1)));
       line-height: 1.15;
     }
+    .phase-six-active .action-row { justify-content: flex-end; }
+    .phase-six-active .action-row button {
+      min-height: calc(44px / var(--game-scale, 1)) !important;
+    }
+    .phase-six-active #action-button { min-width: calc(185px / var(--game-scale, 1)); }
+    .certificate-name-entry {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: calc(44px / var(--game-scale, 1));
+      border: 2px solid #141815;
+      border-radius: 0;
+      padding: 4px 8px;
+      background: #F2EFE9;
+      color: #141815;
+      font: 500 max(14px, calc(14px / var(--game-scale, 1))) var(--sans);
+    }
+    .certificate-name-entry:focus-visible { outline: 3px solid #E0A030; outline-offset: -4px; }
+    .certificate-name-entry[hidden] { display: none; }
     .phase-one-active .status-strip,
     .phase-one-active .action-note,
     .phase-one-active .utility-button,
@@ -341,10 +359,10 @@
     #certificate { display: none; }
 
     .certificate-page {
-      width: 8.5in;
-      height: 11in;
-      padding: .65in;
-      background: #fff;
+      width: 11in;
+      height: 8.5in;
+      padding: .35in;
+      background: #F2EFE9;
       color: #141815;
       font-family: var(--sans);
     }
@@ -356,39 +374,85 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 4px double #141815;
-      padding: .6in;
+      border: 8px solid #26374A;
+      outline: 5px solid #2D6A4F;
+      outline-offset: -16px;
+      padding: .3in .5in;
       text-align: center;
     }
 
     .certificate-kicker {
-      font: 700 14pt var(--mono);
+      color: #2D6A4F;
+      font: 700 11pt var(--mono);
       letter-spacing: .12em;
     }
 
     .certificate-border h1 {
-      margin: .55in 0 .25in;
-      font: 700 34pt var(--mono);
+      margin: .13in 0;
+      font: 700 24pt var(--mono);
     }
 
     .certificate-border p {
-      max-width: 5.8in;
-      font-size: 18pt;
-      line-height: 1.5;
+      max-width: 8.8in;
+      margin: .07in 0;
+      font-size: 13pt;
+      line-height: 1.3;
     }
 
-    .certificate-award {
-      margin-top: .55in;
-      border-top: 2px solid #141815;
-      padding-top: .2in;
-      font: 700 14pt var(--mono);
+    .certificate-name {
+      width: 100%;
+      margin: .08in 0;
+      color: #2D6A4F;
+      font: 700 25pt/1.12 var(--mono);
+      overflow-wrap: anywhere;
+    }
+    .certificate-badge-heading { margin-top: .13in; font: 700 11pt var(--mono); }
+    .certificate-badges {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .08in .12in;
+      margin: .09in 0;
+      font: 700 10pt var(--mono);
+      text-align: left;
+    }
+    .certificate-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 6px;
+      border: 2px solid #26374A;
+      background: #D4EDE0;
+    }
+    .certificate-badge-mark {
+      flex: 0 0 15px;
+      width: 15px;
+      height: 15px;
+      border: 2px solid #141815;
+      background: #2D6A4F;
+      box-shadow: inset 0 0 0 2px #2D6A4F, inset 0 0 0 8px #141815;
+    }
+    .certificate-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35in;
+      margin-top: .12in;
+      font: 700 12pt var(--mono);
+    }
+    .certificate-liver { width: .75in; height: .55in; image-rendering: pixelated; }
+    .certificate-corners {
+      width: 100%;
+      height: 8px;
+      background: #3A9DAB;
+      box-shadow: inset 1.2in 0 #E97865, inset -1.2in 0 #E0A030;
     }
 
     @media print {
-      @page { size: letter portrait; margin: 0; }
+      @page { size: letter landscape; margin: 0; }
       html, body {
-        width: 8.5in;
-        height: 11in;
+        width: 11in;
+        height: 8.5in;
         overflow: visible;
         background: #fff;
       }
@@ -397,8 +461,8 @@
       dialog { display: none !important; }
       body.certificate-ready #certificate {
         display: block !important;
-        width: 8.5in;
-        height: 11in;
+        width: 11in;
+        height: 8.5in;
         margin: 0;
       }
     }
@@ -737,6 +801,8 @@
                       <button class="cell-defense-choice" id="cell-defense-answer-two" type="button"></button>
                     </div>
                     <p class="action-note" id="action-note">A 15-minute science mission about liver cells and hepatitis B.</p>
+                    <input class="certificate-name-entry" id="certificate-name-entry" type="text"
+                      aria-label="Enter your name, up to 36 characters" autocomplete="name" maxlength="36" hidden="hidden">
                     <button class="primary-button" id="action-button" type="button">Start the lab</button>
                     <button class="utility-button" id="print-certificate-button" type="button" hidden="hidden">Print certificate</button>
                   </div>
@@ -800,11 +866,24 @@
   <section id="certificate" aria-label="Liver Defenders completion certificate">
     <div class="certificate-page">
       <div class="certificate-border">
+        <div class="certificate-corners"></div>
         <div class="certificate-kicker">LIVER DEFENDERS / FIELD GUIDE</div>
-        <h1>Lab Certificate</h1>
-        <p>This certificate recognizes completion of the Liver Defenders science mission.</p>
-        <p>For exploring liver cells, tissue, and the body's defenses.</p>
-        <div class="certificate-award">SIX PHASES COMPLETE</div>
+        <h1>LIVER DEFENDER CERTIFICATE</h1>
+        <p>This certificate is proudly awarded to:</p>
+        <div class="certificate-name" id="certificate-name"></div>
+        <p>For completing the Liver Defenders mission and demonstrating knowledge of the liver,
+          Hepatitis B, the immune system, and vaccination.</p>
+        <div class="certificate-badge-heading">BADGES EARNED</div>
+        <div class="certificate-badges" id="certificate-badges"></div>
+        <div class="certificate-meta">
+          <span id="certificate-score"></span>
+          <svg class="certificate-liver" viewBox="0 0 32 24" aria-label="Pixel-art liver" shape-rendering="crispEdges">
+            <path d="M1 8 H4 V4 H11 V2 H22 V4 H28 V7 H31 V14 H28 V18 H23 V20 H17 V17 H13 V20 H7 V18 H3 V15 H1 Z" fill="#141815"/>
+            <path d="M4 8 H7 V6 H12 V5 H21 V7 H27 V10 H28 V14 H25 V16 H21 V17 H17 V14 H12 V17 H8 V15 H5 V13 H4 Z" fill="#B9564A"/>
+            <path d="M7 8 H12 V6 H20 V8 H15 V10 H7 Z" fill="#E97865"/>
+          </svg>
+          <span id="certificate-date"></span>
+        </div>
       </div>
     </div>
   </section>
@@ -940,6 +1019,31 @@
       x: 90, y: 140, keys: new Set(), dialogue: "", nurseVisited: false,
       mixed: false, rejected: false, elapsed: 0, frame: 0, lastFrame: 0
     };
+    const finalQuestions = [
+      { question: "What forms an organ?", choices: ["Tissues", "Organ systems", "Whole bodies", "Only blood"], answer: 0,
+        hint: "Think about the level between cells and organs.",
+        explanation: "Cells form tissues, and tissues form organs." },
+      { question: "What is a hepatocyte?", choices: ["An immune cell", "A liver cell", "A stomach organ", "A blood vessel"], answer: 1,
+        hint: "Think about the main working cells of the liver.",
+        explanation: "Hepatocytes are the liver's main working cells." },
+      { question: "HBV copies in liver cells. What responds?", choices: ["Food", "The stomach", "Immune cells", "The skin"], answer: 2,
+        hint: "Think about the body's defenses.",
+        explanation: "Immune cells respond to infection." },
+      { question: "What can ongoing inflammation cause?", choices: ["A new organ", "A stronger virus", "More food", "Liver scarring"], answer: 3,
+        hint: "Think about the tissue changes in the slides.",
+        explanation: "Scarring can harm liver function." },
+      { question: "How does vaccination help?", choices: ["Builds immune memory", "Makes the liver grow", "Replaces liver cells", "Digests the virus"], answer: 0,
+        hint: "Think about preparing before exposure.",
+        explanation: "Vaccines prepare the immune response." },
+      { question: "What can immune memory recognize?", choices: ["Food", "The virus", "An organ", "Blood flow"], answer: 1,
+        hint: "Think about what the body remembers.",
+        explanation: "Memory helps the body respond to the virus." }
+    ];
+    const finalChallenge = {
+      view: "quiz", index: 0, score: 0, selected: -1, correct: false, focus: 0,
+      keyboardFocus: false, pointerStart: -1, message: "", name: "", date: "",
+      elapsed: 0, effectAt: -1000, frame: 0, lastFrame: 0
+    };
     const gameContainer = document.getElementById("game-container");
     const canvas = document.getElementById("game-canvas");
     const context = canvas.getContext("2d");
@@ -958,6 +1062,7 @@
     const pauseButton = document.getElementById("pause-button");
     const fullscreenButton = document.getElementById("fullscreen-button");
     const printCertificateButton = document.getElementById("print-certificate-button");
+    const certificateNameEntry = document.getElementById("certificate-name-entry");
     const glossaryDialog = document.getElementById("glossary-dialog");
     const liveMessage = document.getElementById("live-message");
     let sceneScale = 1;
@@ -1201,15 +1306,7 @@
         const row = Math.floor(index / 3);
         const bx = x + 18 + col * (width - 36) / 3;
         const by = y + (height > 105 ? 56 : 49) + row * (height > 105 ? 34 : 28);
-        context.fillStyle = state.badges.has(index) ? colors.green : colors.paper;
-        context.fillRect(bx, by, 15, 15);
-        context.strokeStyle = colors.ink;
-        context.lineWidth = 2;
-        context.strokeRect(bx + 1, by + 1, 13, 13);
-        if (state.badges.has(index)) {
-          context.fillStyle = colors.ink;
-          context.fillRect(bx + 4, by + 4, 7, 7);
-        }
+        drawBadgeMark(bx, by, state.badges.has(index));
         textLine(String(index + 1).padStart(2, "0"), bx + 21, by - 1, 16, colors.ink, "Space Mono", 700);
       }
     }
@@ -4119,8 +4216,174 @@
       context.restore();
     }
 
+    function finalPanel(x, y, width, height, fill, accent) {
+      context.fillStyle = colors.ink;
+      context.fillRect(x + 3, y + 3, width, height);
+      context.fillStyle = accent;
+      context.fillRect(x, y, width, height);
+      context.fillStyle = colors.ink;
+      context.fillRect(x + 3, y + 3, width - 6, height - 6);
+      context.fillStyle = fill;
+      context.fillRect(x + 6, y + 6, width - 12, height - 12);
+      context.fillStyle = accent;
+      context.fillRect(x + 9, y + 9, 7, 7);
+      context.fillRect(x + width - 16, y + 9, 7, 7);
+    }
+
+    function finalText(text, x, y, width, size = 14, color = colors.ink, heading = false, align = "left") {
+      return drawZoomText(text, x, y, width, size, color,
+        heading ? "Pixelify Sans" : "IBM Plex Sans", heading ? 700 : 500, align);
+    }
+
+    function finalQuizLayout(width, height) {
+      const gap = 9;
+      const leftWidth = Math.round(width * .405);
+      const left = { x: 4, y: 33, width: leftWidth, height: height - 39 };
+      const rightX = left.x + left.width + gap;
+      const cardWidth = (width - rightX - 5 - gap) / 2;
+      const cardHeight = (left.height - gap) / 2;
+      return {
+        left,
+        answers: finalQuestions[finalChallenge.index].choices.map((_, index) => ({
+          x: rightX + index % 2 * (cardWidth + gap),
+          y: left.y + Math.floor(index / 2) * (cardHeight + gap),
+          width: cardWidth, height: cardHeight
+        }))
+      };
+    }
+
+    function drawFinalSparkles(width, height) {
+      const age = finalChallenge.elapsed - finalChallenge.effectAt;
+      if (zoomMotionQuery.matches || age < 0 || age > 800) return;
+      const travel = age / 800 * 22;
+      ["#E0A030", "#39D6D0", "#E978A4", "#A780D0", "#F2EFE9"].forEach((color, index) => {
+        const x = width - 30 - index * 19;
+        const y = 16 + (index % 2) * 10 + travel;
+        context.fillStyle = color;
+        context.fillRect(x, y, 4, 12);
+        context.fillRect(x - 4, y + 4, 12, 4);
+      });
+    }
+
+    function drawBadgeMark(x, y, earned) {
+      context.fillStyle = earned ? colors.green : colors.paper;
+      context.fillRect(x, y, 15, 15);
+      context.strokeStyle = colors.ink;
+      context.lineWidth = 2;
+      context.strokeRect(x + 1, y + 1, 13, 13);
+      if (earned) {
+        context.fillStyle = colors.ink;
+        context.fillRect(x + 4, y + 4, 7, 7);
+      }
+    }
+
+    function renderFinalQuiz(width, height) {
+      const question = finalQuestions[finalChallenge.index];
+      const layout = finalQuizLayout(width, height);
+      finalText(`QUESTION ${finalChallenge.index + 1} OF 6`, 7, 5, width * .55, 17, "#F2EFE9", true);
+      const progressX = width - 6 * 20 - 8;
+      for (let index = 0; index < finalQuestions.length; index += 1) {
+        context.fillStyle = index < finalChallenge.score ? "#39D6D0" : "#596A70";
+        context.fillRect(progressX + index * 20, 7, 14, 14);
+        context.fillStyle = colors.ink;
+        context.fillRect(progressX + index * 20 + 4, 11, 6, 6);
+      }
+      const panelRect = layout.left;
+      finalPanel(panelRect.x, panelRect.y, panelRect.width, panelRect.height, "#F2EFE9", "#A780D0");
+      let y = panelRect.y + 23;
+      y += finalText(question.question, panelRect.x + 14, y, panelRect.width - 28, 17, colors.ink, true);
+      if (finalChallenge.message) {
+        y += 12;
+        y += finalText(finalChallenge.correct ? "CORRECT!" : "HINT", panelRect.x + 14, y,
+          panelRect.width - 28, 15, finalChallenge.correct ? colors.green : "#B24F3D", true);
+        y += 3;
+        finalText(finalChallenge.message, panelRect.x + 14, y, panelRect.width - 28, 14);
+      }
+      const accents = ["#55C8CC", "#B59BDD", "#E978A4", "#E0A030"];
+      layout.answers.forEach((rect, index) => {
+        const selected = finalChallenge.selected === index;
+        const fill = selected ? finalChallenge.correct ? "#CBEBD9" : "#F6D0C2" : "#F2EFE9";
+        const accent = selected ? finalChallenge.correct ? "#2D9B78" : "#E97865" : accents[index];
+        finalPanel(rect.x, rect.y, rect.width, rect.height, fill, accent);
+        if (finalChallenge.keyboardFocus && finalChallenge.focus === index) {
+          context.strokeStyle = colors.ink;
+          context.lineWidth = 2;
+          context.strokeRect(rect.x + 9, rect.y + 9, rect.width - 18, rect.height - 18);
+        }
+        const size = Math.max(14, 14 / gameScale);
+        const lines = wrapText(question.choices[index], rect.width - 32, `500 ${size}px "IBM Plex Sans"`);
+        finalText(question.choices[index], rect.x + rect.width / 2,
+          rect.y + Math.max(21, (rect.height - lines.length * size * 1.2) / 2),
+          rect.width - 32, 14, colors.ink, false, "center");
+      });
+      drawFinalSparkles(width, height);
+    }
+
+    function renderFinalResults(width, height) {
+      finalText("LIVER DEFENDER — MISSION COMPLETE!", 8, 4, width - 16, 18, "#F2EFE9", true);
+      const y = 32;
+      finalPanel(4, y, width - 8, height - y - 6, "#F2EFE9", "#55C8CC");
+      const size = Math.max(14, 14 / gameScale);
+      const rowHeight = size + 2;
+      let badgeY = y + 10;
+      finalText(`BADGES EARNED     FINAL SCORE: ${finalChallenge.score} / 6`, 18, badgeY,
+        width - 36, 15, colors.green, true);
+      badgeY += rowHeight;
+      const columnWidth = (width - 36) / 3;
+      phases.forEach((phase, index) => {
+        const x = 18 + index % 3 * columnWidth;
+        const rowY = badgeY + Math.floor(index / 3) * rowHeight;
+        drawBadgeMark(x, rowY + 2, state.badges.has(index));
+        finalText(phase.badge || phase.title, x + 21, rowY, columnWidth - 24, 14);
+      });
+      const recapY = badgeY + 2 * rowHeight;
+      finalText("WHAT YOU LEARNED", 18, recapY, width - 36, 15, colors.green, true);
+      finalText("The liver is an organ made of hepatocyte cells. Hepatitis B infects them. Ongoing immune inflammation can scar the liver and harm its work. Vaccines train immunity to recognize and fight HBV.",
+        18, recapY + rowHeight, width - 36, 14);
+      drawFinalSparkles(width, height);
+    }
+
+    function renderFinalCertificate(width, height) {
+      finalPanel(5, 5, width - 10, height - 10, "#F2EFE9", "#55C8CC");
+      if (finalChallenge.view === "name") {
+        finalText("CREATE MY CERTIFICATE", 23, 24, width - 46, 20, colors.green, true);
+        finalText("ENTER YOUR NAME", 23, 62, width - 46, 18, colors.ink, true);
+        finalText("Type your name below (up to 36 characters), then select Generate Certificate.", 23, 92, width - 46, 14);
+        if (finalChallenge.message) finalText(finalChallenge.message, 23, 135, width - 46, 14, "#B24F3D");
+      } else {
+        finalText("LIVER DEFENDER CERTIFICATE", 23, 16, width - 46, 20, colors.green, true);
+        const leftWidth = width * .62;
+        let y = 48;
+        y += finalText("Proudly awarded to:", 23, y, leftWidth - 30, 14) + 2;
+        y += finalText(finalChallenge.name, 23, y, leftWidth - 30, 19, colors.green, true) + 4;
+        finalText("For completing the mission: liver, hepatitis B, the immune system, and vaccination.",
+          23, y, leftWidth - 30, 14);
+        const rightX = leftWidth + 18;
+        const rightWidth = width - rightX - 20;
+        let detailY = 48;
+        detailY += finalText(`FINAL SCORE: ${finalChallenge.score} / 6`, rightX, detailY, rightWidth, 14, colors.ink, true) + 3;
+        detailY += finalText(finalChallenge.date, rightX, detailY, rightWidth, 14) + 3;
+        detailY += finalText("BADGES", rightX, detailY, rightWidth, 14, colors.green, true) + 4;
+        phases.forEach((_, index) => drawBadgeMark(rightX + index * 24, detailY, state.badges.has(index)));
+        const liverX = width - 73;
+        const liverY = height - 42;
+        context.fillStyle = colors.ink;
+        context.fillRect(liverX, liverY + 6, 48, 21);
+        context.fillRect(liverX + 6, liverY, 35, 30);
+        context.fillStyle = "#B9564A";
+        context.fillRect(liverX + 4, liverY + 8, 39, 13);
+        context.fillRect(liverX + 9, liverY + 4, 27, 21);
+        context.fillStyle = "#E97865";
+        context.fillRect(liverX + 10, liverY + 7, 19, 4);
+      }
+    }
+
     function renderLabReport(width, height) {
-      renderPhaseCard(width, height, 5);
+      context.fillStyle = "#26374A";
+      context.fillRect(0, 0, width, height);
+      if (finalChallenge.view === "quiz") renderFinalQuiz(width, height);
+      else if (finalChallenge.view === "results") renderFinalResults(width, height);
+      else renderFinalCertificate(width, height);
     }
 
     function renderMissionComplete(width, height) {
@@ -5477,6 +5740,130 @@
       }
     }
 
+    function resetFinalChallenge() {
+      if (finalChallenge.frame) cancelAnimationFrame(finalChallenge.frame);
+      Object.assign(finalChallenge, {
+        view: "quiz", index: 0, score: 0, selected: -1, correct: false, focus: 0,
+        keyboardFocus: false, pointerStart: -1, message: "", name: "", date: "",
+        elapsed: 0, effectAt: -1000, frame: 0, lastFrame: 0
+      });
+      certificateNameEntry.value = "";
+      document.getElementById("certificate-name").textContent = "";
+      document.getElementById("certificate-score").textContent = "";
+      document.getElementById("certificate-date").textContent = "";
+      document.getElementById("certificate-badges").replaceChildren();
+    }
+
+    function selectFinalAnswer(index) {
+      if (state.screen !== "phase" || state.phase !== 5 || state.paused
+        || finalChallenge.view !== "quiz" || finalChallenge.correct
+        || index < 0 || index >= 4) return;
+      const question = finalQuestions[finalChallenge.index];
+      finalChallenge.focus = index;
+      finalChallenge.selected = index;
+      finalChallenge.correct = index === question.answer;
+      finalChallenge.message = finalChallenge.correct ? question.explanation : question.hint;
+      if (finalChallenge.correct) {
+        finalChallenge.score += 1;
+        finalChallenge.effectAt = finalChallenge.elapsed;
+      }
+      liveMessage.textContent = `${finalChallenge.correct ? "Correct!" : "Not quite. Hint:"} ${finalChallenge.message}`;
+      updateInterface();
+    }
+
+    function populateCertificate() {
+      document.getElementById("certificate-name").textContent = finalChallenge.name;
+      document.getElementById("certificate-score").textContent = `FINAL SCORE: ${finalChallenge.score} / 6`;
+      document.getElementById("certificate-date").textContent = `DATE: ${finalChallenge.date}`;
+      const badges = document.getElementById("certificate-badges");
+      badges.replaceChildren();
+      phases.forEach((phase, index) => {
+        if (!state.badges.has(index)) return;
+        const badge = document.createElement("div");
+        badge.className = "certificate-badge";
+        const mark = document.createElement("span");
+        mark.className = "certificate-badge-mark";
+        mark.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = phase.badge || phase.title;
+        badge.append(mark, label);
+        badges.append(badge);
+      });
+    }
+
+    function advanceFinalChallenge() {
+      if (finalChallenge.view === "quiz") {
+        if (!finalChallenge.correct) return;
+        if (finalChallenge.index === finalQuestions.length - 1) {
+          state.badges.add(5);
+          finalChallenge.view = "results";
+          finalChallenge.effectAt = finalChallenge.elapsed;
+          liveMessage.textContent = `Mission complete! Final score ${finalChallenge.score} out of 6.`;
+        } else {
+          finalChallenge.index += 1;
+          finalChallenge.selected = -1;
+          finalChallenge.correct = false;
+          finalChallenge.focus = 0;
+          finalChallenge.message = "";
+          liveMessage.textContent = `Question ${finalChallenge.index + 1} of 6. ${finalQuestions[finalChallenge.index].question}`;
+        }
+      } else if (finalChallenge.view === "results") {
+        finalChallenge.view = "name";
+        finalChallenge.message = "";
+        liveMessage.textContent = "Enter your name to create your certificate.";
+      } else if (finalChallenge.view === "name") {
+        const name = certificateNameEntry.value.trim();
+        if (!name) {
+          finalChallenge.message = "Please enter your name first.";
+          liveMessage.textContent = finalChallenge.message;
+          updateInterface();
+          certificateNameEntry.focus();
+          return;
+        }
+        finalChallenge.name = name;
+        finalChallenge.date = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" }).format(new Date());
+        populateCertificate();
+        finalChallenge.view = "certificate";
+        liveMessage.textContent = "Your certificate is ready to print.";
+      } else {
+        startGame();
+        return;
+      }
+      updateInterface();
+      if (finalChallenge.view === "name") certificateNameEntry.focus();
+      else if (finalChallenge.view === "quiz") canvas.focus();
+    }
+
+    function syncFinalAnimation() {
+      const active = state.screen === "phase" && state.phase === 5 && !state.paused
+        && !document.hidden && !zoomMotionQuery.matches
+        && finalChallenge.elapsed - finalChallenge.effectAt < 800;
+      if (!active) {
+        if (finalChallenge.frame) cancelAnimationFrame(finalChallenge.frame);
+        finalChallenge.frame = 0;
+        finalChallenge.lastFrame = 0;
+        return;
+      }
+      if (finalChallenge.frame) return;
+      function frame(now) {
+        finalChallenge.frame = 0;
+        if (state.screen !== "phase" || state.phase !== 5 || state.paused || document.hidden || zoomMotionQuery.matches) {
+          syncFinalAnimation();
+          return;
+        }
+        finalChallenge.elapsed += finalChallenge.lastFrame ? Math.min(50, now - finalChallenge.lastFrame) : 0;
+        finalChallenge.lastFrame = now;
+        draw();
+        syncFinalAnimation();
+      }
+      finalChallenge.frame = requestAnimationFrame(frame);
+    }
+
+    function finalAnswerLabel() {
+      const question = finalQuestions[finalChallenge.index];
+      return `Choice ${finalChallenge.focus + 1} of 4: ${question.choices[finalChallenge.focus]}.`;
+    }
+
     function updateInterface() {
       const inGame = state.screen !== "title";
       gameContainer.classList.toggle("phase-one-active", state.screen === "phase" && state.phase === 0);
@@ -5484,6 +5871,8 @@
       gameContainer.classList.toggle("phase-three-active", state.screen === "phase" && state.phase === 2);
       gameContainer.classList.toggle("phase-four-active", state.screen === "phase" && state.phase === 3);
       gameContainer.classList.toggle("phase-five-active", state.screen === "phase" && state.phase === 4);
+      const inFinalPhase = state.screen === "phase" && state.phase === 5;
+      gameContainer.classList.toggle("phase-six-active", inFinalPhase);
       const choosingCellDefenseAnswer = state.screen === "phase"
         && state.phase === 2
         && !state.paused
@@ -5516,6 +5905,9 @@
           || (clinicDay.view === "sort" && !clinicDay.answered && !clinicDay.sortComplete)
           || (clinicDay.view === "vaccine" && (!clinicDay.mixed || !clinicDay.rejected)));
       }
+      if (inFinalPhase && !state.paused) {
+        actionButton.disabled = finalChallenge.view === "quiz" && !finalChallenge.correct;
+      }
       actionNote.classList.toggle(
         "function-card",
         state.screen === "phase" && state.phase === 1 && !state.paused && hepatocyteBuild.lastPlaced !== null
@@ -5527,9 +5919,10 @@
       pauseButton.setAttribute("aria-pressed", String(state.paused));
       const earned = state.badges.size;
       const currentPhase = state.screen === "complete" ? phases.length : state.screen === "title" ? 1 : state.phase + 1;
-      const missionComplete = state.screen === "complete";
-      printCertificateButton.hidden = !missionComplete;
-      document.body.classList.toggle("certificate-ready", missionComplete);
+      const certificateReady = inFinalPhase && finalChallenge.view === "certificate";
+      printCertificateButton.hidden = !certificateReady || state.paused;
+      certificateNameEntry.hidden = !inFinalPhase || state.paused || finalChallenge.view !== "name";
+      document.body.classList.toggle("certificate-ready", certificateReady);
       phaseLabel.textContent = `PHASE ${currentPhase} OF 6`;
       badgeSummary.textContent = `BADGES ${earned} / 6`;
       badgeSummary.setAttribute("aria-label", `Badges ${earned} of 6`);
@@ -5577,9 +5970,10 @@
               ? clinicDay.effect === "mix" ? "Continue" : "Retry"
               : clinicDay.view === "vaccine" && clinicDay.mixed && clinicDay.rejected ? "Finish lab" : "Next";
       } else {
-        const phase = phases[state.phase];
-        actionNote.textContent = `${phase.clue} No penalties. Try again or open the glossary.`;
-        actionButton.textContent = "Complete phase";
+        actionNote.hidden = true;
+        actionButton.textContent = finalChallenge.view === "quiz" ? "Next question"
+          : finalChallenge.view === "results" ? "Create my certificate"
+            : finalChallenge.view === "name" ? "Generate certificate" : "Play again";
       }
       canvas.setAttribute("aria-label", state.screen === "title"
         ? "Liver Defenders title screen"
@@ -5595,12 +5989,15 @@
                     ? tissueSamples[tissueDetective.slide].clue : "Inspect all slides, then order a possible timeline.")} Use arrows to move, Enter or Space to select or drop.`
                   : state.phase === 4
                     ? `Phase 5, Clinic Day. ${clinicDay.dialogue || clinicDay.feedback} In the clinic use WASD to move and E to interact. In challenges use arrows and Enter to select and drop.`
-                  : `Phase ${state.phase + 1}: ${phases[state.phase].title}`);
+                  : finalChallenge.view === "quiz"
+                    ? `Phase 6. Question ${finalChallenge.index + 1} of 6. ${finalQuestions[finalChallenge.index].question} ${finalQuestions[finalChallenge.index].choices.map((choice, index) => `Choice ${index + 1}: ${choice}.`).join(" ")} Use arrow keys to choose and Enter or Space to answer. ${finalChallenge.message}`
+                    : `Phase 6: ${finalChallenge.view}.`);
       sizeControlLabels();
       draw();
       syncZoomAnimation();
       syncHepatocyteAnimation();
       syncClinicAnimation();
+      syncFinalAnimation();
     }
 
     function startGame() {
@@ -5612,6 +6009,7 @@
       beginCellDefense();
       resetTissueDetective();
       resetClinicDay();
+      resetFinalChallenge();
       hepatocyteBuild.placed.clear();
       hepatocyteBuild.draggingItem = null;
       hepatocyteBuild.pointer = null;
@@ -5682,15 +6080,7 @@
         advanceClinicDay();
         return;
       }
-      state.badges.add(state.phase);
-      if (state.phase === phases.length - 1) {
-        state.screen = "complete";
-        liveMessage.textContent = "Mission complete. You earned all six phase badges.";
-      } else {
-        state.phase += 1;
-        liveMessage.textContent = `Badge earned. Phase ${state.phase + 1}: ${phases[state.phase].title}.`;
-      }
-      updateInterface();
+      if (state.phase === 5) advanceFinalChallenge();
     }
 
     function togglePause() {
@@ -5783,7 +6173,15 @@
     });
     pauseButton.addEventListener("click", togglePause);
     fullscreenButton.addEventListener("click", toggleFullscreen);
-    printCertificateButton.addEventListener("click", () => window.print());
+    printCertificateButton.addEventListener("click", () => {
+      if (state.screen === "phase" && state.phase === 5 && finalChallenge.view === "certificate" && !state.paused) window.print();
+    });
+    certificateNameEntry.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        advancePhase();
+      }
+    });
     document.getElementById("glossary-button").addEventListener("click", () => {
       glossaryDialog.showModal();
       document.getElementById("close-glossary").focus();
@@ -5923,6 +6321,46 @@
       clinicDay.keys.clear();
       draw();
     });
+    canvas.addEventListener("pointerdown", event => {
+      if (state.screen !== "phase" || state.phase !== 5 || state.paused || finalChallenge.view !== "quiz") return;
+      const point = screenToGame(event.clientX, event.clientY);
+      finalChallenge.pointerStart = finalQuizLayout(PHASE_WIDTH, PHASE_HEIGHT).answers.findIndex(rect => pointInRect(point, rect));
+      if (finalChallenge.pointerStart >= 0) {
+        finalChallenge.focus = finalChallenge.pointerStart;
+        canvas.focus();
+        draw();
+      }
+    });
+    canvas.addEventListener("pointerup", event => {
+      if (state.screen !== "phase" || state.phase !== 5 || state.paused || finalChallenge.view !== "quiz") return;
+      const index = finalQuizLayout(PHASE_WIDTH, PHASE_HEIGHT).answers.findIndex(rect => pointInRect(screenToGame(event.clientX, event.clientY), rect));
+      if (index >= 0 && index === finalChallenge.pointerStart) selectFinalAnswer(index);
+      finalChallenge.pointerStart = -1;
+    });
+    canvas.addEventListener("pointercancel", () => { finalChallenge.pointerStart = -1; });
+    canvas.addEventListener("keydown", event => {
+      if (state.screen !== "phase" || state.phase !== 5 || state.paused || finalChallenge.view !== "quiz") return;
+      const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 };
+      if (Object.hasOwn(moves, event.key)) {
+        event.preventDefault();
+        finalChallenge.focus = (finalChallenge.focus + moves[event.key] + 4) % 4;
+        liveMessage.textContent = finalAnswerLabel();
+        draw();
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        selectFinalAnswer(finalChallenge.focus);
+      }
+    });
+    canvas.addEventListener("focus", () => {
+      if (state.screen !== "phase" || state.phase !== 5 || finalChallenge.view !== "quiz") return;
+      finalChallenge.keyboardFocus = true;
+      liveMessage.textContent = finalAnswerLabel();
+      draw();
+    });
+    canvas.addEventListener("blur", () => {
+      finalChallenge.keyboardFocus = false;
+      draw();
+    });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         clinicDay.pointerStart = null;
@@ -5931,6 +6369,7 @@
       if (!document.hidden) draw();
       syncZoomAnimation();
       syncClinicAnimation();
+      syncFinalAnimation();
     });
     document.addEventListener("visibilitychange", syncHepatocyteAnimation);
     if (zoomMotionQuery.addEventListener) {
@@ -5961,6 +6400,7 @@
     });
     if (zoomMotionQuery.addEventListener) {
       zoomMotionQuery.addEventListener("change", syncHepatocyteAnimation);
+      zoomMotionQuery.addEventListener("change", syncFinalAnimation);
     }
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
