@@ -1014,16 +1014,6 @@
           <rect x="54" y="64" width="92" height="52" rx="8" fill="#F4EFE2"/>
           <rect x="154" y="64" width="92" height="52" rx="8" fill="#F4EFE2"/>
         </pattern>
-        <pattern id="keyboard-keycaps" width="28" height="21" patternUnits="userSpaceOnUse">
-          <rect x="5" y="5" width="20" height="14" rx="2" fill="#30231F"/>
-          <rect x="3" y="2" width="20" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-          <path d="M6 5 H18 M6 13 H19" fill="none" stroke="#FFF8E8" stroke-width="2"/>
-        </pattern>
-        <pattern id="keyboard-function-keys" width="27" height="18" patternUnits="userSpaceOnUse">
-          <rect x="6" y="4" width="19" height="10" rx="2" fill="#30231F"/>
-          <rect x="4" y="2" width="19" height="10" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-          <path d="M7 5 H18 M7 10 H19" fill="none" stroke="#FFF8E8" stroke-width="1.5"/>
-        </pattern>
         <pattern id="screen-scanlines" width="2" height="5" patternUnits="userSpaceOnUse">
           <path d="M0 1.5 H2" fill="none" stroke="#141815" stroke-width="1"/>
         </pattern>
@@ -1356,6 +1346,7 @@
           <path d="M450 128 H1475 C1517 128 1551 153 1551 184 V815 C1551 839 1531 857 1507 857 H430 C406 857 387 839 387 815 V184 C387 153 415 128 450 128 Z" fill="#4D3932"/>
           <path d="M450 128 H1475 C1517 128 1551 153 1551 184 V815 C1551 839 1531 857 1507 857 H418 C394 857 374 839 374 815 V184 C374 153 408 128 450 128 Z" fill="none" stroke="#4D3932" stroke-width="4"/>
         </g>
+        <g id="keyboard-layer"></g>
         <g id="monitor-casing">
           <path d="M444 145 H1476 Q1520 145 1520 189 V816 Q1520 860 1476 860 H444 Q400 860 400 816 V189 Q400 145 444 145 Z" fill="#30231F" opacity=".42" transform="translate(4 4)"/>
           <path d="M444 145 H1476 Q1520 145 1520 189 V816 Q1520 860 1476 860 H444 Q400 860 400 816 V189 Q400 145 444 145 Z" fill="#4D3932" stroke="#30231F" stroke-width="4"/>
@@ -1612,136 +1603,6 @@
           <circle id="power-light" cx="1482" cy="815" r="12" fill="#C77D64" stroke="#4D3932" stroke-width="3"/>
           <circle cx="1478" cy="811" r="4" fill="#F2EFE9"/>
         </g>
-        <g id="keyboard-cable" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="1450" cy="856" r="6" fill="#30231F" stroke="#C49A5A" stroke-width="3"/>
-          <path d="M1450 856 C1453 866 1421 866 1388 866" stroke="#30231F" stroke-width="10"/>
-          <path d="M1450 856 C1452 864 1422 864 1388 866" stroke="#C49A5A" stroke-width="3"/>
-        </g>
-        <g id="monitor-keyboard" shape-rendering="crispEdges" transform="translate(0 12)">
-          <path d="M534 864 H1386 Q1400 864 1400 878 V987 Q1400 1001 1386 1001 H534 Q520 1001 520 987 V878 Q520 864 534 864 Z"
-            fill="#30231F" opacity=".34" transform="translate(6 7)"/>
-          <path d="M534 854 H1386 Q1400 854 1400 868 V985 Q1400 999 1386 999 H534 Q520 999 520 985 V868 Q520 854 534 854 Z"
-            fill="#4D3932" stroke="#30231F" stroke-width="4"/>
-          <path d="M548 862 H1372 Q1384 862 1384 874 V972 H536 V874 Q536 862 548 862 Z"
-            fill="#6B5148" stroke="#30231F" stroke-width="3"/>
-          <path d="M556 867 H1364 V973 H556 Z" fill="#B9AE92" stroke="#C49A5A" stroke-width="2"/>
-          <path d="M562 868 H1358" fill="none" stroke="#D8CFB8" stroke-width="2"/>
-          <g id="keyboard-function-row">
-            <rect x="565" y="869" width="108" height="18" fill="url(#keyboard-function-keys)"/>
-            <rect x="690" y="869" width="108" height="18" fill="url(#keyboard-function-keys)"/>
-            <rect x="815" y="869" width="108" height="18" fill="url(#keyboard-function-keys)"/>
-            <rect x="940" y="869" width="108" height="18" fill="url(#keyboard-function-keys)"/>
-            <rect x="1097" y="869" width="81" height="18" fill="url(#keyboard-function-keys)"/>
-            <rect x="1200" y="869" width="135" height="18" rx="4" fill="#30231F"/>
-            <rect x="1202" y="870" width="131" height="14" rx="3" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M1208 873 H1327" stroke="#6F9992" stroke-width="2"/>
-          </g>
-          <g id="keyboard-alpha-rows">
-            <rect x="565" y="889" width="448" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1013" y="889" width="56" height="21" fill="#30231F"/>
-            <rect x="1017" y="894" width="48" height="14" rx="2" fill="#30231F"/>
-            <rect x="1017" y="891" width="48" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M1020 894 H1062 M1020 901 H1061" stroke="#FFF8E8" stroke-width="2"/>
-            <rect x="565" y="910" width="38" height="21" fill="#30231F"/>
-            <rect x="571" y="916" width="30" height="14" rx="2" fill="#30231F"/>
-            <rect x="569" y="913" width="30" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M572 916 H594" stroke="#FFF8E8" stroke-width="2"/>
-            <rect x="603" y="910" width="420" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1023" y="910" width="52" height="21" fill="#30231F"/>
-            <rect x="1029" y="916" width="40" height="14" rx="2" fill="#30231F"/>
-            <rect x="1027" y="913" width="44" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M1030 916 H1066" stroke="#FFF8E8" stroke-width="2"/>
-            <rect x="565" y="931" width="56" height="21" fill="#30231F"/>
-            <rect x="573" y="937" width="40" height="14" rx="2" fill="#30231F"/>
-            <rect x="571" y="934" width="44" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M574 937 H612" stroke="#FFF8E8" stroke-width="2"/>
-            <rect x="621" y="931" width="364" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="985" y="931" width="90" height="21" fill="#30231F"/>
-            <rect x="992" y="937" width="76" height="14" rx="2" fill="#30231F"/>
-            <rect x="990" y="934" width="80" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M993 937 H1067" stroke="#FFF8E8" stroke-width="2"/>
-          </g>
-          <g id="keyboard-bottom-row">
-            <rect x="565" y="952" width="24" height="21" fill="#30231F"/>
-            <rect x="568" y="955" width="18" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <rect x="591" y="952" width="24" height="21" fill="#30231F"/>
-            <rect x="594" y="955" width="18" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <rect x="617" y="952" width="24" height="21" fill="#30231F"/>
-            <rect x="620" y="955" width="18" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M571 958 H583 M597 958 H609 M623 958 H635" stroke="#FFF8E8" stroke-width="2"/>
-            <rect x="643" y="952" width="196" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="847" y="957" width="124" height="14" rx="2" fill="#30231F"/>
-            <rect x="845" y="954" width="128" height="13" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M849 957 H969 M850 963 H968" stroke="#FFF8E8" stroke-width="2"/>
-            <rect x="979" y="952" width="84" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1065" y="952" width="24" height="21" fill="#30231F"/>
-            <rect x="1068" y="955" width="18" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M1071 958 H1083" stroke="#FFF8E8" stroke-width="2"/>
-          </g>
-          <g id="keyboard-navigation">
-            <rect x="1097" y="889" width="81" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1097" y="910" width="81" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1097" y="931" width="81" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1125" y="952" width="28" height="21" fill="url(#keyboard-keycaps)"/>
-            <path d="M1113 935 V937 H1117 V941 H1113 V943 L1107 939 Z
-              M1138 933 L1144 939 H1140 V943 H1136 V939 H1132 Z
-              M1161 935 V937 H1157 V941 H1161 V943 L1167 939 Z" fill="#30231F"/>
-            <path d="M1136 958 H1140 V962 H1144 L1138 968 L1132 962 H1136 Z" fill="#30231F"/>
-          </g>
-          <g id="keyboard-number-pad">
-            <rect x="1200" y="889" width="112" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1200" y="910" width="112" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1200" y="931" width="112" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1200" y="952" width="112" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1200" y="952" width="56" height="21" fill="#30231F"/>
-            <rect x="1204" y="955" width="48" height="14" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M1207 958 H1249" stroke="#FFF8E8" stroke-width="2"/>
-            <rect x="1328" y="889" width="28" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1328" y="910" width="28" height="21" fill="url(#keyboard-keycaps)"/>
-            <rect x="1328" y="931" width="28" height="42" fill="#30231F"/>
-            <rect x="1331" y="934" width="22" height="36" rx="2" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
-            <path d="M1334 937 H1350" stroke="#FFF8E8" stroke-width="2"/>
-          </g>
-          <g id="keyboard-legends" fill="#30231F" font-family="Space Mono,monospace" font-size="7" font-weight="700" text-anchor="middle">
-            <text x="578.5" y="881">F1</text><text x="605.5" y="881">F2</text><text x="632.5" y="881">F3</text><text x="659.5" y="881">F4</text>
-            <text x="703.5" y="881">F5</text><text x="730.5" y="881">F6</text><text x="757.5" y="881">F7</text><text x="784.5" y="881">F8</text>
-            <text x="828.5" y="881">F9</text><text x="855.5" y="881">F10</text><text x="882.5" y="881">F11</text><text x="909.5" y="881">F12</text>
-            <text x="953.5" y="881">ESC</text><text x="980.5" y="881">INS</text><text x="1007.5" y="881">DEL</text><text x="1034.5" y="881">HOME</text>
-            <text x="578" y="902">1</text><text x="606" y="902">2</text><text x="634" y="902">3</text><text x="662" y="902">4</text>
-            <text x="690" y="902">5</text><text x="718" y="902">6</text><text x="746" y="902">7</text><text x="774" y="902">8</text>
-            <text x="802" y="902">9</text><text x="830" y="902">0</text><text x="858" y="902">-</text><text x="886" y="902">=</text>
-            <text x="914" y="902">[</text><text x="942" y="902">]</text><text x="970" y="902">;</text><text x="998" y="902">'</text>
-            <text x="617" y="923">Q</text><text x="645" y="923">W</text><text x="673" y="923">E</text><text x="701" y="923">R</text>
-            <text x="729" y="923">T</text><text x="757" y="923">Y</text><text x="785" y="923">U</text><text x="813" y="923">I</text>
-            <text x="841" y="923">O</text><text x="869" y="923">P</text><text x="897" y="923">[</text><text x="925" y="923">]</text>
-            <text x="953" y="923">\</text><text x="981" y="923">/</text><text x="1009" y="923">?</text>
-            <text x="1042" y="902">BKSP</text>
-            <text x="584" y="923">TAB</text><text x="1049" y="923">ENTER</text>
-            <text x="635" y="944">A</text><text x="663" y="944">S</text><text x="691" y="944">D</text><text x="719" y="944">F</text>
-            <text x="747" y="944">G</text><text x="775" y="944">H</text><text x="803" y="944">J</text><text x="831" y="944">K</text>
-            <text x="859" y="944">L</text><text x="887" y="944">;</text><text x="915" y="944">'</text><text x="943" y="944">,</text><text x="971" y="944">.</text>
-            <text x="594" y="944">CAPS</text><text x="1031" y="944">SHIFT</text>
-            <text x="657" y="965">Z</text><text x="685" y="965">X</text><text x="713" y="965">C</text><text x="741" y="965">V</text>
-            <text x="769" y="965">B</text><text x="797" y="965">N</text><text x="825" y="965">M</text>
-            <text x="993" y="965">,</text><text x="1021" y="965">.</text><text x="1049" y="965">/</text>
-            <text x="1110" y="902">INS</text><text x="1137" y="902">HOME</text><text x="1164" y="902">PGUP</text>
-            <text x="1110" y="923">DEL</text><text x="1137" y="923">END</text><text x="1164" y="923">PGDN</text>
-            <text x="1214" y="902">7</text><text x="1242" y="902">8</text><text x="1270" y="902">9</text><text x="1298" y="902">/</text>
-            <text x="1214" y="923">4</text><text x="1242" y="923">5</text><text x="1270" y="923">6</text><text x="1298" y="923">*</text>
-            <text x="1214" y="944">1</text><text x="1242" y="944">2</text><text x="1270" y="944">3</text><text x="1298" y="944">-</text>
-            <text x="1228" y="965">0</text><text x="1270" y="965">.</text><text x="1298" y="965">00</text>
-            <text x="1342" y="902">NUM</text><text x="1342" y="923">LOCK</text><text x="1342" y="944">ENTER</text>
-          </g>
-          <g id="keyboard-modifier-legends" fill="#30231F" font-family="Space Mono,monospace" font-size="5.5" font-weight="700" text-anchor="middle">
-            <text x="578" y="963">CTRL</text><text x="604" y="963">WIN</text><text x="630" y="963">ALT</text>
-            <text x="1077" y="963">ALT</text>
-          </g>
-          <path d="M538 976 H1382 V986 Q1382 991 1374 991 H546 Q538 991 538 986 Z"
-            fill="#5D453D" stroke="#30231F" stroke-width="3"/>
-          <path d="M548 979 H1372" fill="none" stroke="#C49A5A" stroke-width="2"/>
-          <circle cx="548" cy="984" r="3" fill="#91A18A"/>
-          <circle cx="1372" cy="984" r="3" fill="#91A18A"/>
-        </g>
       </g>
     </svg>
     <dialog id="glossary-dialog" aria-labelledby="glossary-title">
@@ -1985,6 +1846,93 @@
       elapsed: 0, effectAt: -1000, frame: 0, lastFrame: 0
     };
     const gameContainer = document.getElementById("game-container");
+    function drawKeyboard(x, y, width) {
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const casePadding = 12;
+      const keyGap = 2;
+      const unitSize = (width - 2 * casePadding) / 15;
+      const keyHeight = unitSize * 0.68;
+      const rowGap = keyGap;
+      const regularKeys = count => Array.from({ length: count }, () => ({ units: 1 }));
+      const rows = [
+        [...regularKeys(13), { label: "Bksp", units: 2 }],
+        [{ label: "Tab", units: 1.5 }, ...regularKeys(12), { units: 1.5 }],
+        [{ label: "Caps", units: 1.75 }, ...regularKeys(11), { label: "Enter", units: 2.25 }],
+        [{ label: "Shift", units: 2.25 }, ...regularKeys(10), { label: "Shift", units: 2.75 }],
+        [
+          { label: "Ctrl", units: 1.25 }, { units: 1.25 }, { label: "Alt", units: 1.25 },
+          { units: 6.25 }, { label: "Alt", units: 1.25 }, { units: 1.25 },
+          { units: 1.25 }, { label: "Ctrl", units: 1.25 }
+        ]
+      ];
+
+      rows.forEach((row, index) => {
+        const totalUnits = row.reduce((total, key) => total + key.units, 0);
+        if (totalUnits !== 15) {
+          throw new Error(`Keyboard row ${index + 1} must total 15 units; got ${totalUnits}.`);
+        }
+      });
+
+      const layer = document.getElementById("keyboard-layer");
+      const definitions = document.querySelector("#lab-scene defs");
+      if (!layer || !definitions) throw new Error("Keyboard SVG layer or definitions are missing.");
+      const createSvg = (tagName, attributes) => {
+        const element = document.createElementNS(svgNamespace, tagName);
+        Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, String(value)));
+        return element;
+      };
+      const keyboard = createSvg("g", { id: "monitor-keyboard" });
+      const caseHeight = 2 * casePadding + rows.length * keyHeight + (rows.length - 1) * rowGap + 2;
+      const caseRadius = 10;
+      const clipId = "keyboard-case-clip";
+      const caseClip = createSvg("clipPath", { id: clipId, clipPathUnits: "userSpaceOnUse" });
+      caseClip.appendChild(createSvg("rect", {
+        x, y, width, height: caseHeight, rx: caseRadius
+      }));
+      definitions.appendChild(caseClip);
+
+      keyboard.appendChild(createSvg("rect", {
+        x, y, width, height: caseHeight, rx: caseRadius,
+        fill: "#8C7F66", stroke: "#141815", "stroke-width": 2
+      }));
+      keyboard.appendChild(createSvg("rect", {
+        x: x + 2, y: y + caseHeight - 10, width: width - 4, height: 7,
+        fill: "#73664F", "clip-path": `url(#${clipId})`
+      }));
+
+      rows.forEach((row, rowIndex) => {
+        let currentX = x + casePadding;
+        const keyY = y + casePadding + 2 + rowIndex * (keyHeight + rowGap);
+        const keyFaceHeight = keyHeight - 2;
+        row.forEach(key => {
+          const allocatedWidth = unitSize * key.units;
+          const keyX = currentX + keyGap;
+          const keyWidth = allocatedWidth - 2 * keyGap;
+          keyboard.appendChild(createSvg("rect", {
+            x: keyX, y: keyY, width: keyWidth, height: keyFaceHeight, rx: 3,
+            fill: "#E9E1CC", stroke: "#141815", "stroke-width": 2
+          }));
+          keyboard.appendChild(createSvg("rect", {
+            x: keyX + 4, y: keyY + keyFaceHeight - 7, width: keyWidth - 8, height: 4, rx: 1,
+            fill: "#CFC6AE"
+          }));
+          if (key.label) {
+            const label = createSvg("text", {
+              x: keyX + keyWidth / 2, y: keyY + (keyFaceHeight - 4) / 2,
+              fill: "#141815", "font-family": "Space Mono, monospace",
+              "font-size": Math.min(12, keyWidth * 0.16), "font-weight": 700,
+              "text-anchor": "middle", "dominant-baseline": "middle"
+            });
+            label.textContent = key.label;
+            keyboard.appendChild(label);
+          }
+          currentX += allocatedWidth;
+        });
+      });
+
+      layer.appendChild(keyboard);
+    }
+    drawKeyboard(540, 858, 840);
     const canvas = document.getElementById("game-canvas");
     const context = canvas.getContext("2d");
     const gameLayout = document.getElementById("game-layout");
