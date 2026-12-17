@@ -2313,12 +2313,12 @@
     ];
     const zoomSystemFact = "The liver is an organ in the digestive system. It filters blood, makes bile and stores energy.";
     const zoomTissueFact = "Thousands of hepatocytes form liver tissue. Cells group into tissues.";
-    const recapLabels = ["Cell", "Tissue", "Organ", "System"];
+    const recapLabels = ["Tissue", "System", "Cell", "Organ"];
     const recapTargets = [
-      { label: "One hepatocyte", answer: "Cell" },
-      { label: "Liver tissue", answer: "Tissue" },
       { label: "The liver", answer: "Organ" },
-      { label: "Digestive system", answer: "System" }
+      { label: "One hepatocyte", answer: "Cell" },
+      { label: "Digestive system", answer: "System" },
+      { label: "Liver tissue", answer: "Tissue" }
     ];
     const zoomMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let zoomAnimationFrame = 0;
@@ -3101,33 +3101,17 @@
       y += drawRecapInstructionText(
         "Drag each item into the matching category.",
         card.x + inset, y, textWidth, bodySize, "#F1C15D", "IBM Plex Sans", 600
-      ) + 6;
-
-      const availableGridHeight = card.y + card.height - 10 - y;
-      if (availableGridHeight < 22) return;
-      const gridY = y;
-      const columnGap = 4;
-      const cellWidth = (textWidth - columnGap * 3) / 4;
-      const rowHeight = Math.min(28, availableGridHeight);
-      const accents = ["#55C8CC", "#CFABD9", "#F28C85", "#E0A030"];
-      recapTargets.forEach((_, index) => {
-        const x = card.x + inset + index * (cellWidth + columnGap);
-        context.fillStyle = accents[index];
-        context.fillRect(x, gridY, cellWidth, rowHeight);
-        context.fillStyle = "#F7EBCF";
-        context.fillRect(x + 2, gridY + 2, cellWidth - 4, rowHeight - 4);
-        drawRecapThumbnail(index, x + cellWidth / 2, gridY + rowHeight / 2, Math.min(20, rowHeight - 6));
-      });
+      );
     }
 
-    function drawHepatocyteScale(width, height, renderedStep = zoomPhase.step) {
-      drawZoomHeader(width, height, null, "", renderedStep);
+    function drawHepatocyteScale(width, height) {
+      drawZoomHeader(width, height, null, "", null);
       const layout = zoomTaskLayout(width, height);
       const main = layout.main;
       drawRecapInstructions(main);
       recapTargets.forEach((target, index) => {
         const box = recapTargetBounds(width, height, index);
-        const matched = zoomPhase.assignments.has(target.answer);
+        const matched = zoomPhase.assignments.get(target.answer) === index;
         pixelZoomPanel(box.x, box.y, box.width, box.height, colors.paper, "#55C8CC");
         context.beginPath();
         context.rect(box.x + 6, box.y + 6, box.width - 12, box.height - 12);
@@ -3149,8 +3133,10 @@
         const chipY = box.y + (box.height - chipHeight) / 2;
         pixelZoomPanel(chipX, chipY, chipWidth, chipHeight,
           matched ? colors.green : "#26374A", matched ? "#E0A030" : "#55C8CC");
-        drawZoomText(target.answer.toUpperCase(), chipX + chipWidth / 2, chipY + 7, chipWidth - 8,
-          14, colors.paper, "Pixelify Sans", 700, "center");
+        if (matched) {
+          drawZoomText(target.answer.toUpperCase(), chipX + chipWidth / 2, chipY + 7, chipWidth - 8,
+            14, colors.paper, "Pixelify Sans", 700, "center");
+        }
       });
       recapLabels.forEach((label, index) => {
         if (zoomPhase.assignments.has(label)) return;
@@ -3181,7 +3167,7 @@
       else if (step === 1) drawDigestiveSystemScale(width, height, step);
       else if (step === 2) drawLiverScale(width, height, now, step);
       else if (step === 3) drawLiverTissueScale(width, height, step);
-      else drawHepatocyteScale(width, height, step);
+      else drawHepatocyteScale(width, height);
     }
 
     function renderZoomIn(width, height) {
