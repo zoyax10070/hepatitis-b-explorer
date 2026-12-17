@@ -1900,6 +1900,26 @@
       { label: "INFLAMED", clue: "Inflammation is swelling from the body's response. Hepatitis B can cause it." },
       { label: "SCARRED", clue: "Cirrhosis means scar tissue replaces working liver tissue." }
     ];
+    const tissueNoteDetails = [
+      {
+        title: "HEALTHY TISSUE", stamp: "ORDERED CELLS", shortStamp: "ORDERED",
+        accent: "#75DAD2", pale: "#D7F2E9", detail: "#F1C15D",
+        observation: "Cells form neat rows.",
+        meaning: "The liver can repair and regrow some tissue."
+      },
+      {
+        title: "INFLAMED TISSUE", stamp: "IMMUNE RESPONSE", shortStamp: "RESPONSE",
+        accent: "#F28C85", pale: "#F7D6CC", detail: "#CFABD9",
+        observation: "Inflammation is swelling from the body's response.",
+        meaning: "Hepatitis B can cause it."
+      },
+      {
+        title: "SCARRED TISSUE", stamp: "CIRRHOSIS", shortStamp: "SCARRING",
+        accent: "#CFABD9", pale: "#E7DDF0", detail: "#F1C15D",
+        observation: "Cirrhosis means scar tissue replaces working liver tissue.",
+        meaning: "Ongoing inflammation can contribute to scarring, but it does not happen to everyone."
+      }
+    ];
     const tissueDetective = {
       view: "slides", slide: 0, inspected: new Set(), zoomed: false,
       placed: new Set(), selected: null, pointerStart: null, pointer: null,
@@ -4597,6 +4617,154 @@
       }
     }
 
+    function tissueNoteSectionHeight(text, width) {
+      const unit = 1 / gameScale;
+      const padding = 5 * unit;
+      const labelHeight = Math.max(11, 14 / gameScale) * 1.2;
+      const bodySize = explanationTextSize(15);
+      const bodyFont = `400 ${bodySize}px "${EXPLANATION_FONT}"`;
+      const lines = wrapText(text, width - padding * 2 - 5 * unit, bodyFont);
+      return padding * 2 + labelHeight + 3 * unit + lines.length * bodySize * 1.2;
+    }
+
+    function drawTissueNoteSection(x, y, width, label, text, theme) {
+      const unit = 1 / gameScale;
+      const padding = 5 * unit;
+      const height = tissueNoteSectionHeight(text, width);
+      context.fillStyle = "#26374A";
+      context.fillRect(x + 3 * unit, y + 3 * unit, width, height);
+      context.fillStyle = theme.pale;
+      context.fillRect(x, y, width, height);
+      context.strokeStyle = "#26374A";
+      context.lineWidth = 2 * unit;
+      context.strokeRect(x, y, width, height);
+      context.fillStyle = theme.accent;
+      context.fillRect(x, y, 6 * unit, height);
+      const labelHeight = tissueDetectiveText(label, x + padding + 3 * unit, y + padding,
+        width - padding * 2 - 3 * unit, 11, "#26374A", "Space Mono");
+      tissueDetectiveText(text, x + padding + 3 * unit, y + padding + labelHeight + 3 * unit,
+        width - padding * 2 - 3 * unit, 15, "#26374A", EXPLANATION_FONT);
+      return height;
+    }
+
+    function drawTissueNoteIcon(rect, sample, theme) {
+      pixelZoomPanel(rect.x, rect.y, rect.width, rect.height, "#F5E9CE", theme.accent);
+      drawTissuePattern({
+        x: rect.x + 7, y: rect.y + 7,
+        width: rect.width - 14, height: rect.height - 14
+      }, sample, true);
+      context.fillStyle = theme.detail;
+      context.fillRect(rect.x + rect.width - 12, rect.y + 7, 5, 5);
+      context.strokeStyle = "#26374A";
+      context.lineWidth = 2;
+      context.strokeRect(rect.x + 6, rect.y + 6, rect.width - 12, rect.height - 12);
+    }
+
+    function drawTissueNoteCard(card, sample, inspected, zoomed, compact) {
+      const unit = 1 / gameScale;
+      const note = tissueNoteDetails[sample];
+      const innerX = card.x + 6;
+      const innerY = card.y + 6;
+      const innerWidth = card.width - 12;
+      const innerHeight = card.height - 12;
+      const ultraCompact = compact && gameScale <= .45;
+      const dense = !compact && gameScale < .6;
+      const padding = (ultraCompact ? 4 : compact ? 7 : dense ? 5 : 6) * unit;
+      const headerHeight = Math.min(innerHeight * (ultraCompact ? .14 : compact ? .26 : dense ? .12 : .16),
+        (ultraCompact ? 22 : compact ? 30 : dense ? 24 : 32) * unit);
+      const footerHeight = zoomed && !compact && !dense ? 42 * unit : 0;
+      pixelZoomPanel(card.x, card.y, card.width, card.height, "#F5E9CE", note.accent);
+
+      context.fillStyle = note.accent;
+      context.fillRect(innerX, innerY, innerWidth, headerHeight);
+      context.fillStyle = note.detail;
+      context.fillRect(innerX, innerY + headerHeight - 4 * unit, innerWidth, 4 * unit);
+      tissueDetectiveText(ultraCompact ? note.title : compact ? "MICROSCOPE" : "MICROSCOPE NOTES",
+        innerX + padding, innerY + 5 * unit, innerWidth - padding * 2 - 105 * unit,
+        ultraCompact ? 14 : compact ? 13 : 16, "#26374A", "Pixelify Sans");
+      const badgeWidth = Math.min(98 * unit, innerWidth * .28);
+      const badgeX = innerX + innerWidth - padding - badgeWidth;
+      const badgeY = innerY + (ultraCompact ? 3 : 7) * unit;
+      const badgeHeight = (ultraCompact ? 16 : 23) * unit;
+      context.fillStyle = "#F5E9CE";
+      context.fillRect(badgeX, badgeY, badgeWidth, badgeHeight);
+      context.strokeStyle = "#26374A";
+      context.lineWidth = 2 * unit;
+      context.strokeRect(badgeX, badgeY, badgeWidth, badgeHeight);
+      tissueDetectiveText(compact ? `0${sample + 1}/3` : `SAMPLE 0${sample + 1}`,
+        badgeX + badgeWidth / 2, badgeY + 3 * unit,
+        badgeWidth - 8 * unit, ultraCompact ? 8 : 10, "#26374A", "Space Mono", "center");
+
+      const summaryY = innerY + headerHeight + (ultraCompact ? 0 : padding);
+      let iconSide = 0;
+      if (!ultraCompact) {
+        iconSide = Math.min((compact ? 28 : dense ? 30 : 42) * unit,
+          innerWidth * .2, innerHeight * .18);
+        const iconRect = { x: innerX + padding, y: summaryY, width: iconSide, height: iconSide };
+        drawTissueNoteIcon(iconRect, sample, note);
+        const titleX = iconRect.x + iconSide + padding;
+        const titleWidth = innerX + innerWidth - padding - titleX;
+        tissueDetectiveText(note.title, titleX, summaryY + 2 * unit, titleWidth,
+          compact ? 15 : 19, "#26374A", "Pixelify Sans");
+        const stamp = compact ? note.shortStamp : note.stamp;
+        const stampWidth = Math.min(Math.max(100 * unit, titleWidth * .5), titleWidth);
+        context.fillStyle = note.pale;
+        context.fillRect(titleX, summaryY + (compact ? 20 : 24) * unit, stampWidth, 18 * unit);
+        context.fillStyle = note.accent;
+        context.fillRect(titleX, summaryY + (compact ? 20 : 24) * unit, 5 * unit, 18 * unit);
+        tissueDetectiveText(stamp, titleX + 9 * unit, summaryY + (compact ? 21 : 25) * unit,
+          stampWidth - 12 * unit, 10, "#26374A", "Space Mono");
+      }
+
+      const sectionX = innerX + padding;
+      const sectionWidth = innerWidth - padding * 2;
+      const sectionGap = 6 * unit;
+      let sectionY = ultraCompact ? summaryY + padding
+        : summaryY + Math.max(iconSide, (compact ? 38 : dense ? 34 : 44) * unit) + padding;
+      const footerY = innerY + innerHeight - footerHeight - padding;
+      const availableHeight = footerY - sectionY;
+      if (!inspected) {
+        drawTissueNoteSection(sectionX, sectionY, sectionWidth, "NEXT STEP",
+          "Select the sample to reveal its clue.", note);
+      } else if (compact) {
+        const finding = `${note.observation} ${note.meaning}`;
+        const findingHeight = tissueNoteSectionHeight(finding, sectionWidth);
+        drawTissueNoteSection(sectionX, sectionY, sectionWidth,
+          findingHeight <= availableHeight ? "MICROSCOPE FINDING" : "MICROSCOPE CLUE",
+          findingHeight <= availableHeight ? finding : tissueSamples[sample].clue, note);
+      } else {
+        const firstHeight = tissueNoteSectionHeight(note.observation, sectionWidth);
+        const secondHeight = tissueNoteSectionHeight(note.meaning, sectionWidth);
+        if (firstHeight + sectionGap + secondHeight <= availableHeight) {
+          drawTissueNoteSection(sectionX, sectionY, sectionWidth, "OBSERVATION",
+            note.observation, note);
+          sectionY += firstHeight + sectionGap;
+          drawTissueNoteSection(sectionX, sectionY, sectionWidth, "WHAT IT CAN MEAN",
+            note.meaning, note);
+        } else {
+          const finding = `${note.observation} ${note.meaning}`;
+          const findingHeight = tissueNoteSectionHeight(finding, sectionWidth);
+          drawTissueNoteSection(sectionX, sectionY, sectionWidth,
+            findingHeight <= availableHeight ? "MICROSCOPE FINDING" : "MICROSCOPE CLUE",
+            findingHeight <= availableHeight ? finding : tissueSamples[sample].clue, note);
+        }
+      }
+
+      if (footerHeight) {
+        context.fillStyle = "#26374A";
+        context.fillRect(sectionX + 3 * unit, footerY + 3 * unit, sectionWidth, footerHeight);
+        context.fillStyle = note.accent;
+        context.fillRect(sectionX, footerY, sectionWidth, footerHeight);
+        context.fillStyle = "#F5E9CE";
+        context.fillRect(sectionX + 3 * unit, footerY + 3 * unit,
+          sectionWidth - 6 * unit, footerHeight - 6 * unit);
+        tissueDetectiveText("TISSUE LINK", sectionX + 10 * unit, footerY + 5 * unit,
+          sectionWidth - 20 * unit, 10, "#26374A", "Space Mono");
+        tissueDetectiveText("Cell changes can affect tissue.", sectionX + 10 * unit,
+          footerY + 22 * unit, sectionWidth - 20 * unit, 14, "#26374A", EXPLANATION_FONT);
+      }
+    }
+
     function renderLiverDetective(width, height) {
       const offset = tissueHeaderOffset();
       context.save();
@@ -4654,20 +4822,8 @@
           width: layout.specimen.width - 18, height: layout.specimen.height - labelHeight - 22
         }, sample, tissueDetective.zoomed);
         const card = layout.details;
-        pixelZoomPanel(card.x, card.y, card.width, card.height, "#26374A", "#CFABD9");
-        const padding = layout.compact ? 4 / gameScale : 12;
-        let y = card.y + padding;
-        if (!layout.compact) y += tissueDetectiveText("MICROSCOPE NOTES", card.x + padding, y, card.width - padding * 2, 14,
-          "#F7E08A", "Pixelify Sans") + 8;
-        const message = tissueDetective.inspected.has(sample) ? tissueSamples[sample].clue
-          : "Select the sample to reveal its clue.";
-        y += layout.compact
-          ? tissueCompactText(message, card.x + padding, y, card.width - padding * 2, "#F7EBCF")
-          : tissueDetectiveText(message, card.x + padding, y, card.width - padding * 2, 14, "#F7EBCF") + 8;
-        if (tissueDetective.zoomed && !layout.compact) {
-          tissueDetectiveText("Cell changes can affect tissue.",
-            card.x + 12, y, card.width - 24, 14, "#75DAD2");
-        }
+        drawTissueNoteCard(card, sample, tissueDetective.inspected.has(sample),
+          tissueDetective.zoomed, layout.compact);
       } else if (view === "timeline") {
         const allDiscovered = tissueDetective.inspected.size === tissueSamples.length;
         tissueDetectiveText(layout.compact ? "ORDER A POSSIBLE TIMELINE" : "DAMAGE TIMELINE",
