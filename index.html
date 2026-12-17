@@ -1893,11 +1893,11 @@
 
       keyboard.appendChild(createSvg("rect", {
         x, y, width, height: caseHeight, rx: caseRadius,
-        fill: "#8C7F66", stroke: "#141815", "stroke-width": 2
+        fill: "#4D3932", stroke: "#141815", "stroke-width": 2
       }));
       keyboard.appendChild(createSvg("rect", {
         x: x + 2, y: y + caseHeight - 10, width: width - 4, height: 7,
-        fill: "#73664F", "clip-path": `url(#${clipId})`
+        fill: "#30231F", "clip-path": `url(#${clipId})`
       }));
 
       rows.forEach((row, rowIndex) => {
@@ -1932,7 +1932,7 @@
 
       layer.appendChild(keyboard);
     }
-    drawKeyboard(540, 858, 840);
+    drawKeyboard(582, 858, 756);
     const canvas = document.getElementById("game-canvas");
     const context = canvas.getContext("2d");
     const gameLayout = document.getElementById("game-layout");
