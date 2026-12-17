@@ -2822,24 +2822,150 @@
       context.restore();
     }
 
+    function hepatocyteLayoutMetrics(width) {
+      const fontSize = Math.max(16, 14 / gameScale);
+      const padding = 5 / gameScale;
+      const margin = 3 / gameScale;
+      context.save();
+      context.font = `700 ${fontSize}px "Pixelify Sans"`;
+      const boxWidths = hepatocyteParts.map(part => context.measureText(part.label).width + padding * 2);
+      const regularArea = width * .58 - 10;
+      const compact = Math.max(boxWidths[0] + boxWidths[1], boxWidths[2] + boxWidths[3])
+        + margin * 3 > regularArea;
+      const trayFont = Math.max(14, 13 / gameScale);
+      let widestText = 0;
+      hepatocyteParts.forEach(part => {
+        context.font = `700 ${trayFont}px "Pixelify Sans"`;
+        widestText = Math.max(widestText, context.measureText(part.label).width);
+        context.font = `600 ${trayFont}px "IBM Plex Sans"`;
+        widestText = Math.max(widestText, context.measureText(part.role).width);
+      });
+      context.restore();
+      const trayWidth = compact ? Math.max(width * .42 - 12, widestText + 36 / gameScale) : width * .42 - 12;
+      const trayX = width - 12 - trayWidth;
+      return { compact, fontSize, margin, boxWidths, trayWidth, trayX,
+        areaWidth: compact ? trayX - 10 : regularArea };
+    }
+
+    function hepatocyteCalloutLayout(width, height) {
+      const metrics = hepatocyteLayoutMetrics(width);
+      const { areaWidth, fontSize, margin, boxWidths, compact } = metrics;
+      if (compact) {
+        const radius = Math.max(1, Math.min((areaWidth - margin * 2) / 2.24, (height - margin * 2) / 2.24));
+        return { compact, boxes: [], fontSize, cell: { x: areaWidth / 2, y: height / 2, radius } };
+      }
+      const boxHeight = fontSize * 1.1 + 4 / gameScale;
+      const bottom = height - margin - boxHeight;
+      const boxes = [
+        { x: margin, y: margin, width: boxWidths[0], height: boxHeight },
+        { x: areaWidth - margin - boxWidths[1], y: margin, width: boxWidths[1], height: boxHeight },
+        { x: margin, y: bottom, width: boxWidths[2], height: boxHeight },
+        { x: areaWidth - margin - boxWidths[3], y: bottom, width: boxWidths[3], height: boxHeight }
+      ];
+      const top = margin + boxHeight;
+      const cellRadius = Math.max(1, Math.min(areaWidth * .25, (bottom - top - margin * 2) / 2.24));
+      return {
+        compact, boxes, fontSize,
+        cell: { x: areaWidth / 2, y: (top + bottom) / 2, radius: cellRadius }
+      };
+    }
+
     function hepatocyteCellBounds(width, height) {
-      const radius = Math.min(height * .28, width * .2);
-      return { x: width * .27, y: height * .56, radius };
+      return hepatocyteCalloutLayout(width, height).cell;
+    }
+
+    function hepatocyteTrayLayout(width, height) {
+      const metrics = hepatocyteLayoutMetrics(width);
+      const fontSize = Math.max(14, 13 / gameScale);
+      const gap = 2 / gameScale;
+      const bottom = 2 / gameScale;
+      const minimumCardHeight = fontSize * 2.05 + 4 / gameScale;
+      const availableHeader = height - bottom - gap * 3 - minimumCardHeight * 4;
+      const header = availableHeader >= fontSize * 1.1 ? Math.min(20 / gameScale, availableHeader) : 0;
+      return {
+        x: metrics.trayX, width: metrics.trayWidth, fontSize, gap, header,
+        cardHeight: (height - header - bottom - gap * 3) / 4
+      };
     }
 
     function hepatocytePartBounds(width, index) {
-      const gap = 6;
-      const left = width * .56;
-      const trayWidth = width - left - 12;
-      const height = PHASE_HEIGHT;
-      const cardHeight = Math.min(54, Math.max(46, (height - 96) / 4.3));
-      const top = Math.max(72, height * .25);
+      const tray = hepatocyteTrayLayout(width, PHASE_HEIGHT);
       return {
-        x: left,
-        y: top + index * (cardHeight + gap),
-        width: trayWidth,
-        height: cardHeight
+        x: tray.x,
+        y: tray.header + index * (tray.cardHeight + tray.gap),
+        width: tray.width,
+        height: tray.cardHeight
       };
+    }
+
+    function hepatocyteCalloutTargets(cell, compact) {
+      const structures = hepatocyteLayout(cell);
+      const membraneRadius = Math.max(cell.radius * .7, cell.radius - 6 / gameScale);
+      const mitochondrion = structures.mitochondria[compact ? 1 : 0];
+      return [
+        { x: cell.x + (compact ? 1 : -1) * membraneRadius * .433, y: cell.y - membraneRadius * .75 },
+        compact
+          ? { x: structures.nucleus.x + structures.nucleus.radius * .85, y: structures.nucleus.y }
+          : { x: structures.nucleus.x, y: structures.nucleus.y - structures.nucleus.radius * .85 },
+        { x: mitochondrion.x + (compact ? 1 : -1) * cell.radius * .1,
+          y: mitochondrion.y + cell.radius * .05 },
+        { x: cell.x + cell.radius * .2, y: cell.y + cell.radius * .3 }
+      ];
+    }
+
+    function drawHepatocyteCallouts(width, height, activationScale) {
+      const layout = hepatocyteCalloutLayout(width, height);
+      const cell = { ...layout.cell, radius: layout.cell.radius * activationScale };
+      const targets = hepatocyteCalloutTargets(cell, layout.compact);
+      const accents = ["#75DAD2", "#CFABD9", "#F1C15D", "#F28C85"];
+      const pixel = 1 / gameScale;
+
+      function segment(x1, y1, x2, y2, thickness, color) {
+        const x = Math.round(Math.min(x1, x2) / pixel) * pixel;
+        const y = Math.round(Math.min(y1, y2) / pixel) * pixel;
+        context.fillStyle = color;
+        context.fillRect(x - thickness / 2, y - thickness / 2,
+          Math.max(thickness, Math.abs(x2 - x1) + thickness),
+          Math.max(thickness, Math.abs(y2 - y1) + thickness));
+      }
+
+      const boxes = layout.compact ? hepatocyteParts.map((part, index) => hepatocytePartBounds(width, index)) : layout.boxes;
+      boxes.forEach((box, index) => {
+        const target = targets[index];
+        let points;
+        if (layout.compact) {
+          const startY = box.y + box.height / 2;
+          const lane = Math.max(cell.x + cell.radius * .9 + 2 / gameScale,
+            box.x - (4 + index * 3) / gameScale);
+          points = [[box.x, startY, lane, startY], [lane, startY, lane, target.y],
+            [lane, target.y, target.x, target.y]];
+        } else {
+          const top = index < 2;
+          const startX = Math.max(box.x + 5 / gameScale,
+            Math.min(box.x + box.width - 5 / gameScale, target.x));
+          const startY = top ? box.y + box.height : box.y;
+          const bendY = top
+            ? layout.cell.y - layout.cell.radius - 1 / gameScale
+            : layout.cell.y + layout.cell.radius + 1 / gameScale;
+          points = [[startX, startY, startX, bendY], [startX, bendY, target.x, bendY],
+            [target.x, bendY, target.x, target.y]];
+        }
+        points.forEach(line => segment(...line, 4 / gameScale, "#141815"));
+        points.forEach(line => segment(...line, 2 / gameScale, accents[index]));
+        context.fillStyle = "#141815";
+        context.fillRect(target.x - 4 / gameScale, target.y - 4 / gameScale, 8 / gameScale, 8 / gameScale);
+        context.fillStyle = accents[index];
+        context.fillRect(target.x - 2 / gameScale, target.y - 2 / gameScale, 4 / gameScale, 4 / gameScale);
+      });
+
+      layout.boxes.forEach((box, index) => {
+        pixelZoomPanel(box.x, box.y, box.width, box.height, "#26374A", accents[index]);
+        context.fillStyle = "#F7EBCF";
+        context.font = `700 ${layout.fontSize}px "Pixelify Sans"`;
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(hepatocyteParts[index].label, box.x + box.width / 2, box.y + box.height / 2);
+      });
     }
 
     function pointInCellHexagon(point, cx, cy, radius) {
@@ -2915,27 +3041,38 @@
     function drawHepatocytePartCard(width, index, now) {
       const part = hepatocyteParts[index];
       const home = hepatocytePartBounds(width, index);
-      if (hepatocyteBuild.placed.has(part.id)) {
-        zoomPanel(home.x, home.y, home.width, home.height, colors.green);
-        drawHepatocytePartIcon(part.id, home.x + 34 / gameScale, home.y + home.height / 2);
-        const labelX = home.x + 48 / gameScale;
-        zoomTextLine(part.label, labelX, home.y + 5 / gameScale, 13, colors.paper, "Space Mono", 700);
-        zoomTextLine(part.role, labelX, home.y + 25 / gameScale, 13, colors.paper, "IBM Plex Sans", 700);
-        return;
-      }
       if (hepatocyteBuild.draggingItem === part.id) return;
-
       let x = home.x;
-      let y = home.y;
       if (hepatocyteBuild.bounce?.id === part.id) {
         const progress = Math.min(1, (now - hepatocyteBuild.bounce.startedAt) / 260);
-        y += Math.sin(progress * Math.PI * 4) * (1 - progress) * 10 / gameScale;
+        x += Math.sin(progress * Math.PI * 4) * (1 - progress) * 3 / gameScale;
       }
-      zoomPanel(x, y, home.width, home.height, colors.paper);
-      drawHepatocytePartIcon(part.id, x + 34 / gameScale, y + home.height / 2);
-      const labelX = x + 48 / gameScale;
-      zoomTextLine(part.label, labelX, y + 5 / gameScale, 13, colors.ink, "Space Mono", 700);
-      zoomTextLine(part.role, labelX, y + 25 / gameScale, 13, colors.ink, "IBM Plex Sans", 700);
+      drawHepatocyteTrayCard(part, { ...home, x }, hepatocyteBuild.placed.has(part.id));
+    }
+
+    function drawHepatocyteTrayCard(part, box, placed) {
+      const size = hepatocyteTrayLayout(PHASE_WIDTH, PHASE_HEIGHT).fontSize;
+      pixelZoomPanel(box.x, box.y, box.width, box.height,
+        placed ? "#26374A" : "#F2EFE9", placed ? "#75DAD2" : "#CFABD9");
+      context.save();
+      context.translate(box.x + 17 / gameScale, box.y + box.height / 2);
+      const iconScale = Math.min(.62, Math.max(.2, (box.height * gameScale - 6) / 30));
+      context.scale(iconScale, iconScale);
+      drawHepatocytePartIcon(part.id, 0, 0);
+      context.restore();
+      const labelX = box.x + 31 / gameScale;
+      const lineHeight = size * 1.03;
+      const showRole = box.height >= lineHeight * 2 + 2 / gameScale;
+      const textY = box.y + (box.height - lineHeight * (showRole ? 2 : 1)) / 2;
+      context.textAlign = "left";
+      context.textBaseline = "top";
+      context.fillStyle = placed ? "#F7EBCF" : "#182839";
+      context.font = `700 ${size}px "Pixelify Sans"`;
+      context.fillText(part.label, labelX, textY);
+      if (showRole) {
+        context.font = `600 ${size}px "IBM Plex Sans"`;
+        context.fillText(part.role, labelX, textY + lineHeight);
+      }
     }
 
     function renderBuildHepatocyte(width, height) {
@@ -2943,19 +3080,14 @@
       const cell = hepatocyteCellBounds(width, height);
       context.fillStyle = colors.ink;
       context.fillRect(0, 0, width, height);
-      zoomPanel(20, 16, width - 40, height - 32, colors.ink);
-      zoomTextLine("BUILD A HEPATOCYTE", width * .58, 24, 18, colors.paper, "Space Mono", 700);
-      zoomTextLine(
-        hepatocyteBuild.placed.size === hepatocytePartIds.length
-          ? "Cell complete. Continue when you are ready."
-          : "Drag each organelle to its dashed outline.",
-        width * .58,
-        50,
-        14,
-        colors.paper,
-        "IBM Plex Sans",
-        500
-      );
+      const tray = hepatocyteTrayLayout(width, height);
+      if (tray.header) {
+        context.fillStyle = "#75DAD2";
+        context.font = `700 ${tray.fontSize}px "Pixelify Sans"`;
+        context.textAlign = "left";
+        context.textBaseline = "top";
+        context.fillText("BUILD A HEPATOCYTE", tray.x, 0);
+      }
 
       const complete = hepatocyteBuild.placed.size === hepatocytePartIds.length;
       const animationDuration = zoomMotionQuery.matches ? 100 : 420;
@@ -2967,6 +3099,7 @@
         : hepatocyteBuild.activationScale;
       drawHepatocyte(cell.x, cell.y, cell.radius, {
         placedParts: hepatocyteBuild.placed,
+        showLabels: false,
         activationScale,
         activationProgress,
         placementAnimation: hepatocyteBuild.lastPlaced && hepatocyteBuild.placementStartedAt !== null
@@ -2976,6 +3109,7 @@
           ? null
           : Math.min(1, (now - hepatocyteBuild.placementStartedAt) / (zoomMotionQuery.matches ? 100 : 360))
       });
+      drawHepatocyteCallouts(width, height, activationScale);
       hepatocyteParts.forEach((part, index) => {
         if (hepatocyteBuild.draggingItem !== part.id) drawHepatocytePartCard(width, index, now);
       });
@@ -2986,20 +3120,16 @@
         const pointer = hepatocyteBuild.pointer || hepatocyteBuild.keyboardCursor;
         const x = pointer.x - home.width / 2;
         const y = pointer.y - home.height / 2;
-        zoomPanel(x, y, home.width, home.height, colors.paper);
-        drawHepatocytePartIcon(part.id, x + 34 / gameScale, y + home.height / 2);
-        const labelX = x + 48 / gameScale;
-        zoomTextLine(part.label, labelX, y + 5 / gameScale, 13, colors.ink, "Space Mono", 700);
-        zoomTextLine(part.role, labelX, y + 25 / gameScale, 13, colors.ink, "IBM Plex Sans", 700);
+        drawHepatocyteTrayCard(part, { ...home, x, y }, false);
       }
       if (hepatocyteBuild.keyboardFocus) {
         context.strokeStyle = colors.paper;
         context.lineWidth = 3 / gameScale;
         context.strokeRect(
-          hepatocyteBuild.keyboardCursor.x - 24 / gameScale,
-          hepatocyteBuild.keyboardCursor.y - 24 / gameScale,
-          48 / gameScale,
-          48 / gameScale
+          hepatocyteBuild.keyboardCursor.x - 10 / gameScale,
+          hepatocyteBuild.keyboardCursor.y - 10 / gameScale,
+          20 / gameScale,
+          20 / gameScale
         );
       }
     }
@@ -4791,7 +4921,7 @@
 
     function handleHepatocyteKeyboard(event) {
       if (state.screen !== "phase" || state.phase !== 1 || state.paused) return;
-      const step = 48 / gameScale;
+      const step = 12 / gameScale;
       const keyDeltas = {
         ArrowLeft: [-step, 0],
         ArrowRight: [step, 0],
@@ -4804,8 +4934,8 @@
         const width = PHASE_WIDTH;
         const height = PHASE_HEIGHT;
         hepatocyteBuild.keyboardCursor = {
-          x: Math.max(30 / gameScale, Math.min(width - 30 / gameScale, hepatocyteBuild.keyboardCursor.x + dx)),
-          y: Math.max(30 / gameScale, Math.min(height - 30 / gameScale, hepatocyteBuild.keyboardCursor.y + dy))
+          x: Math.max(12 / gameScale, Math.min(width - 12 / gameScale, hepatocyteBuild.keyboardCursor.x + dx)),
+          y: Math.max(12 / gameScale, Math.min(height - 12 / gameScale, hepatocyteBuild.keyboardCursor.y + dy))
         };
         if (hepatocyteBuild.draggingItem) hepatocyteBuild.pointer = hepatocyteBuild.keyboardCursor;
         draw();
