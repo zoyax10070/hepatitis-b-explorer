@@ -1650,6 +1650,27 @@
         hint: "Think of the fluid that fills the whole cell."
       }
     ];
+    const hepatocytePalette = {
+      membrane: "#B86C74",
+      membraneOutline: "#70414D",
+      cytoplasm: "#E7A8A0",
+      cytoplasmHighlight: "#F4C7B8",
+      cytoplasmShadow: "#CF827D",
+      ribosome: "#713B52",
+      nucleus: "#80516D",
+      nucleusOutline: "#4F3049",
+      nucleusEnvelope: "#C79AAF",
+      nucleolus: "#4A283F",
+      mitochondria: "#D97963",
+      mitochondriaOutline: "#713D49",
+      mitochondriaFold: "#733748",
+      mitochondriaHighlight: "#F3B69E",
+      endoplasmicReticulum: "#A18AAE",
+      endoplasmicReticulumOutline: "#5E4A6B",
+      golgi: "#D1A35E",
+      golgiOutline: "#795737",
+      channel: "#C77D64"
+    };
     const hepatocytePartIds = hepatocyteParts.map((part) => part.id);
     const hepatocyteBuild = {
       placed: new Set(),
@@ -3236,27 +3257,49 @@
       context.closePath();
     }
 
-    function drawCellMitochondrion(cx, cy, width, height, fill, outlined = true) {
+    function drawCellMitochondrion(cx, cy, width, height, fill = hepatocytePalette.mitochondria) {
       context.beginPath();
-      context.roundRect(cx - width / 2, cy - height / 2, width, height, height / 2);
+      context.moveTo(cx - width * .36, cy - height * .5);
+      context.lineTo(cx - width * .13, cy - height * .5);
+      context.lineTo(cx - width * .13, cy - height * .34);
+      context.lineTo(cx + width * .22, cy - height * .34);
+      context.lineTo(cx + width * .41, cy - height * .13);
+      context.lineTo(cx + width * .5, cy + height * .09);
+      context.lineTo(cx + width * .37, cy + height * .39);
+      context.lineTo(cx + width * .17, cy + height * .5);
+      context.lineTo(cx - width * .21, cy + height * .5);
+      context.lineTo(cx - width * .4, cy + height * .27);
+      context.lineTo(cx - width * .5, cy + height * .03);
+      context.lineTo(cx - width * .41, cy - height * .22);
+      context.closePath();
       context.fillStyle = fill;
       context.fill();
-      if (outlined) {
-        context.strokeStyle = colors.ink;
-        context.lineWidth = 2 / gameScale;
-        context.stroke();
+      context.strokeStyle = hepatocytePalette.mitochondriaOutline;
+      context.lineWidth = 2 / gameScale;
+      context.lineJoin = "miter";
+      context.stroke();
+      context.fillStyle = hepatocytePalette.mitochondriaHighlight;
+      context.fillRect(cx - width * .29, cy - height * .28, width * .14, height * .16);
+      context.strokeStyle = hepatocytePalette.mitochondriaFold;
+      context.lineWidth = 1.5 / gameScale;
+      [
+        [[-.31, -.12], [-.19, -.3], [-.06, -.04], [.07, -.27], [.2, -.06], [.31, -.2]],
+        [[-.3, .2], [-.18, .03], [-.05, .26], [.08, .04], [.21, .24], [.31, .1]]
+      ].forEach((fold) => {
         context.beginPath();
-        context.moveTo(cx - width * .28, cy);
-        context.quadraticCurveTo(cx - width * .1, cy - height * .32, cx, cy);
-        context.quadraticCurveTo(cx + width * .1, cy + height * .32, cx + width * .28, cy);
+        context.moveTo(cx + width * fold[0][0], cy + height * fold[0][1]);
+        fold.slice(1).forEach(([x, y]) => context.lineTo(cx + width * x, cy + height * y));
         context.stroke();
-      }
+      });
     }
 
     function traceRoundedHexagon(cx, cy, radius, cornerRadius = 12 / gameScale) {
+      const radialOffsets = [.97, 1.02, .98, 1.04, .96, 1.01];
+      const angleOffsets = [-.015, .015, -.02, .025, -.015, .01];
       const vertices = Array.from({ length: 6 }, (_, index) => {
-        const angle = Math.PI / 3 * index - Math.PI / 6;
-        return { x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius };
+        const angle = Math.PI / 3 * index - Math.PI / 6 + angleOffsets[index];
+        const vertexRadius = radius * radialOffsets[index];
+        return { x: cx + Math.cos(angle) * vertexRadius, y: cy + Math.sin(angle) * vertexRadius };
       });
       const corner = Math.min(cornerRadius, radius * .16);
       const corners = vertices.map((vertex, index) => {
@@ -3315,6 +3358,83 @@
       context.restore();
     }
 
+    function drawHepatocyteCytoplasmDetails(cell) {
+      const { x, y, radius } = cell;
+      const pixel = radius * .05;
+      const block = (offsetX, offsetY, width, height, color) => {
+        context.fillStyle = color;
+        context.fillRect(x + radius * offsetX, y + radius * offsetY,
+          radius * width, radius * height);
+      };
+
+      context.save();
+      traceRoundedHexagon(x, y, radius - 3 / gameScale);
+      context.clip();
+      block(-.58, -.56, .28, .07, hepatocytePalette.cytoplasmHighlight);
+      block(-.64, -.45, .07, .19, hepatocytePalette.cytoplasmHighlight);
+      block(-.34, -.68, .15, .06, hepatocytePalette.cytoplasmHighlight);
+      block(.36, .44, .24, .07, hepatocytePalette.cytoplasmShadow);
+      block(.53, .28, .06, .16, hepatocytePalette.cytoplasmShadow);
+      block(-.34, .64, .18, .06, hepatocytePalette.cytoplasmShadow);
+
+      const membranes = [
+        [[-.53, -.27], [-.42, -.27], [-.42, -.21], [-.32, -.21], [-.32, -.16], [-.22, -.16]],
+        [[-.48, -.04], [-.38, -.04], [-.38, .02], [-.28, .02], [-.28, .07], [-.18, .07]],
+        [[.17, .23], [.27, .23], [.27, .17], [.37, .17], [.37, .11], [.46, .11]]
+      ];
+      membranes.forEach((points) => {
+        context.beginPath();
+        context.moveTo(x + radius * points[0][0], y + radius * points[0][1]);
+        points.slice(1).forEach(([px, py]) => context.lineTo(x + radius * px, y + radius * py));
+        context.lineCap = "square";
+        context.lineJoin = "miter";
+        context.strokeStyle = hepatocytePalette.endoplasmicReticulumOutline;
+        context.lineWidth = Math.max(2 / gameScale, radius * .055);
+        context.stroke();
+        context.strokeStyle = hepatocytePalette.endoplasmicReticulum;
+        context.lineWidth = Math.max(1 / gameScale, radius * .025);
+        context.stroke();
+      });
+
+      const golgiBands = [
+        { x: .23, y: -.59, width: .22 },
+        { x: .2, y: -.5, width: .29 },
+        { x: .24, y: -.41, width: .23 }
+      ];
+      golgiBands.forEach(({ x: offsetX, y: offsetY, width }) => {
+        const left = x + radius * offsetX;
+        const top = y + radius * offsetY;
+        const bandWidth = radius * width;
+        const bandHeight = Math.max(pixel, radius * .045);
+        context.beginPath();
+        context.moveTo(left, top + bandHeight * .3);
+        context.lineTo(left + bandWidth * .12, top);
+        context.lineTo(left + bandWidth * .86, top);
+        context.lineTo(left + bandWidth, top + bandHeight * .35);
+        context.lineTo(left + bandWidth * .88, top + bandHeight);
+        context.lineTo(left + bandWidth * .12, top + bandHeight);
+        context.closePath();
+        context.fillStyle = hepatocytePalette.golgi;
+        context.fill();
+        context.strokeStyle = hepatocytePalette.golgiOutline;
+        context.lineWidth = 1.5 / gameScale;
+        context.stroke();
+        block(offsetX + .16, offsetY + .15, width * .2, .014, hepatocytePalette.cytoplasmHighlight);
+      });
+
+      const ribosomes = [
+        [-.52, -.08], [-.48, .17], [-.39, .3], [-.23, .42], [.08, .32],
+        [.48, .02], [.54, .31], [-.37, .53], [-.08, .63], [.12, .55],
+        [.47, -.16], [-.15, -.4], [.04, -.48], [.51, .42]
+      ];
+      context.fillStyle = hepatocytePalette.ribosome;
+      ribosomes.forEach(([offsetX, offsetY]) => {
+        context.fillRect(x + radius * offsetX - pixel / 2, y + radius * offsetY - pixel / 2,
+          pixel, pixel);
+      });
+      context.restore();
+    }
+
     function drawHepatocyte(cx, cy, radius, options = {}) {
       const placed = options.placedParts || new Set(hepatocytePartIds);
       const cell = { x: cx, y: cy, radius };
@@ -3333,9 +3453,9 @@
 
       const drawCellBase = () => {
         traceRoundedHexagon(cx, cy, radius - lineWidth);
-        context.fillStyle = placed.has("cytoplasm") ? colors.paper : colors.ink;
+        context.fillStyle = placed.has("cytoplasm") ? hepatocytePalette.cytoplasm : colors.ink;
         context.fill();
-        context.strokeStyle = colors.ink;
+        context.strokeStyle = hepatocytePalette.membraneOutline;
         context.lineWidth = lineWidth;
         context.stroke();
       };
@@ -3347,26 +3467,7 @@
 
       if (placed.has("cytoplasm")) {
         withHepatocytePop("cytoplasm", cell, options, () => {
-          const ribosomes = [
-            [-.52, -.24], [-.36, -.42], [-.18, -.56], [.16, -.56], [.38, -.4],
-            [.54, -.2], [-.59, .04], [-.42, .2], [-.22, .34], [.23, .27],
-            [.45, .13], [.57, .38], [-.35, .58], [-.08, .68], [.26, .58]
-          ];
-          context.fillStyle = colors.green;
-          ribosomes.forEach(([x, y]) => {
-            context.beginPath();
-            context.arc(cx + radius * x, cy + radius * y, 2 / gameScale, 0, Math.PI * 2);
-            context.fill();
-          });
-          context.strokeStyle = colors.green;
-          context.lineWidth = lineWidth;
-          [[-.48, -.06, -.41, -.1], [.38, -.05, .46, -.09], [-.12, .48, -.04, .45], [.38, .48, .45, .45]]
-            .forEach(([x1, y1, x2, y2]) => {
-              context.beginPath();
-              context.moveTo(cx + radius * x1, cy + radius * y1);
-              context.lineTo(cx + radius * x2, cy + radius * y2);
-              context.stroke();
-            });
+          drawHepatocyteCytoplasmDetails(cell);
         });
         if (showLabels) {
           zoomTextLine("CYTOPLASM", cx - radius * .48, cy + radius * .49, 14, colors.ink, "Space Mono", 700);
@@ -3374,7 +3475,7 @@
       } else {
         traceRoundedHexagon(cx, cy, radius * .78);
         context.setLineDash([6 / gameScale, 5 / gameScale]);
-        context.strokeStyle = colors.green;
+        context.strokeStyle = hepatocytePalette.membrane;
         context.lineWidth = lineWidth;
         context.stroke();
         context.setLineDash([]);
@@ -3385,13 +3486,13 @@
 
       if (placed.has("membrane")) {
         withHepatocytePop("membrane", cell, options, () => {
-          [radius - 2 / gameScale, radius - 13 / gameScale].forEach((ringRadius) => {
+          [radius - 2 / gameScale, radius - 13 / gameScale].forEach((ringRadius, index) => {
             traceRoundedHexagon(cx, cy, ringRadius);
-            context.strokeStyle = colors.ink;
+            context.strokeStyle = hepatocytePalette.membraneOutline;
             context.lineWidth = 6 / gameScale;
             context.stroke();
             traceRoundedHexagon(cx, cy, ringRadius);
-            context.strokeStyle = colors.green;
+            context.strokeStyle = index === 0 ? hepatocytePalette.membrane : hepatocytePalette.cytoplasmHighlight;
             context.lineWidth = 4 / gameScale;
             context.stroke();
           });
@@ -3406,7 +3507,7 @@
             context.translate(cx + radius * x, cy + radius * y);
             context.rotate(angle);
             context.fillStyle = colors.paper;
-            context.strokeStyle = colors.ink;
+            context.strokeStyle = hepatocytePalette.membraneOutline;
             context.lineWidth = lineWidth;
             if (receptor) {
               context.beginPath();
@@ -3415,14 +3516,14 @@
               context.stroke();
               context.beginPath();
               context.arc(0, 0, 2 / gameScale, 0, Math.PI * 2);
-              context.fillStyle = colors.green;
+              context.fillStyle = hepatocytePalette.channel;
               context.fill();
             } else {
               context.beginPath();
               context.roundRect(-5 / gameScale, -11 / gameScale, 10 / gameScale, 22 / gameScale, 2 / gameScale);
               context.fill();
               context.stroke();
-              context.fillStyle = colors.green;
+              context.fillStyle = hepatocytePalette.channel;
               context.fillRect(-2 / gameScale, -6 / gameScale, 4 / gameScale, 12 / gameScale);
             }
             context.restore();
@@ -3434,7 +3535,7 @@
       } else {
         traceRoundedHexagon(cx, cy, radius - 2 / gameScale);
         context.setLineDash([6 / gameScale, 5 / gameScale]);
-        context.strokeStyle = colors.green;
+        context.strokeStyle = hepatocytePalette.membrane;
         context.lineWidth = lineWidth;
         context.stroke();
         context.setLineDash([]);
@@ -3451,25 +3552,7 @@
             context.save();
             context.translate(spot.x, spot.y);
             context.rotate(spot.angle);
-            context.beginPath();
-            context.roundRect(-width / 2, -height / 2, width, height, height / 2);
-            context.fillStyle = colors.green;
-            context.fill();
-            context.strokeStyle = colors.ink;
-            context.lineWidth = lineWidth;
-            context.stroke();
-            context.strokeStyle = colors.paper;
-            context.lineWidth = lineWidth;
-            for (let fold = 0; fold < 4; fold += 1) {
-              const y = -height * .3 + fold * height * .2;
-              context.beginPath();
-              context.moveTo(-width * .3, y);
-              context.lineTo(-width * .12, y - height * .16);
-              context.lineTo(width * .06, y + height * .12);
-              context.lineTo(width * .23, y - height * .12);
-              context.lineTo(width * .32, y);
-              context.stroke();
-            }
+            drawCellMitochondrion(0, 0, width, height);
             context.restore();
           });
         });
@@ -3484,7 +3567,7 @@
           context.beginPath();
           context.roundRect(-radius * .19, -radius * .09, radius * .38, radius * .18, radius * .09);
           context.setLineDash([5 / gameScale, 4 / gameScale]);
-          context.strokeStyle = colors.green;
+          context.strokeStyle = hepatocytePalette.mitochondriaOutline;
           context.lineWidth = lineWidth;
           context.stroke();
           context.setLineDash([]);
@@ -3499,37 +3582,40 @@
         withHepatocytePop("nucleus", nucleus, options, () => {
           context.beginPath();
           context.arc(nucleus.x, nucleus.y, nucleus.radius, 0, Math.PI * 2);
-          context.fillStyle = colors.green;
+          context.fillStyle = hepatocytePalette.nucleus;
           context.fill();
-          context.strokeStyle = colors.ink;
+          context.strokeStyle = hepatocytePalette.nucleusOutline;
           context.lineWidth = lineWidth;
           context.stroke();
           context.beginPath();
           context.arc(nucleus.x, nucleus.y, nucleus.radius * .78, 0, Math.PI * 2);
-          context.strokeStyle = colors.paper;
+          context.strokeStyle = hepatocytePalette.nucleusEnvelope;
           context.lineWidth = lineWidth;
           context.stroke();
           for (let pore = 0; pore < 8; pore += 1) {
             const angle = Math.PI * 2 * pore / 8;
-            context.beginPath();
-            context.arc(
-              nucleus.x + Math.cos(angle) * nucleus.radius * .89,
-              nucleus.y + Math.sin(angle) * nucleus.radius * .89,
-              2.5 / gameScale,
-              0,
-              Math.PI * 2
+            const poreSize = 4 / gameScale;
+            context.fillStyle = hepatocytePalette.cytoplasmHighlight;
+            context.strokeStyle = hepatocytePalette.nucleusOutline;
+            context.lineWidth = 1 / gameScale;
+            context.fillRect(
+              nucleus.x + Math.cos(angle) * nucleus.radius * .89 - poreSize / 2,
+              nucleus.y + Math.sin(angle) * nucleus.radius * .89 - poreSize / 2,
+              poreSize,
+              poreSize
             );
-            context.fillStyle = colors.paper;
-            context.fill();
-            context.strokeStyle = colors.ink;
-            context.lineWidth = lineWidth;
-            context.stroke();
+            context.strokeRect(
+              nucleus.x + Math.cos(angle) * nucleus.radius * .89 - poreSize / 2,
+              nucleus.y + Math.sin(angle) * nucleus.radius * .89 - poreSize / 2,
+              poreSize,
+              poreSize
+            );
           }
           context.beginPath();
           context.arc(nucleus.x + nucleus.radius * .13, nucleus.y + nucleus.radius * .18, nucleus.radius * .2, 0, Math.PI * 2);
-          context.fillStyle = colors.ink;
+          context.fillStyle = hepatocytePalette.nucleolus;
           context.fill();
-          context.strokeStyle = colors.paper;
+          context.strokeStyle = hepatocytePalette.nucleusOutline;
           context.lineWidth = lineWidth;
           [-.33, .38].forEach((offset) => {
             context.beginPath();
@@ -3546,6 +3632,7 @@
               nucleus.x + nucleus.radius * .43,
               nucleus.y + nucleus.radius * (offset - .02)
             );
+            context.strokeStyle = hepatocytePalette.nucleolus;
             context.stroke();
           });
         });
@@ -3556,7 +3643,7 @@
         context.beginPath();
         context.arc(nucleus.x, nucleus.y, nucleus.radius, 0, Math.PI * 2);
         context.setLineDash([5 / gameScale, 4 / gameScale]);
-        context.strokeStyle = colors.green;
+        context.strokeStyle = hepatocytePalette.nucleusOutline;
         context.lineWidth = lineWidth;
         context.stroke();
         context.setLineDash([]);
@@ -3569,7 +3656,13 @@
         const progress = options.placementProgress;
         context.save();
         context.globalAlpha = 1 - progress * .65;
-        context.strokeStyle = options.placementAnimation.id === "cytoplasm" ? colors.green : colors.paper;
+        const placementColors = {
+          cytoplasm: hepatocytePalette.cytoplasmHighlight,
+          membrane: hepatocytePalette.membrane,
+          mitochondria: hepatocytePalette.mitochondria,
+          nucleus: hepatocytePalette.nucleusHighlight
+        };
+        context.strokeStyle = placementColors[options.placementAnimation.id] || colors.paper;
         context.lineWidth = lineWidth;
         if (options.placementAnimation.id === "membrane") {
           traceRoundedHexagon(cx, cy, radius + (5 + progress * 5) / gameScale);
@@ -3789,39 +3882,45 @@
 
     function drawHepatocytePartIcon(id, cx, cy) {
       const lineWidth = 2 / gameScale;
-      context.strokeStyle = colors.ink;
+      context.strokeStyle = hepatocytePalette.membraneOutline;
       context.lineWidth = lineWidth;
       if (id === "membrane") {
-        traceCellHexagon(cx, cy, 15 / gameScale);
-        traceCellHexagon(cx, cy, 10 / gameScale);
-        context.fillStyle = colors.green;
-        context.fill("evenodd");
-        traceCellHexagon(cx, cy, 15 / gameScale);
+        traceRoundedHexagon(cx, cy, 15 / gameScale);
+        context.fillStyle = hepatocytePalette.membrane;
+        context.fill();
         context.stroke();
-        traceCellHexagon(cx, cy, 10 / gameScale);
+        traceRoundedHexagon(cx, cy, 10 / gameScale);
+        context.fillStyle = hepatocytePalette.cytoplasm;
+        context.fill();
+        context.strokeStyle = hepatocytePalette.membraneOutline;
+        context.lineWidth = lineWidth;
         context.stroke();
         return;
       }
       if (id === "nucleus") {
         context.beginPath();
         context.arc(cx, cy, 13 / gameScale, 0, Math.PI * 2);
-        context.fillStyle = colors.green;
+        context.fillStyle = hepatocytePalette.nucleus;
         context.fill();
         context.stroke();
+        context.beginPath();
+        context.arc(cx + 2 / gameScale, cy + 2 / gameScale, 3 / gameScale, 0, Math.PI * 2);
+        context.fillStyle = hepatocytePalette.nucleolus;
+        context.fill();
         return;
       }
       if (id === "mitochondria") {
-        drawCellMitochondrion(cx, cy, 30 / gameScale, 18 / gameScale, colors.green);
+        drawCellMitochondrion(cx, cy, 30 / gameScale, 18 / gameScale);
         return;
       }
-      context.beginPath();
-      context.arc(cx - 3 / gameScale, cy, 11 / gameScale, .45, Math.PI * 1.65);
-      context.quadraticCurveTo(cx + 18 / gameScale, cy + 14 / gameScale, cx + 14 / gameScale, cy - 3 / gameScale);
-      context.quadraticCurveTo(cx + 5 / gameScale, cy - 16 / gameScale, cx - 3 / gameScale, cy);
-      context.closePath();
-      context.fillStyle = colors.green;
+      traceRoundedHexagon(cx, cy, 15 / gameScale);
+      context.fillStyle = hepatocytePalette.cytoplasm;
       context.fill();
+      context.strokeStyle = hepatocytePalette.membraneOutline;
+      context.lineWidth = lineWidth;
       context.stroke();
+      context.fillStyle = hepatocytePalette.cytoplasmHighlight;
+      context.fillRect(cx - 6 / gameScale, cy - 7 / gameScale, 5 / gameScale, 3 / gameScale);
     }
 
     function drawHepatocytePartCard(width, index, now) {
