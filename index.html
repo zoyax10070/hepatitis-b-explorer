@@ -1872,6 +1872,17 @@
       gold: "#E0A030"
     };
 
+    function drawBlueDottedBackground(width, height, x = 0, y = 0) {
+      context.fillStyle = "#293C50";
+      context.fillRect(x, y, width, height);
+      context.fillStyle = "#48605F";
+      for (let dotX = 0; dotX < width; dotX += 24) {
+        for (let dotY = 0; dotY < height; dotY += 24) {
+          context.fillRect(x + dotX + 2, y + dotY + 2, 2, 2);
+        }
+      }
+    }
+
     function screenToGame(clientX, clientY) {
       const bounds = canvas.getBoundingClientRect();
       return {
@@ -3177,8 +3188,7 @@
       if (transition) {
         const progress = Math.min(1, (now - transition.startedAt) / transition.duration);
         const stepped = Math.min(1, Math.floor(progress * 12) / 12);
-        context.fillStyle = colors.ink;
-        context.fillRect(0, 0, width, height);
+        drawBlueDottedBackground(width, height);
         drawZoomStep(width, height, stepped < .5 ? transition.from : transition.to, now);
         const main = zoomLayout(width, height).main;
         context.save();
@@ -3186,8 +3196,7 @@
         context.rect(main.x, main.y, main.width, main.height);
         context.clip();
         if (transition.from === 1 && transition.to === 2) {
-          context.fillStyle = "#26374A";
-          context.fillRect(main.x, main.y, main.width, main.height);
+          drawBlueDottedBackground(main.width, main.height, main.x, main.y);
           const target = liverScaleGeometry(width, height);
           if (stepped < .5) {
             const amount = stepped * 2;
@@ -3221,8 +3230,7 @@
         }
         context.restore();
       } else {
-        context.fillStyle = colors.ink;
-        context.fillRect(0, 0, width, height);
+        drawBlueDottedBackground(width, height);
         drawZoomStep(width, height, zoomPhase.step, now);
       }
       if (zoomPhase.keyboardFocus && zoomPhase.step !== 4) {
@@ -3950,8 +3958,7 @@
     function renderBuildHepatocyte(width, height) {
       const now = performance.now();
       const cell = hepatocyteCellBounds(width, height);
-      context.fillStyle = colors.ink;
-      context.fillRect(0, 0, width, height);
+      drawBlueDottedBackground(width, height);
       const tray = hepatocyteTrayLayout(width, height);
       if (tray.header) {
         context.fillStyle = "#75DAD2";
@@ -4087,8 +4094,7 @@
     }
 
     function renderDefendTheCell(width, height) {
-      context.fillStyle = colors.ink;
-      context.fillRect(0, 0, width, height);
+      drawBlueDottedBackground(width, height);
       if (!state.paused) updateCellDefenseInfo();
       if (cellDefense.step === "recap") {
         pixelZoomPanel(8, 8, width - 16, height - 16, "#F5E9CE", "#F28C85");
@@ -4403,8 +4409,7 @@
     }
 
     function renderTissueDetectiveContent(width, height) {
-      context.fillStyle = colors.ink;
-      context.fillRect(0, 0, width, height);
+      drawBlueDottedBackground(width, height);
       const layout = tissueDetectiveLayout(width, height);
       const view = tissueDetective.view;
       const textSize = Math.max(14, 14 / gameScale);
@@ -4948,10 +4953,7 @@
 
     function renderSortChallenge(width, height, layout, time) {
       const b = vaccineBlock;
-      b(0, 0, width, height, "#293C50");
-      for (let x = 0; x < width; x += 24) {
-        for (let y = 0; y < height; y += 24) b(x + 2, y + 2, 2, 2, "#48605F");
-      }
+      drawBlueDottedBackground(width, height);
       if (clinicDay.sortComplete) {
         clinicText("Transmission challenge complete!", 18, 8, width - 36, 16, "#F2EFE9", "Space Mono");
         const sparkle = zoomMotionQuery.matches || Math.floor(time * 4) % 2 === 0;
@@ -6013,8 +6015,7 @@
     }
 
     function renderLabReport(width, height) {
-      context.fillStyle = "#26374A";
-      context.fillRect(0, 0, width, height);
+      drawBlueDottedBackground(width, height);
       if (finalChallenge.view === "quiz") renderFinalQuiz(width, height);
       else if (finalChallenge.view === "results") renderFinalResults(width, height);
       else renderFinalCertificate(width, height);
