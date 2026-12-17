@@ -6483,6 +6483,10 @@
       document.getElementById("certificate-score").textContent = "";
       document.getElementById("certificate-date").textContent = "";
       document.getElementById("certificate-badges").replaceChildren();
+      resultsScore.textContent = "";
+      resultsBadges.replaceChildren();
+      resultsError.textContent = "";
+      finalResults.scrollTop = 0;
     }
 
     function selectFinalAnswer(index) {
@@ -6587,7 +6591,7 @@
         finalChallenge.view = "certificate";
         liveMessage.textContent = "Your certificate is ready to print.";
       } else {
-        startGame();
+        returnToTitle();
         return;
       }
       updateInterface();
@@ -6796,12 +6800,20 @@
       syncTitleAnimation();
     }
 
-    function startGame() {
-      state.screen = "phase";
+    function resetGame() {
       state.phase = 0;
       state.badges.clear();
       state.paused = false;
       state.hepatocyteSeed = null;
+      state.tissueHealth = 100;
+      state.tissueHealthState = "Healthy";
+      state.cellsInfected = 0;
+      state.cellsCurrentlyInfected = 0;
+      Object.assign(pointerState, { active: false, start: null, current: null, zoomWasSelected: false });
+      if (zoomAnimationFrame) cancelAnimationFrame(zoomAnimationFrame);
+      zoomAnimationFrame = 0;
+      if (hepatocyteAnimationFrame) cancelAnimationFrame(hepatocyteAnimationFrame);
+      hepatocyteAnimationFrame = 0;
       beginCellDefense();
       resetTissueDetective();
       resetClinicDay();
@@ -6824,9 +6836,25 @@
       zoomPhase.assignments.clear();
       zoomPhase.draggingItem = null;
       zoomPhase.selectionMode = null;
+      zoomPhase.keyboardCursor = { x: 360, y: 242 };
+      zoomPhase.keyboardFocus = false;
       zoomPhase.transition = null;
       zoomPhase.animationPausedAt = null;
       zoomPhase.hint = "About 2 minutes. Drag liver to its system.";
+      titleSparkle = false;
+    }
+
+    function returnToTitle() {
+      state.screen = "title";
+      resetGame();
+      liveMessage.textContent = "Liver Defenders title screen. Select Start game to begin.";
+      updateInterface();
+      actionButton.focus();
+    }
+
+    function startGame() {
+      state.screen = "phase";
+      resetGame();
       liveMessage.textContent = `Phase 1: ${phases[0].title}.`;
       updateInterface();
     }
@@ -6841,7 +6869,7 @@
         return;
       }
       if (state.screen === "complete") {
-        startGame();
+        returnToTitle();
         return;
       }
       if (state.phase === 0) {
