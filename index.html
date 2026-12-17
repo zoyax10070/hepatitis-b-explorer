@@ -916,11 +916,16 @@
       keyboardFocus: false, cursor: { x: 0, y: 0 }, hint: "", page: 0
     };
     const clinicMyths = [
-      { label: "Infected blood", yes: true, fact: "Hepatitis B can spread through contact with infected blood." },
-      { label: "Certain infected body fluids", yes: true, fact: "Certain body fluids can transmit hepatitis B." },
-      { label: "Hugging", yes: false, fact: "Hepatitis B does not spread through hugging." },
-      { label: "Sharing food", yes: false, fact: "Hepatitis B does not spread through sharing food." },
-      { label: "Sitting together at school", yes: false, fact: "Ordinary classroom contact does not spread hepatitis B." }
+      { label: "SHARING FOOD", description: "Friends share snacks.", yes: false, color: "#E5AF67", art: "food",
+        fact: "Hepatitis B does not spread by sharing food." },
+      { label: "HUGGING", description: "Friends say hello.", yes: false, color: "#D98BA9", art: "hug",
+        fact: "Hepatitis B does not spread through hugs." },
+      { label: "PERSONAL ITEMS", description: "Blood on a razor.", yes: true, color: "#9E8AC8", art: "items",
+        fact: "An item with infected blood can spread hepatitis B." },
+      { label: "BLOOD EXPOSURE", description: "Infected blood.", yes: true, color: "#E88378", art: "blood",
+        fact: "Contact with infected blood can spread hepatitis B." },
+      { label: "SITTING TOGETHER", description: "Sharing a desk.", yes: false, color: "#6EBDB2", art: "school",
+        fact: "Sitting beside someone does not spread hepatitis B." }
     ];
     const clinicDay = {
       view: "clinic", myth: 0, score: 0, answered: false, feedback: "",
@@ -3227,13 +3232,16 @@
     }
 
     function clinicLayout(width, height) {
-      const cardHeight = Math.max(54, 44 / gameScale);
+      const cardTop = Math.ceil(8 + Math.max(14, 14 / gameScale) * 1.25);
+      const cardWidth = 250;
+      const binX = cardWidth + 26;
+      const binWidth = (width - binX - 18) / 2;
       const vaccineTop = Math.ceil(10 + Math.max(16, 14 / gameScale) * 1.2 + Math.max(14, 14 / gameScale) * 1.2);
       return {
-        card: { x: 75, y: 36, width: width - 150, height: cardHeight },
+        card: { x: 8, y: cardTop, width: cardWidth, height: height - cardTop - 8 },
         bins: [
-          { x: 24, y: height - cardHeight - 14, width: (width - 60) / 2, height: cardHeight },
-          { x: width / 2 + 6, y: height - cardHeight - 14, width: (width - 60) / 2, height: cardHeight }
+          { x: binX, y: cardTop, width: binWidth, height: height - cardTop - 8 },
+          { x: binX + binWidth + 8, y: cardTop, width: binWidth, height: height - cardTop - 8 }
         ],
         vials: [0, 1, 2].map(i => ({ x: 12 + i * 112, y: vaccineTop, width: 106, height: height - vaccineTop - 9 })),
         station: { x: 355, y: vaccineTop, width: width - 367, height: height - vaccineTop - 9 }
@@ -3243,7 +3251,7 @@
     function clinicTargets(width, height) {
       const layout = clinicLayout(width, height);
       if (clinicDay.feedbackOpen) return [];
-      if (clinicDay.view === "sort" && !clinicDay.answered) return [layout.card, ...layout.bins];
+      if (clinicDay.view === "sort" && !clinicDay.answered && !clinicDay.sortComplete) return [layout.card, ...layout.bins];
       if (clinicDay.view === "vaccine") return [...layout.vials, layout.station];
       return [];
     }
@@ -3297,6 +3305,254 @@
     function vaccineBlock(x, y, width, height, fill) {
       context.fillStyle = fill;
       context.fillRect(Math.round(x), Math.round(y), Math.round(width), Math.round(height));
+    }
+
+    function drawSortIllustration(type, x, y, width, height) {
+      const ink = "#26374A";
+      const b = vaccineBlock;
+      context.save();
+      const scale = Math.min(width / 100, height / 54);
+      context.translate(x + (width - 100 * scale) / 2, y + (height - 54 * scale) / 2);
+      context.scale(scale, scale);
+      b(0, 0, 100, 54, "#C9E6DA");
+      b(0, 38, 100, 16, "#E4C998");
+      b(4, 4, 25, 16, "#699EA8"); b(6, 6, 21, 12, "#C4E9E8");
+      b(16, 6, 2, 12, "#F2EFE9"); b(6, 11, 21, 2, "#F2EFE9");
+      b(72, 4, 23, 17, "#9F8AB5"); b(75, 7, 17, 11, "#F2E3BB");
+      b(78, 9, 10, 2, "#E97865"); b(78, 13, 7, 2, "#58B5AE");
+      const student = (sx, sy, hair, skin, shirt) => {
+        b(sx, sy, 18, 30, ink);
+        b(sx + 2, sy + 2, 14, 5, hair); b(sx + 3, sy + 7, 12, 7, skin);
+        b(sx + 5, sy + 9, 2, 2, ink); b(sx + 11, sy + 9, 2, 2, ink);
+        b(sx + 2, sy + 15, 14, 11, shirt); b(sx + 3, sy + 26, 5, 3, "#34466B");
+        b(sx + 10, sy + 26, 5, 3, "#34466B");
+      };
+      if (type === "food" || type === "hug" || type === "school") {
+        const left = type === "hug" ? 29 : 17;
+        const right = type === "hug" ? 49 : 64;
+        student(left, 17, "#49352A", "#D9A477", "#3A9DAB");
+        student(right, 17, "#29252D", "#A96F50", "#E97865");
+        if (type === "food") {
+          b(39, 38, 22, 4, ink); b(41, 32, 18, 7, "#F2EFE9");
+          b(43, 30, 7, 5, "#E0A030"); b(52, 30, 5, 5, "#DA8275");
+          b(32, 31, 10, 4, "#D9A477"); b(60, 31, 9, 4, "#A96F50");
+        } else if (type === "hug") {
+          b(42, 34, 16, 5, "#3A9DAB"); b(45, 37, 13, 5, "#E97865");
+          b(44, 34, 3, 5, "#D9A477"); b(55, 37, 3, 5, "#A96F50");
+          b(39, 5, 4, 4, "#E97865"); b(47, 5, 4, 4, "#E97865"); b(43, 9, 4, 4, "#E97865");
+        } else {
+          b(8, 39, 34, 5, "#A87D68"); b(58, 39, 34, 5, "#A87D68");
+          b(10, 44, 3, 8, ink); b(36, 44, 3, 8, ink);
+          b(60, 44, 3, 8, ink); b(86, 44, 3, 8, ink);
+          b(18, 36, 13, 3, "#F2EFE9"); b(68, 36, 13, 3, "#F2EFE9");
+        }
+      } else if (type === "items") {
+        b(15, 23, 30, 11, ink); b(18, 26, 24, 5, "#F2EFE9");
+        b(20, 27, 16, 2, "#99BFC2"); b(29, 26, 5, 3, "#D64045");
+        b(25, 34, 9, 14, ink); b(27, 34, 5, 11, "#91BFC2");
+        b(55, 18, 14, 26, ink); b(58, 21, 8, 20, "#A6D3D0");
+        for (let i = 0; i < 4; i++) b(56 + i * 3, 15, 2, 5, "#F2EFE9");
+        b(74, 26, 12, 12, "#F2EFE9"); b(78, 27, 4, 9, "#D64045");
+        b(76, 29, 8, 4, "#D64045");
+      } else {
+        b(12, 27, 33, 14, ink); b(15, 30, 28, 8, "#D9A477");
+        b(37, 25, 8, 12, "#D9A477");
+        b(53, 27, 33, 14, ink); b(55, 30, 28, 8, "#A96F50");
+        b(52, 25, 8, 12, "#A96F50");
+        b(46, 16, 8, 8, "#D64045"); b(48, 13, 4, 3, "#D64045");
+        b(44, 18, 12, 4, "#D64045");
+        b(46, 39, 9, 8, "#F2EFE9"); b(49, 40, 3, 6, "#D64045");
+        b(47, 42, 7, 2, "#D64045");
+      }
+      context.restore();
+    }
+
+    function drawSortCard(rect, item, selected) {
+      const b = vaccineBlock;
+      const ink = "#26374A";
+      const textSize = Math.max(14, 14 / gameScale);
+      const lineHeight = textSize * 1.2;
+      const font = `500 ${textSize}px "IBM Plex Sans"`;
+      const descriptionLines = wrapText(item.description, rect.width - 26, font);
+      const descY = rect.y + rect.height - 9 - descriptionLines.length * lineHeight;
+      const artY = rect.y + 11 + lineHeight;
+      const artHeight = Math.max(0, descY - artY - 7);
+      b(rect.x + 3, rect.y + 3, rect.width, rect.height, ink);
+      b(rect.x, rect.y, rect.width, rect.height, ink);
+      b(rect.x + 3, rect.y + 3, rect.width - 6, rect.height - 6, item.color);
+      b(rect.x + 7, rect.y + 7, rect.width - 14, rect.height - 14, "#F5E9CE");
+      b(rect.x + 9, rect.y + 8, rect.width - 18, lineHeight + 1, item.color);
+      b(rect.x + 12, rect.y + 12, 3, 3, "#F5E9CE");
+      b(rect.x + rect.width - 15, rect.y + 12, 3, 3, "#F5E9CE");
+      clinicText(item.label, rect.x + rect.width / 2, rect.y + 8, rect.width - 22,
+        14, ink, "Space Mono", "center");
+      if (artHeight > 8) {
+        b(rect.x + 10, artY, rect.width - 20, artHeight, ink);
+        drawSortIllustration(item.art, rect.x + 13, artY + 3, rect.width - 26, artHeight - 6);
+      }
+      clinicText(item.description, rect.x + 13, descY, rect.width - 26, 14, ink);
+      for (const x of [rect.x + 3, rect.x + rect.width - 6]) {
+        b(x, rect.y + 3, 3, 3, "#F8E7A8");
+        b(x, rect.y + rect.height - 6, 3, 3, "#F8E7A8");
+      }
+      if (selected) {
+        context.strokeStyle = "#F4D268";
+        context.lineWidth = 3;
+        context.strokeRect(rect.x - 3, rect.y - 3, rect.width + 6, rect.height + 6);
+      }
+    }
+
+    function drawSortIcon(x, y, size, warning) {
+      const b = vaccineBlock;
+      context.save();
+      context.translate(x - size / 2, y - size / 2);
+      context.scale(size / 32, size / 32);
+      if (warning) {
+        b(5, 5, 22, 22, "#26374A"); b(9, 2, 4, 28, "#26374A"); b(2, 10, 28, 4, "#26374A");
+        b(8, 8, 16, 16, "#D64045"); b(11, 11, 3, 3, "#F5E9CE");
+        b(19, 16, 3, 3, "#F5E9CE"); b(12, 20, 3, 3, "#F5E9CE");
+      } else {
+        b(4, 3, 24, 19, "#26374A"); b(8, 22, 16, 5, "#26374A"); b(12, 27, 8, 3, "#26374A");
+        b(7, 6, 18, 14, "#80D0BE"); b(11, 20, 10, 4, "#80D0BE");
+        b(10, 14, 4, 3, "#26374A"); b(13, 17, 4, 3, "#26374A"); b(17, 10, 4, 7, "#26374A");
+      }
+      context.restore();
+    }
+
+    function drawSortZone(rect, index) {
+      const b = vaccineBlock;
+      const warning = index === 0;
+      const held = clinicDay.selected === 0;
+      const over = held && (clinicDay.pointer ? pointInRect(clinicDay.pointer, rect)
+        : clinicDay.keyboardFocus && clinicDay.focus === index + 1);
+      const size = Math.max(14, 14 / gameScale);
+      const label = warning ? "CAN SPREAD" : "CANNOT SPREAD";
+      const lines = wrapText(label, rect.width - 20, `700 ${size}px "Space Mono"`);
+      const iconTop = rect.y + 10 + lines.length * size * 1.2;
+      const iconBottom = rect.y + rect.height - size * 1.2 - 12;
+      b(rect.x + 3, rect.y + 3, rect.width, rect.height, "#18243B");
+      b(rect.x, rect.y, rect.width, rect.height, "#26374A");
+      b(rect.x + 4, rect.y + 4, rect.width - 8, rect.height - 8, warning ? "#E88378" : "#6EBDB2");
+      b(rect.x + 8, rect.y + 8, rect.width - 16, rect.height - 16, warning ? "#F5D5BC" : "#D4EDE0");
+      for (let y = rect.y + 14; y < rect.y + rect.height - 14; y += 14) {
+        b(rect.x + 4, y, 4, 6, warning ? "#C95458" : "#378B7D");
+        b(rect.x + rect.width - 8, y, 4, 6, warning ? "#C95458" : "#378B7D");
+      }
+      clinicText(label, rect.x + rect.width / 2, rect.y + 10, rect.width - 20,
+        14, "#26374A", "Space Mono", "center");
+      const iconSize = Math.max(0, Math.min(42, iconBottom - iconTop - 4));
+      if (iconSize > 4) drawSortIcon(rect.x + rect.width / 2, (iconTop + iconBottom) / 2, iconSize, warning);
+      clinicText("DROP HERE", rect.x + rect.width / 2, iconBottom + 2, rect.width - 16,
+        14, "#26374A", "Space Mono", "center");
+      if (over) {
+        context.strokeStyle = "#F6D569";
+        context.lineWidth = 4;
+        context.strokeRect(rect.x + 2, rect.y + 2, rect.width - 4, rect.height - 4);
+      }
+    }
+
+    function renderSortChallenge(width, height, layout, time) {
+      const b = vaccineBlock;
+      const ink = "#26374A";
+      b(0, 0, width, height, "#293C50");
+      for (let x = 0; x < width; x += 24) {
+        for (let y = 0; y < height; y += 24) b(x + 2, y + 2, 2, 2, "#48605F");
+      }
+      if (clinicDay.sortComplete) {
+        clinicText("Transmission challenge complete!", 18, 8, width - 36, 16, "#F2EFE9", "Space Mono");
+        const sparkle = zoomMotionQuery.matches || Math.floor(time * 4) % 2 === 0;
+        if (sparkle) {
+          b(width - 31, 12, 4, 12, "#F1C15D");
+          b(width - 35, 16, 12, 4, "#F1C15D");
+        }
+        const textSize = Math.max(14, 14 / gameScale);
+        const lesson = "Hepatitis B spreads through certain infected body fluids, not everyday social contact.";
+        const lessonY = 14 + textSize * 1.2;
+        const lines = wrapText(lesson, width - 36, `500 ${textSize}px "IBM Plex Sans"`).length;
+        clinicText(lesson, 18, lessonY, width - 36, 14, "#F2EFE9");
+        const areaTop = lessonY + lines * textSize * 1.2 + 8;
+        const cardHeight = Math.max(0, Math.min(92, height - areaTop - 10));
+        const cardY = areaTop + Math.max(0, (height - areaTop - 10 - cardHeight) / 2);
+        const cardWidth = Math.min(100, (width - 50) / 5);
+        const startX = (width - cardWidth * 5 - 8 * 4) / 2;
+        const progress = zoomMotionQuery.matches ? 1 : Math.min(1, (clinicDay.elapsed - clinicDay.effectAt) / 450);
+        clinicMyths.forEach((item, index) => {
+          const x = startX + index * (cardWidth + 8);
+          const animatedHeight = cardHeight * (.55 + .45 * progress);
+          const y = cardY + (cardHeight - animatedHeight) / 2;
+          b(x + 2, y + 2, cardWidth, animatedHeight, "#18243B");
+          b(x, y, cardWidth, animatedHeight, item.color);
+          b(x + 3, y + 3, cardWidth - 6, animatedHeight - 6, "#F5E9CE");
+          if (animatedHeight > 12) drawSortIllustration(item.art, x + 5, y + 5, cardWidth - 10, animatedHeight - 10);
+        });
+        return;
+      }
+      clinicText(`TRANSMISSION ${clinicDay.myth + 1} / 5   POINTS ${clinicDay.score}`,
+        10, 3, width - 20, 14, "#F2EFE9", "Space Mono");
+      layout.bins.forEach(drawSortZone);
+      const item = clinicMyths[clinicDay.myth];
+      let rect = { ...layout.card };
+      const age = Math.max(0, clinicDay.elapsed - clinicDay.effectAt);
+      const progress = zoomMotionQuery.matches ? 1 : Math.min(1, age / 350);
+      const dragging = clinicDay.pointer && clinicDay.pointerStart && clinicDay.selected === 0;
+      if (dragging) {
+        rect.x = clinicDay.pointer.x - rect.width / 2;
+        rect.y = clinicDay.pointer.y - rect.height / 2;
+      } else if (clinicDay.answered) {
+        const bin = layout.bins[clinicDay.effectBin];
+        const scale = 1 - .5 * progress;
+        rect = { x: rect.x + (bin.x + bin.width / 2 - rect.width * scale / 2 - rect.x) * progress,
+          y: rect.y + (bin.y + bin.height / 2 - rect.height * scale / 2 - rect.y) * progress,
+          width: rect.width * scale, height: rect.height * scale };
+      } else if (clinicDay.feedbackOpen && !zoomMotionQuery.matches && age < 350) {
+        rect.x += Math.sin(age / 35) * 5 * (1 - progress);
+      } else if (!clinicDay.feedbackOpen && !zoomMotionQuery.matches) {
+        rect.y -= (clinicDay.sortHover ? 3 : 0) + Math.sin(time * 2) * 1.5;
+      }
+      if (!clinicDay.answered || progress < 1) {
+        context.save();
+        if (dragging && !zoomMotionQuery.matches) {
+          context.translate(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          context.rotate(.035);
+          context.translate(-rect.x - rect.width / 2, -rect.y - rect.height / 2);
+        }
+        if (clinicDay.answered) {
+          context.translate(rect.x, rect.y);
+          context.scale(rect.width / layout.card.width, rect.height / layout.card.height);
+          drawSortCard({ x: 0, y: 0, width: layout.card.width, height: layout.card.height }, item, false);
+        } else drawSortCard(rect, item, clinicDay.selected === 0);
+        context.restore();
+      }
+      if (clinicDay.answered && !zoomMotionQuery.matches && age < 700) {
+        const bin = layout.bins[clinicDay.effectBin];
+        for (let i = 0; i < 6; i++) {
+          const angle = i * Math.PI / 3;
+          const distance = 10 + Math.min(age / 16, 30);
+          const x = bin.x + bin.width / 2 + Math.cos(angle) * distance;
+          const y = bin.y + bin.height / 2 + Math.sin(angle) * distance;
+          b(x - 2, y - 2, 4, 4, i % 2 ? "#F5E9CE" : "#E0A030");
+        }
+      }
+      if (clinicDay.feedbackOpen && (zoomMotionQuery.matches || age >= 350)) {
+        const area = { x: layout.bins[0].x, y: layout.bins[0].y,
+          width: width - layout.bins[0].x - 10, height: layout.bins[0].height };
+        const correct = clinicDay.answered;
+        b(area.x + 3, area.y + 3, area.width, area.height, "#18243B");
+        b(area.x, area.y, area.width, area.height, ink);
+        b(area.x + 4, area.y + 4, area.width - 8, area.height - 8, correct ? "#80D0BE" : "#ECA58A");
+        b(area.x + 8, area.y + 8, area.width - 16, area.height - 16, "#F5E9CE");
+        clinicText(correct ? "SORTED!" : "TRY AGAIN", area.x + 14, area.y + 10,
+          area.width - 28, 14, ink, "Space Mono");
+        drawSortIcon(area.x + area.width - 25, area.y + 25, 20, !correct);
+        const size = Math.max(14, 14 / gameScale);
+        clinicText(item.fact, area.x + 14, area.y + 16 + size * 1.2, area.width - 28, 14, ink);
+        if (correct) {
+          for (let i = 0; i < 4; i++) {
+            const x = area.x + area.width - 20 - i * 12;
+            b(x, area.y + area.height - 14 - (i % 2) * 5, 4, 4, "#E0A030");
+          }
+        }
+      }
     }
 
     function drawVaccineSymbol(type, x, y, unit = 2) {
@@ -3823,21 +4079,7 @@
       if (clinicDay.view === "clinic") {
         renderClinicWorld(width, height, t);
       } else if (clinicDay.view === "sort") {
-        clinicText(`TRANSMISSION ${clinicDay.myth + 1} / 5     POINTS ${clinicDay.score}`, 12, 4, width - 24, 16, colors.paper, "Space Mono");
-        let card = clinicDay.pointer && clinicDay.selected === 0
-          ? { ...layout.card, x: clinicDay.pointer.x - layout.card.width / 2, y: clinicDay.pointer.y - layout.card.height / 2 }
-          : layout.card;
-        const progress = Math.min(1, (clinicDay.elapsed - clinicDay.effectAt) / 650);
-        if (clinicDay.answered && !zoomMotionQuery.matches && progress < 1) {
-          const bin = layout.bins[clinicDay.effectBin];
-          card = { x: card.x + (bin.x - card.x) * progress, y: card.y + (bin.y - card.y) * progress,
-            width: card.width + (bin.width - card.width) * progress, height: card.height };
-        }
-        if (!clinicDay.answered || (!zoomMotionQuery.matches && progress < 1)) {
-          clinicTile(card, clinicMyths[clinicDay.myth].label, clinicDay.selected === 0);
-        }
-        if (height > 240) clinicText("Drag the card, or select it and choose a bin.", 32, 108, width - 64, 14, colors.paper);
-        layout.bins.forEach((rect, i) => clinicTile(rect, i ? "CANNOT SPREAD HEP B" : "CAN SPREAD HEP B"));
+        renderSortChallenge(width, height, layout, t);
       } else if (clinicDay.view === "vaccine") {
         if (clinicDay.feedbackOpen) renderVaccineReaction(width, height);
         else renderVaccineWorkstation(width, height, layout, t);
@@ -3848,7 +4090,7 @@
         drawClinicStudent(width - 150, height / 2, 100, 0, "talking");
         drawClinicStudent(width - 75, height / 2, 100, 1, "standing");
       }
-      if (clinicDay.feedbackOpen && clinicDay.view !== "vaccine") {
+      if (clinicDay.feedbackOpen && clinicDay.view !== "vaccine" && clinicDay.view !== "sort") {
         panel(24, 32, width - 48, height - 48);
         clinicText(clinicDay.feedback, 42, 50, width - 84, 16);
         clinicText("Select Next to continue.", 42, height - 54, width - 84, 14, colors.green);
@@ -4585,7 +4827,7 @@
         dialogueIndex: 0, dialogueStartedAt: 0, dialogueOpenedAt: 0, closingDialogue: null,
         direction: "down", walking: false, path: [], routeTarget: null,
         nurseVisited: false, mixed: false, rejected: false, elapsed: 0, frame: 0, lastFrame: 0,
-        effect: "", effectAt: 0, effectBin: 0, feedbackOpen: false });
+        effect: "", effectAt: 0, effectBin: 0, feedbackOpen: false, sortComplete: false, sortHover: false });
       clinicDay.keys.clear();
     }
 
@@ -4788,7 +5030,7 @@
 
     function clinicChoose(index) {
       if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden) return;
-      if (clinicDay.view === "sort" && !clinicDay.answered) {
+      if (clinicDay.view === "sort" && !clinicDay.answered && !clinicDay.sortComplete && !clinicDay.feedbackOpen) {
         if (index === 0) {
           clinicDay.selected = 0;
           clinicDay.feedback = "Card selected. Choose a bin.";
@@ -4802,6 +5044,7 @@
             clinicDay.feedback = clinicMyths[clinicDay.myth].fact;
           } else {
             clinicDay.feedback = `Not quite, try again. ${clinicMyths[clinicDay.myth].fact}`;
+            clinicDay.effectAt = clinicDay.elapsed;
           }
           clinicDay.feedbackOpen = true;
         } else clinicDay.feedback = "Select the card first.";
@@ -4842,9 +5085,14 @@
       }
       if (clinicDay.view === "clinic" && clinicDay.nurseVisited) {
         clinicDay.view = "sort";
+      } else if (clinicDay.view === "sort" && clinicDay.sortComplete) {
+        clinicDay.view = "vaccine";
       } else if (clinicDay.view === "sort" && clinicDay.answered) {
         clinicDay.myth++;
-        if (clinicDay.myth === clinicMyths.length) clinicDay.view = "vaccine";
+        if (clinicDay.myth === clinicMyths.length) {
+          clinicDay.sortComplete = true;
+          clinicDay.effectAt = clinicDay.elapsed;
+        }
       } else if (clinicDay.view === "vaccine" && clinicDay.mixed && clinicDay.rejected) {
         clinicDay.view = "summary";
       } else if (clinicDay.view === "summary") {
@@ -4859,7 +5107,10 @@
       clinicDay.selected = null;
       clinicDay.feedback = "";
       clinicDay.focus = 0;
-      liveMessage.textContent = clinicDay.view === "sort" ? "Sort the situation card." :
+      clinicDay.sortHover = false;
+      liveMessage.textContent = clinicDay.view === "sort" ? clinicDay.sortComplete
+        ? "Transmission challenge complete! Hepatitis B spreads through certain infected body fluids, not everyday social contact."
+        : "Sort the situation card." :
         clinicDay.view === "vaccine" ? "Choose an ingredient for the training station." : "Mission complete.";
       updateInterface();
       canvas.focus();
@@ -4900,7 +5151,14 @@
     }
 
     function handleClinicPointerMove(event) {
-      if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden || !clinicDay.pointerStart) return;
+      if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden) return;
+      if (!clinicDay.pointerStart) {
+        if (clinicDay.view === "sort" && !clinicDay.feedbackOpen && !clinicDay.sortComplete) {
+          const hover = pointInRect(clinicPoint(event), clinicLayout(PHASE_WIDTH, tissueContentHeight()).card);
+          if (hover !== clinicDay.sortHover) { clinicDay.sortHover = hover; draw(); }
+        }
+        return;
+      }
       clinicDay.pointer = clinicPoint(event);
       draw();
     }
@@ -4927,6 +5185,11 @@
       if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden) return;
       const key = event.key.toLowerCase();
       if (clinicDay.feedbackOpen && (key === "enter" || key === " ") && !event.repeat) {
+        event.preventDefault();
+        advanceClinicDay();
+        return;
+      }
+      if (clinicDay.view === "sort" && clinicDay.sortComplete && (key === "enter" || key === " ") && !event.repeat) {
         event.preventDefault();
         advanceClinicDay();
         return;
@@ -5243,7 +5506,7 @@
       }
       if (state.screen === "phase" && state.phase === 4 && !state.paused) {
         actionButton.disabled = !clinicDay.feedbackOpen && ((clinicDay.view === "clinic" && !clinicDay.nurseVisited)
-          || (clinicDay.view === "sort" && !clinicDay.answered)
+          || (clinicDay.view === "sort" && !clinicDay.answered && !clinicDay.sortComplete)
           || (clinicDay.view === "vaccine" && (!clinicDay.mixed || !clinicDay.rejected)));
       }
       actionNote.classList.toggle(
@@ -5296,10 +5559,13 @@
               : tissueDetective.page === 2 ? "Finish phase" : "Next";
       } else if (state.phase === 4) {
         actionNote.textContent = clinicDay.view === "clinic" ? "WASD to move. E to interact."
-          : clinicDay.view === "sort" ? "Drag or select the card, then choose a bin."
+          : clinicDay.view === "sort" ? clinicDay.sortComplete ? "Hepatitis B does not spread through everyday social contact."
+            : "Drag or select the card, then choose a bin."
             : clinicDay.view === "vaccine" ? "Select an ingredient, then the station." : "Mission complete.";
         actionButton.textContent = clinicDay.view === "clinic" ? "Start challenge"
           : clinicDay.view === "summary" ? "Finish phase"
+            : clinicDay.view === "sort" && clinicDay.sortComplete ? "Build vaccine"
+              : clinicDay.view === "sort" && clinicDay.feedbackOpen && !clinicDay.answered ? "Retry"
             : clinicDay.view === "vaccine" && clinicDay.feedbackOpen
               ? clinicDay.effect === "mix" ? "Continue" : "Retry"
               : clinicDay.view === "vaccine" && clinicDay.mixed && clinicDay.rejected ? "Finish lab" : "Next";
@@ -5622,6 +5888,12 @@
     });
     canvas.addEventListener("pointerdown", handleClinicPointerDown);
     canvas.addEventListener("pointermove", handleClinicPointerMove);
+    canvas.addEventListener("pointerleave", () => {
+      if (clinicDay.sortHover && !clinicDay.pointerStart) {
+        clinicDay.sortHover = false;
+        draw();
+      }
+    });
     canvas.addEventListener("pointerup", handleClinicPointerUp);
     canvas.addEventListener("pointercancel", () => {
       clinicDay.pointerStart = null;
