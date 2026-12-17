@@ -7,7 +7,7 @@
   <title>Liver Defenders - A Liver Cell Lab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Pixelify+Sans:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: dark;
@@ -3202,14 +3202,15 @@
 
     function clinicLayout(width, height) {
       const cardHeight = Math.max(54, 44 / gameScale);
+      const vaccineTop = Math.ceil(10 + Math.max(16, 14 / gameScale) * 1.2 + Math.max(14, 14 / gameScale) * 1.2);
       return {
         card: { x: 75, y: 36, width: width - 150, height: cardHeight },
         bins: [
           { x: 24, y: height - cardHeight - 14, width: (width - 60) / 2, height: cardHeight },
           { x: width / 2 + 6, y: height - cardHeight - 14, width: (width - 60) / 2, height: cardHeight }
         ],
-        vials: [0, 1, 2].map(i => ({ x: 18 + i * 120, y: 76, width: 108, height: Math.min(105, height - 100) })),
-        station: { x: 405, y: 76, width: width - 425, height: height - 100 },
+        vials: [0, 1, 2].map(i => ({ x: 12 + i * 112, y: vaccineTop, width: 106, height: height - vaccineTop - 9 })),
+        station: { x: 355, y: vaccineTop, width: width - 367, height: height - vaccineTop - 9 },
         controls: [
           { x: 504, y: height - 125, width: 50, height: 44 },
           { x: 450, y: height - 79, width: 50, height: 44 },
@@ -3255,6 +3256,292 @@
       context.fillStyle = colors.red;
       context.fillRect(x - pixel, y + pixel, 2 * pixel, 8 * pixel);
       context.fillRect(x - 4 * pixel, y + 4 * pixel, 8 * pixel, 2 * pixel);
+    }
+
+    const vaccineArt = {
+      outline: "#18243B", navy: "#243C5A", indigo: "#454077", purple: "#8C65AF",
+      cyan: "#45DBDC", mint: "#9AF0D1", coral: "#EF819B", gold: "#F1C15D",
+      cream: "#F2EFE9", white: "#FFFFFF"
+    };
+
+    function vaccineBlock(x, y, width, height, fill) {
+      context.fillStyle = fill;
+      context.fillRect(Math.round(x), Math.round(y), Math.round(width), Math.round(height));
+    }
+
+    function drawVaccineSymbol(type, x, y, unit = 2) {
+      context.save();
+      context.translate(Math.round(x), Math.round(y));
+      context.scale(unit, unit);
+      const b = (x, y, w, h, color) => vaccineBlock(x, y, w, h, color);
+      const c = vaccineArt;
+      if (type === "antigen") {
+        b(2, 0, 4, 2, c.outline); b(0, 2, 8, 4, c.outline);
+        b(2, 6, 4, 2, c.outline); b(2, 2, 4, 4, c.cyan); b(3, 2, 2, 1, c.white);
+      } else if (type === "antibody") {
+        b(0, 0, 2, 4, c.gold); b(6, 0, 2, 4, c.gold);
+        b(2, 3, 4, 2, c.gold); b(3, 5, 2, 4, c.gold);
+      } else if (type === "memory") {
+        b(2, 0, 5, 1, c.outline); b(1, 1, 7, 7, c.outline);
+        b(2, 8, 5, 1, c.outline); b(2, 2, 5, 5, c.mint);
+        b(4, 3, 2, 3, c.indigo);
+      } else {
+        b(2, 1, 6, 8, c.outline); b(1, 2, 8, 6, c.outline);
+        b(3, 3, 4, 4, c.coral);
+        [[4, 0], [0, 4], [9, 4], [4, 9]].forEach(([px, py]) => b(px, py, 1, 1, c.purple));
+      }
+      context.restore();
+    }
+
+    function drawVaccineVial(x, y, width, height, index, time) {
+      const c = vaccineArt;
+      const scale = Math.min(width / 62, height / 78);
+      if (scale <= 0) return;
+      context.save();
+      context.translate(Math.round(x + width / 2), Math.round(y + height / 2));
+      context.scale(scale, scale);
+      context.translate(-31, -39);
+      const b = vaccineBlock;
+      const liquid = [c.cyan, c.coral, c.gold][index];
+      if (index === 1) {
+        b(6, 25, 8, 29, c.outline); b(52, 25, 8, 29, c.outline);
+        b(8, 28, 4, 23, c.purple); b(52, 28, 4, 23, c.purple);
+      }
+      b(10, 70, 46, 5, c.outline);
+      b(14, 14, 38, 58, c.outline);
+      b(18, 19, 30, 48, c.indigo);
+      b(21, 21, 24, 43, c.cream);
+      b(22, 38 + Math.round(Math.sin(time * 2 + index) * 2), 22, 25, liquid);
+      b(19, 23, 3, 30, c.white);
+      b(23, 18, 5, 5, c.white);
+      b(19, 8, 28, 10, c.outline);
+      b(22, 10, 22, 5, index === 1 ? c.purple : c.navy);
+      b(24, 11, 12, 2, c.cream);
+      if (index === 2) {
+        b(24, 3, 18, 8, c.outline);
+        b(27, 4, 12, 3, c.gold);
+      }
+      b(43, 26, 3, 3, c.white); b(43, 32, 3, 3, c.white); b(43, 38, 3, 3, c.white);
+      b(28, 58, 4, 3, c.white);
+      b(23, 45 - ((Math.floor(time * 5) + index * 3) % 8), 2, 2, c.white);
+      b(38, 54 - ((Math.floor(time * 4) + index * 5) % 12), 2, 2, c.white);
+      if (index === 0) drawVaccineSymbol("antigen", 25, 41, 1.4);
+      if (index === 1) drawVaccineSymbol("virus", 24, 39, 1.4);
+      if (index === 2) {
+        b(29, 42, 4, 4, c.white); b(27, 46, 8, 6, c.white); b(29, 52, 4, 2, c.white);
+      }
+      context.restore();
+    }
+
+    function drawVaccineStation(rect, time) {
+      const c = vaccineArt;
+      const held = clinicDay.selected !== null;
+      const over = held && (clinicDay.pointer
+        ? pointInRect(clinicDay.pointer, rect)
+        : clinicDay.keyboardFocus && clinicDay.focus === 3);
+      const b = vaccineBlock;
+      const labelHeight = Math.max(28, Math.max(14, 14 / gameScale) * 1.2 + 8);
+      const benchY = rect.y + rect.height - labelHeight - 8;
+      const mid = rect.x + rect.width / 2;
+      const top = rect.y + 9;
+      const chamberHeight = Math.max(40, benchY - top - 3);
+
+      b(rect.x + 3, rect.y + 4, rect.width - 6, rect.height - 4, c.outline);
+      b(rect.x, rect.y, rect.width, rect.height, over ? c.gold : "#677B86");
+      b(rect.x + 4, rect.y + 4, rect.width - 8, rect.height - 8, "#B8C6C1");
+      for (let x = rect.x + 8; x < rect.x + rect.width - 8; x += 24) {
+        b(x, rect.y + 6, 2, Math.max(0, benchY - rect.y - 6), "#9AAFAA");
+      }
+      b(rect.x + 8, rect.y + 13, rect.width - 16, 7, c.outline);
+      b(rect.x + 10, rect.y + 14, rect.width - 20, 3, "#D9E5DC");
+      b(rect.x + 23, rect.y + 18, 8, Math.max(5, benchY - rect.y - 25), c.outline);
+      b(rect.x + 25, rect.y + 18, 3, Math.max(5, benchY - rect.y - 25), c.cyan);
+      b(rect.x + rect.width - 32, rect.y + 18, 8, Math.max(5, benchY - rect.y - 25), c.outline);
+      b(rect.x + rect.width - 30, rect.y + 18, 3, Math.max(5, benchY - rect.y - 25), c.coral);
+
+      b(rect.x + 13, benchY - 30, 55, 27, c.outline);
+      b(rect.x + 16, benchY - 27, 49, 21, "#7D9095");
+      for (let i = 0; i < 3; i++) {
+        const x = rect.x + 21 + i * 14;
+        b(x, benchY - 25, 10, 16, c.outline);
+        b(x + 2, benchY - 22, 6, 11, [c.coral, c.gold, c.mint][i]);
+        b(x + 2, benchY - 24, 6, 2, c.cream);
+      }
+      const gaugeX = rect.x + rect.width - 61;
+      const gaugeY = Math.max(rect.y + 21, benchY - 49);
+      b(gaugeX + 3, gaugeY + 3, 41, 32, c.outline);
+      b(gaugeX, gaugeY, 41, 32, "#657782");
+      b(gaugeX + 4, gaugeY + 4, 33, 24, c.cream);
+      b(gaugeX + 8, gaugeY + 8, 25, 2, c.gold);
+      b(gaugeX + 19, gaugeY + 10, 3, 12, c.navy);
+      b(gaugeX + 21, gaugeY + 10 - Math.round(Math.sin(time * 2)), 7, 3, c.coral);
+      b(gaugeX + 4, gaugeY + 28, 33, 3, c.outline);
+
+      function chamberPath(x, y, w, h) {
+        context.beginPath();
+        context.moveTo(x + w * .32, y);
+        context.lineTo(x + w * .68, y);
+        context.lineTo(x + w * .68, y + h * .16);
+        context.lineTo(x + w * .84, y + h * .25);
+        context.lineTo(x + w * .84, y + h * .33);
+        context.lineTo(x + w, y + h * .40);
+        context.lineTo(x + w, y + h * .81);
+        context.lineTo(x + w * .88, y + h * .81);
+        context.lineTo(x + w * .88, y + h * .93);
+        context.lineTo(x + w * .75, y + h);
+        context.lineTo(x + w * .25, y + h);
+        context.lineTo(x + w * .12, y + h * .93);
+        context.lineTo(x + w * .12, y + h * .81);
+        context.lineTo(x, y + h * .81);
+        context.lineTo(x, y + h * .40);
+        context.lineTo(x + w * .16, y + h * .33);
+        context.lineTo(x + w * .16, y + h * .25);
+        context.lineTo(x + w * .32, y + h * .16);
+        context.closePath();
+      }
+      b(mid - 67, benchY - 5, 134, 8, c.outline);
+      b(mid - 60, benchY - 8, 120, 4, "#7D9095");
+      chamberPath(mid - 57, top, 114, chamberHeight);
+      context.fillStyle = c.outline;
+      context.fill();
+      chamberPath(mid - 51, top + 4, 102, chamberHeight - 8);
+      context.fillStyle = "#B7D9D5";
+      context.fill();
+      context.save();
+      chamberPath(mid - 47, top + 7, 94, chamberHeight - 14);
+      context.clip();
+      b(mid - 48, top + 7, 96, chamberHeight - 14, "#597B8A");
+      b(mid - 48, top + chamberHeight * .48 + Math.sin(time * 2) * 2,
+        96, chamberHeight * .52, clinicDay.mixed ? c.mint : c.cyan);
+      b(mid - 48, top + chamberHeight * .48 + Math.sin(time * 2) * 2, 96, 3, c.cream);
+      b(mid - 35, top + 16, 5, Math.max(5, chamberHeight - 35), c.white);
+      b(mid + 32, top + 23, 3, Math.max(5, chamberHeight - 42), "#B7D9D5");
+      for (let i = 0; i < 6; i++) {
+        const y = top + 10 + ((i * 11 + Math.floor(time * 12)) % Math.max(5, chamberHeight - 20));
+        b(mid - 26 + i * 10, y, 3, 3, i % 2 ? c.cream : c.gold);
+      }
+      if (clinicDay.mixed) {
+        drawVaccineSymbol("antigen", mid - 32, top + chamberHeight / 2 - 7, 2);
+        drawVaccineSymbol("antibody", mid - 8, top + chamberHeight / 2 - 7, 2);
+        drawVaccineSymbol("memory", mid + 16, top + chamberHeight / 2 - 8, 2);
+      }
+      context.restore();
+      b(mid - 26, top - 2, 52, 7, c.outline);
+      b(mid - 23, top, 46, 3, c.gold);
+
+      b(rect.x + 5, benchY, rect.width - 10, rect.height - (benchY - rect.y) - 4, c.outline);
+      b(rect.x + 9, benchY + 3, rect.width - 18, rect.height - (benchY - rect.y) - 10, "#9AABA8");
+      b(rect.x + 15, benchY + 5, rect.width - 30, 3, c.cream);
+      b(rect.x + 15, benchY + 10, 25, 7, c.navy);
+      b(rect.x + 19, benchY + 12, 5, 3, c.coral);
+      b(rect.x + 29, benchY + 12, 5, 3, c.mint);
+      b(rect.x + rect.width - 40, benchY + 10, 25, 7, c.navy);
+      b(rect.x + rect.width - 35, benchY + 12, 15, 2, c.gold);
+      b(mid - 107, benchY + 2, 214, labelHeight - 3, c.cream);
+      clinicText(over ? "RELEASE HERE" : "DROP HERE", mid, benchY + 3,
+        rect.width - 24, 14, c.outline, "Space Mono", "center");
+    }
+
+    function renderVaccineWorkstation(width, height, layout, time) {
+      const c = vaccineArt;
+      vaccineBlock(0, 0, width, height, c.outline);
+      drawZoomText("BUILD THE VACCINE", 12, 3, width - 24, 16, c.cream, "Pixelify Sans", 700);
+      const instruction = [
+        "Selected HBsAg: hepatitis B surface antigen.",
+        "Selected whole hepatitis B virus (incorrect).",
+        "Selected water: not the active ingredient."
+      ][clinicDay.selected] || "A model, not real vaccine-making. Select a vial.";
+      clinicText(instruction,
+        12, 7 + Math.max(16, 14 / gameScale) * 1.2, width - 24, 14, c.cream);
+      const rack = {
+        x: layout.vials[0].x, y: layout.vials[0].y,
+        width: layout.vials[2].x + layout.vials[2].width - layout.vials[0].x,
+        height: layout.vials[0].height
+      };
+      vaccineBlock(rack.x + 4, rack.y + 4, rack.width, rack.height, c.outline);
+      vaccineBlock(rack.x, rack.y, rack.width, rack.height, "#647681");
+      vaccineBlock(rack.x + 5, rack.y + 5, rack.width - 10, rack.height - 10, "#B8C6C1");
+      context.save();
+      context.beginPath();
+      context.rect(rack.x + 5, rack.y + 5, rack.width - 10, rack.height - 10);
+      context.clip();
+      for (let x = rack.x + 6; x < rack.x + rack.width; x += 24) {
+        for (let y = rack.y + 6; y < rack.y + rack.height; y += 24) {
+          if (((x - rack.x - 6) / 24 + (y - rack.y - 6) / 24) % 2 === 0) {
+            vaccineBlock(x, y, 24, 24, "#A9BAB5");
+          }
+        }
+      }
+      vaccineBlock(rack.x + 2, rack.y + 10, rack.width - 4, 8, c.outline);
+      vaccineBlock(rack.x + 5, rack.y + 11, rack.width - 10, 3, "#E4ECE4");
+      context.restore();
+      layout.vials.forEach((rect, index) => {
+        const selected = clinicDay.selected === index;
+        const fontSize = Math.max(14, 14 / gameScale);
+        const labelHeight = fontSize * 2.4 + 8;
+        const artHeight = Math.max(20, rect.height - labelHeight - 18);
+        if (selected) {
+          vaccineBlock(rect.x + 4, rect.y + 4, rect.width - 8, rect.height - 8, c.gold);
+          vaccineBlock(rect.x + 7, rect.y + 7, rect.width - 14, rect.height - 14, "#B8C6C1");
+        }
+        const shelfY = rect.y + rect.height - labelHeight - 4;
+        vaccineBlock(rect.x + 2, shelfY, rect.width + 2, 8, c.outline);
+        vaccineBlock(rect.x + 4, shelfY + 1, rect.width - 2, 3, "#DDE6DC");
+        vaccineBlock(rect.x + 6, rect.y + rect.height - labelHeight, rect.width - 12, labelHeight - 5, c.outline);
+        vaccineBlock(rect.x + 8, rect.y + rect.height - labelHeight + 2, rect.width - 16, labelHeight - 9, c.cream);
+        drawVaccineVial(rect.x + 6, rect.y + 9, rect.width - 12, artHeight, index, time);
+        const labels = [["HBsAg", "USE"], ["VIRUS", "NO"], ["WATER", "NO"]][index];
+        clinicText(labels[0], rect.x + rect.width / 2, rect.y + rect.height - labelHeight + 1,
+          rect.width - 8, 14, c.outline, "Space Mono", "center");
+        clinicText(labels[1], rect.x + rect.width / 2, rect.y + rect.height - fontSize * 1.2 - 8,
+          rect.width - 8, 14, index === 0 ? colors.green : colors.red, "Space Mono", "center");
+      });
+      drawVaccineStation(layout.station, time);
+      if (clinicDay.pointer && clinicDay.selected !== null && clinicDay.pointerStart) {
+        drawVaccineVial(clinicDay.pointer.x - 24, clinicDay.pointer.y - 32, 48, 64, clinicDay.selected, time);
+      }
+    }
+
+    function renderVaccineReaction(width, height) {
+      const c = vaccineArt;
+      const age = zoomMotionQuery.matches ? 5000 : Math.max(0, clinicDay.elapsed - clinicDay.effectAt);
+      const right = width * .58;
+      vaccineBlock(12, 10, width - 24, height - 20, c.cream);
+      vaccineBlock(18, 16, right - 28, height - 32, c.cream);
+      clinicText(clinicDay.feedback, 27, 22, right - 40, 14, c.outline);
+      clinicText(clinicDay.effect === "mix" ? "Choose Continue to return." : "Choose Retry to try again.",
+        27, height - Math.max(44, 29 / gameScale),
+        right - 40, 14, colors.green);
+      vaccineBlock(right, 16, width - right - 18, height - 32, c.navy);
+      const fontSize = Math.max(14, 14 / gameScale);
+      clinicText("IMMUNE SYSTEM", right + 12, 22, width - right - 24, 14, c.cream, "Space Mono");
+      const top = 28 + fontSize * 1.2;
+      const row = Math.max(29, fontSize * 1.25);
+      const iconX = right + 18;
+      vaccineBlock(iconX + 8, top + 8, 3, row * 2, c.purple);
+      const mixed = clinicDay.effect === "mix";
+      if (mixed && age < 900) {
+        drawVaccineVial(iconX - 7, top - 3, 32, 32, 0, age / 1000);
+        vaccineBlock(iconX + 18, top + 8 + age / 900 * row, 5, 5, c.cyan);
+      } else {
+        const rejected = clinicDay.effect === "reject";
+        const offset = rejected && age < 900 ? -Math.round(age / 900 * 10) : 0;
+        if (clinicDay.effect === "water") drawVaccineVial(iconX - 6, top - 4, 28, 28, 2, 0);
+        else drawVaccineSymbol(mixed ? "antigen" : "virus", iconX + offset, top + 2, 2);
+        if (rejected) vaccineBlock(iconX + 20, top + 2, 3, 17, c.coral);
+      }
+      if (clinicDay.mixed && (!mixed || age >= 900)) {
+        const recognition = mixed ? Math.max(0, 1 - Math.abs(age - 1450) / 550) : 0;
+        drawVaccineSymbol("antibody", iconX + recognition * 18, top + row + 2 - recognition * row, 2);
+      }
+      if (clinicDay.mixed && (!mixed || age >= 1800)) drawVaccineSymbol("memory", iconX, top + row * 2 + 2, 2);
+      const labels = [
+        mixed ? "HBsAg enters" : clinicDay.effect === "water" ? "No antigen" : "Virus rejected",
+        clinicDay.mixed ? "Antibodies form" : "Antibodies wait",
+        clinicDay.mixed ? "Memory cells stay" : "Memory waits"
+      ];
+      labels.forEach((label, i) =>
+        clinicText(label, right + 47, top + row * i, width - right - 70, 14, c.cream));
     }
 
     function renderClinicDay(width, height) {
@@ -3326,68 +3613,8 @@
         if (height > 240) clinicText("Drag the card, or select it and choose a bin.", 32, 108, width - 64, 14, colors.paper);
         layout.bins.forEach((rect, i) => clinicTile(rect, i ? "CANNOT SPREAD HEP B" : "CAN SPREAD HEP B"));
       } else if (clinicDay.view === "vaccine") {
-        clinicText("BUILD THE VACCINE", 12, 4, width - 24, 16, colors.paper, "Space Mono");
-        clinicText((clinicDay.mixed
-          ? "Try the complete virus, then finish the mission."
-          : "Pick HBsAg, whole virus or water. Drop it in."),
-          18, 30, width - 36, 14, colors.paper);
-        layout.vials.forEach((r, i) => {
-          const colorsVial = ["#39D6D0", "#E978A8", "#D9A441"];
-          panel(r.x, r.y, r.width, r.height, clinicDay.selected === i ? "#D9A441" : colors.paper);
-          const x = r.x + r.width / 2;
-          context.fillStyle = colors.ink;
-          context.fillRect(x - 13, r.y + 10, 26, 43);
-          context.fillStyle = colorsVial[i];
-          context.fillRect(x - 10, r.y + 23 + Math.sin(t * 3 + i) * 2, 20, 27);
-          context.fillStyle = colors.ink;
-          context.fillRect(x - 8, r.y + 5, 16, 5);
-          clinicText(["HBsAg", "VIRUS", "WATER"][i], r.x + 4, r.y + 58, r.width - 8, 14, colors.ink, "Space Mono", "center");
-        });
-        const r = layout.station;
-        panel(r.x, r.y, r.width, r.height, "#3A9DAB");
-        context.fillStyle = "#644B87";
-        context.fillRect(r.x + 12, r.y + 34, r.width - 24, r.height - 46);
-        context.fillStyle = "#34466B";
-        context.fillRect(r.x + 18, r.y + 38, r.width - 36, r.height - 54);
-        const sparks = ["#39D6D0", "#E978A8", "#D9A441", "#A98ED1"];
-        for (let i = 0; i < 6; i++) {
-          context.fillStyle = sparks[i % sparks.length];
-          const x = r.x + 24 + i * (r.width - 48) / 6;
-          const y = r.y + 38 + ((i * 13 + Math.floor(t * 12)) % Math.max(1, r.height - 57));
-          context.fillRect(Math.round(x), Math.round(y), 4, 4);
-        }
-        clinicText("TRAINING STATION", r.x + 8, r.y + 8, r.width - 16, 14, colors.ink, "Space Mono", "center");
-        if (clinicDay.mixed) {
-          context.fillStyle = "#D9A441";
-          for (let i = 0; i < 4; i++) {
-            const x = r.x + 30 + i * 37;
-            const y = r.y + 42 + Math.sin(t * 3 + i) * 3;
-            context.fillRect(x, y, 8, 15);
-            context.fillRect(x - 6, y, 20, 5);
-          }
-          context.fillStyle = "#E978A8";
-          context.fillRect(r.x + r.width - 42, r.y + 42, 18, 18);
-          clinicText("ANTIBODIES + MEMORY", r.x + 12, r.y + r.height - 25, r.width - 24, 14, colors.paper, "IBM Plex Sans", "center");
-        } else {
-          context.fillStyle = "#39D6D0";
-          for (let i = 0; i < 5; i++) context.fillRect(r.x + 25 + i * 30, r.y + 75 - ((t * 15 + i * 12) % 35), 5, 5);
-          clinicText("DROP HERE", r.x + 12, r.y + r.height - 25, r.width - 24, 14, colors.paper, "Space Mono", "center");
-        }
-        if (clinicDay.pointer && clinicDay.selected !== null && clinicDay.pointerStart) {
-          context.fillStyle = colors.ink;
-          context.fillRect(clinicDay.pointer.x - 12, clinicDay.pointer.y - 20, 24, 40);
-          context.fillStyle = clinicDay.selected === 0 ? "#39D6D0" : "#D9A441";
-          context.fillRect(clinicDay.pointer.x - 9, clinicDay.pointer.y - 8, 18, 25);
-        } else if (!zoomMotionQuery.matches && clinicDay.effect === "mix" && clinicDay.elapsed - clinicDay.effectAt < 700) {
-          const p = (clinicDay.elapsed - clinicDay.effectAt) / 700;
-          context.fillStyle = "#39D6D0";
-          context.fillRect(85 + p * (r.x - 60), 100 + p * 35, 18, 24);
-        } else if (!zoomMotionQuery.matches && clinicDay.effect === "reject" && clinicDay.elapsed - clinicDay.effectAt < 700) {
-          const p = (clinicDay.elapsed - clinicDay.effectAt) / 700;
-          context.fillStyle = colors.red;
-          context.fillRect(r.x + 20 - p * 100, r.y + 55, 20, 20);
-        }
-        clinicText("Crafting is a model, not real vaccine-making.", 18, height - 23, width - 36, 14, colors.paper);
+        if (clinicDay.feedbackOpen) renderVaccineReaction(width, height);
+        else renderVaccineWorkstation(width, height, layout, t);
       } else {
         clinicText("MISSION COMPLETE", 12, 4, width - 24, 18, colors.paper, "Space Mono");
         panel(12, 38, width - 24, height - 50);
@@ -3395,7 +3622,7 @@
         drawClinicStudent(width - 150, height / 2, 100, 0, "talking");
         drawClinicStudent(width - 75, height / 2, 100, 1, "standing");
       }
-      if (clinicDay.feedbackOpen) {
+      if (clinicDay.feedbackOpen && clinicDay.view !== "vaccine") {
         panel(24, 32, width - 48, height - 48);
         clinicText(clinicDay.feedback, 42, 50, width - 84, 16);
         clinicText("Select Next to continue.", 42, height - 54, width - 84, 14, colors.green);
@@ -4221,24 +4448,24 @@
           }
           clinicDay.feedbackOpen = true;
         } else clinicDay.feedback = "Select the card first.";
-      } else if (clinicDay.view === "vaccine") {
-        if (index === 1) {
-          clinicDay.selected = null;
-          clinicDay.rejected = true;
-          clinicDay.effect = "reject";
-          clinicDay.effectAt = clinicDay.elapsed;
-          clinicDay.feedback = "The hepatitis B vaccine uses a harmless piece of the virus, not the complete virus. It cannot cause hepatitis B.";
-          clinicDay.feedbackOpen = true;
-        } else if (index === 0 || index === 2) {
+      } else if (clinicDay.view === "vaccine" && !clinicDay.feedbackOpen) {
+        if (index >= 0 && index < 3) {
           clinicDay.selected = index;
           clinicDay.feedback = `${clinicTargetLabel(index)} selected. Move it to the station.`;
         } else if (index === 3 && clinicDay.selected !== null) {
           if (clinicDay.selected === 0) {
             clinicDay.mixed = true;
             clinicDay.effect = "mix";
-            clinicDay.effectAt = clinicDay.elapsed;
-            clinicDay.feedback = "Hepatitis B surface antigen (HBsAg) trains immune memory and antibodies before exposure.";
-          } else clinicDay.feedback = "Water alone cannot train the immune system. Try another ingredient.";
+            clinicDay.feedback = "Vaccine complete! Your immune system has learned to recognize Hepatitis B. HBsAg is a harmless surface antigen.";
+          } else if (clinicDay.selected === 1) {
+            clinicDay.rejected = true;
+            clinicDay.effect = "reject";
+            clinicDay.feedback = "Not quite! The Hepatitis B vaccine uses a harmless surface antigen, not the complete virus. It cannot cause Hepatitis B.";
+          } else {
+            clinicDay.effect = "water";
+            clinicDay.feedback = "Water is not the active ingredient needed to train the immune system. Try HBsAg.";
+          }
+          clinicDay.effectAt = clinicDay.elapsed;
           clinicDay.feedbackOpen = true;
           clinicDay.selected = null;
         } else clinicDay.feedback = "Select an ingredient first.";
@@ -4325,8 +4552,7 @@
       const moved = Math.hypot(point.x - start.point.x, point.y - start.point.y) > 8;
       clinicDay.pointerStart = null;
       clinicDay.pointer = null;
-      if (clinicDay.view === "vaccine" && moved && start.index === 1 && index === 3) clinicChoose(1);
-      else if (index >= 0 && (index === start.index || moved)) clinicChoose(index);
+      if (index >= 0 && (index === start.index || moved)) clinicChoose(index);
       else if (moved) {
         clinicDay.selected = null;
         clinicDay.feedback = "Try again. Move the item to a destination.";
@@ -4711,7 +4937,10 @@
           : clinicDay.view === "sort" ? "Drag or select the card, then choose a bin."
             : clinicDay.view === "vaccine" ? "Select an ingredient, then the station." : "Mission complete.";
         actionButton.textContent = clinicDay.view === "clinic" ? "Start challenge"
-          : clinicDay.view === "summary" ? "Finish phase" : "Next";
+          : clinicDay.view === "summary" ? "Finish phase"
+            : clinicDay.view === "vaccine" && clinicDay.feedbackOpen
+              ? clinicDay.effect === "mix" ? "Continue" : "Retry"
+              : clinicDay.view === "vaccine" && clinicDay.mixed && clinicDay.rejected ? "Finish lab" : "Next";
       } else {
         const phase = phases[state.phase];
         actionNote.textContent = `${phase.clue} No penalties. Try again or open the glossary.`;
@@ -5035,7 +5264,7 @@
     canvas.addEventListener("pointercancel", () => {
       clinicDay.pointerStart = null;
       clinicDay.pointer = null;
-      clinicDay.selected = false;
+      clinicDay.selected = null;
     });
     canvas.addEventListener("keydown", handleClinicKeyboard);
     canvas.addEventListener("keyup", event => clinicDay.keys.delete(event.key.toLowerCase()));
