@@ -239,6 +239,7 @@
       min-height: calc(44px / var(--game-scale, 1)) !important;
     }
     .phase-six-active #action-button { min-width: calc(185px / var(--game-scale, 1)); }
+    .final-results-active #action-button { min-width: calc(145px / var(--game-scale, 1)); }
     .certificate-name-entry {
       flex: 1 1 auto;
       min-width: 0;
@@ -252,6 +253,135 @@
     }
     .certificate-name-entry:focus-visible { outline: 3px solid #E0A030; outline-offset: -4px; }
     .certificate-name-entry[hidden] { display: none; }
+    .final-results {
+      position: absolute;
+      z-index: 1;
+      top: 68px;
+      right: 12px;
+      bottom: var(--results-footer-height, 52px);
+      left: 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      background: #182839;
+      color: #F7EBCF;
+      font: 500 max(14px, calc(13px / var(--game-scale, 1))) / 1.15 var(--sans);
+    }
+    .final-results[hidden] { display: none; }
+    .final-results:focus-visible { outline: 3px solid #75DAD2; outline-offset: -3px; }
+    .results-header, .results-panel, .results-score {
+      border: 3px solid #141815;
+      box-shadow: inset 0 0 0 2px #526D7A, 3px 3px 0 #141815;
+    }
+    .results-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      background: #26374A;
+    }
+    .results-trophy { flex: 0 0 42px; width: 42px; height: 42px; shape-rendering: crispEdges; }
+    .results-heading { flex: 1 1 max(160px, calc(145px / var(--game-scale, 1))); min-width: 0; }
+    .results-heading h2 {
+      margin: 0;
+      color: #F1C15D;
+      font: 700 max(20px, calc(17px / var(--game-scale, 1))) / 1 "Pixelify Sans", var(--mono);
+    }
+    .results-heading p { margin: 3px 0 0; }
+    .results-score {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      background: #F1C15D;
+      color: #182839;
+      text-align: center;
+      white-space: nowrap;
+      font: 700 max(14px, calc(13px / var(--game-scale, 1))) / 1.05 "Pixelify Sans", var(--mono);
+    }
+    .results-score strong { display: block; font-size: 1.5em; }
+    .results-compact .results-header {
+      display: grid;
+      grid-template-columns: max(32px, calc(20px / var(--game-scale, 1))) minmax(0, 1fr) auto;
+      gap: 4px;
+      padding: 3px;
+    }
+    .results-compact .results-trophy {
+      width: max(32px, calc(20px / var(--game-scale, 1)));
+      height: max(32px, calc(20px / var(--game-scale, 1)));
+    }
+    .results-compact .results-heading h2 {
+      font-size: max(18px, calc(14px / var(--game-scale, 1)));
+      overflow-wrap: anywhere;
+    }
+    .results-compact .results-score {
+      padding: 3px;
+      font-size: calc(11px / var(--game-scale, 1));
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(max(250px, calc(200px / var(--game-scale, 1))), 1fr));
+      gap: 7px;
+      margin-top: 7px;
+    }
+    .results-panel { min-width: 0; padding: 7px; background: #26374A; }
+    .results-panel h3 {
+      margin: 0 0 5px;
+      color: #75DAD2;
+      font: 700 max(15px, calc(13px / var(--game-scale, 1))) / 1 "Pixelify Sans", var(--mono);
+    }
+    .results-badges {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(max(88px, calc(85px / var(--game-scale, 1))), 1fr));
+      gap: 4px;
+    }
+    .result-badge {
+      min-width: 0;
+      padding: 3px;
+      border: 2px solid #141815;
+      background: #3A4B5D;
+      text-align: center;
+      overflow-wrap: anywhere;
+      font: 700 max(12px, calc(12px / var(--game-scale, 1))) / 1.05 "Pixelify Sans", var(--mono);
+    }
+    .result-badge:not(.earned) { opacity: .6; }
+    .result-badge svg {
+      display: block;
+      width: max(32px, calc(24px / var(--game-scale, 1)));
+      height: max(32px, calc(24px / var(--game-scale, 1)));
+      margin: 0 auto 2px;
+      shape-rendering: crispEdges;
+    }
+    .results-recap { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .results-recap li { display: flex; align-items: flex-start; gap: 6px; }
+    .results-recap li::before {
+      content: "";
+      flex: 0 0 9px;
+      height: 9px;
+      margin-top: 3px;
+      border: 2px solid #141815;
+      background: #75DAD2;
+      box-shadow: 2px 2px 0 #141815;
+    }
+    .results-recap li:nth-child(3n+2)::before { background: #CFABD9; }
+    .results-recap li:nth-child(3n)::before { background: #F28C85; }
+    .results-error { margin: 5px 0 0; color: #FFD0B6; font-weight: 700; }
+    .results-error:empty { display: none; }
+    .results-scroll-hint {
+      position: absolute;
+      z-index: 1;
+      right: 12px;
+      bottom: var(--results-footer-height, 52px);
+      left: 12px;
+      height: calc(16px / var(--game-scale, 1));
+      background: #405C6B;
+      color: #F7EBCF;
+      text-align: center;
+      font: 700 calc(11px / var(--game-scale, 1)) / 1.3 "Pixelify Sans", var(--mono);
+      pointer-events: none;
+    }
+    .results-scroll-hint[hidden] { display: none; }
+    @keyframes results-sparkle { 50% { opacity: .4; } }
+    .results-sparkle { animation: results-sparkle 1.2s steps(2, end) 3; }
     .phase-one-active .status-strip,
     .phase-one-active .action-note,
     .phase-one-active .utility-button,
@@ -986,6 +1116,39 @@
                   <div class="canvas-wrap">
                     <canvas id="game-canvas" tabindex="0" role="application" aria-label="Liver Defenders title screen. In Phase 1, use arrow keys to move the focus marker and Enter or Space to select, drop or explore."></canvas>
                   </div>
+                  <section class="final-results" id="final-results" aria-labelledby="results-title" tabindex="0" hidden="hidden">
+                    <div class="results-header">
+                      <svg class="results-trophy" viewBox="0 0 32 32" aria-hidden="true">
+                        <path fill="#141815" d="M7 3h18v4h5v8h-3v3h-5v4h-3v3h5v4H8v-4h5v-3h-3v-4H5v-3H2V7h5z"/>
+                        <path fill="#F1C15D" d="M9 5h14v10h-2v3h-3v5h-4v-5h-3v-3H9zm-5 4h3v5H5v-2H4zm21 0h3v3h-1v2h-2zM10 26h12v1H10z"/>
+                        <path class="results-sparkle" fill="#F7EBCF" d="M13 7h3v3h3v2h-3v3h-3v-3h-3v-2h3z"/>
+                      </svg>
+                      <div class="results-heading">
+                        <h2 id="results-title">MISSION COMPLETE!</h2>
+                        <p>You've completed your Liver Defender training!</p>
+                        <p class="results-error" id="results-error" role="status"></p>
+                      </div>
+                      <div class="results-score"><strong id="results-score"></strong> QUESTIONS CORRECT</div>
+                    </div>
+                    <div class="results-grid">
+                      <section class="results-panel" aria-labelledby="results-badges-title">
+                        <h3 id="results-badges-title">BADGE COLLECTION</h3>
+                        <div class="results-badges" id="results-badges"></div>
+                      </section>
+                      <section class="results-panel" aria-labelledby="results-recap-title">
+                        <h3 id="results-recap-title">WHAT YOU LEARNED</h3>
+                        <ul class="results-recap">
+                          <li>Cells form tissues, organs and systems.</li>
+                          <li>Hepatocytes are working liver cells.</li>
+                          <li>Hepatitis B uses liver cells to copy.</li>
+                          <li>Ongoing inflammation can cause scarring.</li>
+                          <li>Vaccines prepare immune memory.</li>
+                          <li>Memory helps the body respond to hepatitis B.</li>
+                        </ul>
+                      </section>
+                    </div>
+                  </section>
+                  <div class="results-scroll-hint" id="results-scroll-hint" aria-hidden="true" hidden="hidden">SCROLL TO EXPLORE &#8595;</div>
                   <div class="action-row">
                     <button class="utility-button" id="tissue-zoom-button" type="button" hidden="hidden">Zoom in</button>
                     <div class="cell-defense-choices" id="cell-defense-choices" role="group" aria-label="Choose an answer" hidden="hidden">
@@ -994,7 +1157,7 @@
                     </div>
                     <p class="action-note" id="action-note">A 15-minute science mission about liver cells and hepatitis B.</p>
                     <input class="certificate-name-entry" id="certificate-name-entry" type="text"
-                      aria-label="Enter your name, up to 36 characters" autocomplete="name" maxlength="36" hidden="hidden">
+                      aria-label="Enter your name, up to 36 characters" placeholder="Your name" autocomplete="name" maxlength="36" hidden="hidden">
                     <button class="primary-button" id="action-button" type="button">Start the lab</button>
                     <button class="utility-button" id="print-certificate-button" type="button" hidden="hidden">Print certificate</button>
                   </div>
@@ -1257,6 +1420,11 @@
     const fullscreenButton = document.getElementById("fullscreen-button");
     const printCertificateButton = document.getElementById("print-certificate-button");
     const certificateNameEntry = document.getElementById("certificate-name-entry");
+    const finalResults = document.getElementById("final-results");
+    const resultsBadges = document.getElementById("results-badges");
+    const resultsScore = document.getElementById("results-score");
+    const resultsError = document.getElementById("results-error");
+    const resultsScrollHint = document.getElementById("results-scroll-hint");
     const glossaryDialog = document.getElementById("glossary-dialog");
     const liveMessage = document.getElementById("live-message");
     let sceneScale = 1;
@@ -5032,6 +5200,13 @@
         actionNote.dataset.lineCount = String(lines.length);
       }
       PHASE_HEIGHT = Math.max(0, CONTENT_RECT.height - actionRow.getBoundingClientRect().height / gameScale);
+      const footerHeight = actionRow.getBoundingClientRect().height / gameScale;
+      finalResults.parentElement.style.setProperty("--results-footer-height", `${footerHeight}px`);
+      finalResults.classList.toggle("results-compact", gameScale < .65);
+      finalResults.style.bottom = `${footerHeight}px`;
+      const resultsOverflow = !finalResults.hidden && finalResults.scrollHeight > finalResults.clientHeight + 1;
+      resultsScrollHint.hidden = !resultsOverflow;
+      if (resultsOverflow) finalResults.style.bottom = `${footerHeight + 16 / gameScale}px`;
     }
 
     function pointInRect(point, rect) {
@@ -6346,13 +6521,46 @@
       });
     }
 
+    function populateFinalResults() {
+      const marks = [
+        "M5 8h4V5h6v4h3v6h-4v3h-4v-3H7v-4H5zm12 9h3v3h-3z",
+        "M7 5h10l4 4v7l-4 4H7l-4-4V9zm3 5v5h5v-5z",
+        "M5 4h14v9l-2 4-5 4-5-4-2-4zm4 7v3h2v2h3v-2h2v-3h-3V8h-2v3z",
+        "M5 5h10v3h3v7h-3v2H5v-2H2V8h3zm1 3v6h8V8zm10 8h3v3h3v3h-4v-3h-2z",
+        "M9 3h6v4h4v11h-4v3H9v-3H5V7h4zm1 6v3H7v3h3v3h4v-3h3v-3h-3V9z",
+        "M10 3h4v4h4v3h4v4h-4v3h-4v4h-4v-4H6v-3H2v-4h4V7h4z"
+      ];
+      const accents = ["#75DAD2", "#CFABD9", "#F28C85", "#F1C15D", "#75DAD2", "#F1C15D"];
+      resultsScore.textContent = `${finalChallenge.score} / ${finalQuestions.length}`;
+      resultsBadges.replaceChildren();
+      phases.forEach((phase, index) => {
+        const badge = document.createElement("div");
+        badge.className = "result-badge";
+        badge.classList.toggle("earned", state.badges.has(index));
+        badge.setAttribute("aria-label", `${phase.badge || phase.title}: ${state.badges.has(index) ? "earned" : "not earned"}`);
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        const mark = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        mark.setAttribute("d", marks[index]);
+        mark.setAttribute("fill", accents[index]);
+        svg.append(mark);
+        const name = document.createElement("span");
+        name.textContent = phase.badge || phase.title;
+        badge.append(svg, name);
+        resultsBadges.append(badge);
+      });
+    }
+
     function advanceFinalChallenge() {
       if (finalChallenge.view === "quiz") {
         if (!finalChallenge.correct) return;
         if (finalChallenge.index === finalQuestions.length - 1) {
           state.badges.add(5);
           finalChallenge.view = "results";
+          finalChallenge.message = "";
           finalChallenge.effectAt = finalChallenge.elapsed;
+          populateFinalResults();
           liveMessage.textContent = `Mission complete! Final score ${finalChallenge.score} out of 6.`;
         } else {
           finalChallenge.index += 1;
@@ -6362,16 +6570,13 @@
           finalChallenge.message = "";
           liveMessage.textContent = `Question ${finalChallenge.index + 1} of 6. ${finalQuestions[finalChallenge.index].question}`;
         }
-      } else if (finalChallenge.view === "results") {
-        finalChallenge.view = "name";
-        finalChallenge.message = "";
-        liveMessage.textContent = "Enter your name to create your certificate.";
-      } else if (finalChallenge.view === "name") {
+      } else if (finalChallenge.view === "results" || finalChallenge.view === "name") {
         const name = certificateNameEntry.value.trim();
         if (!name) {
           finalChallenge.message = "Please enter your name first.";
           liveMessage.textContent = finalChallenge.message;
           updateInterface();
+          if (finalChallenge.view === "results") finalResults.scrollTop = 0;
           certificateNameEntry.focus();
           return;
         }
@@ -6500,7 +6705,12 @@
       const currentPhase = state.screen === "complete" ? phases.length : state.screen === "title" ? 1 : state.phase + 1;
       const certificateReady = inFinalPhase && finalChallenge.view === "certificate";
       printCertificateButton.hidden = !certificateReady || state.paused;
-      certificateNameEntry.hidden = !inFinalPhase || state.paused || finalChallenge.view !== "name";
+      const resultsVisible = inFinalPhase && finalChallenge.view === "results" && !state.paused;
+      gameContainer.classList.toggle("final-results-active", resultsVisible);
+      finalResults.hidden = !resultsVisible;
+      resultsError.textContent = resultsVisible ? finalChallenge.message : "";
+      certificateNameEntry.hidden = !inFinalPhase || state.paused
+        || (finalChallenge.view !== "results" && finalChallenge.view !== "name");
       document.body.classList.toggle("certificate-ready", certificateReady);
       phaseLabel.textContent = `PHASE ${currentPhase} OF 6`;
       badgeSummary.textContent = `BADGES ${earned} / 6`;
