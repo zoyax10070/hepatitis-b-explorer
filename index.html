@@ -530,9 +530,9 @@
       border: 2px solid #141815;
       border-radius: 0;
       background: #55C8CC;
-      color: #182839;
+      color: #0B1722;
       box-shadow: inset 0 3px 0 #A7E9DE, 2px 2px 0 #141815;
-      font-family: "Pixelify Sans", var(--mono);
+      font-family: "IBM Plex Sans", Arial, sans-serif;
     }
     .top-actions .utility-button::before {
       content: "";
@@ -556,7 +556,7 @@
     .top-actions #pause-button { background: #F1C15D; box-shadow: inset 0 3px 0 #FBE1A1, 2px 2px 0 #141815; }
     .top-actions #pause-button::before { border-width: 0 3px; }
     .top-actions #fullscreen-button { background: #CFABD9; box-shadow: inset 0 3px 0 #EBD7EF, 2px 2px 0 #141815; }
-    .top-actions .utility-button[aria-pressed="true"] { background: #F28C85; color: #182839; }
+    .top-actions .utility-button[aria-pressed="true"] { background: #F28C85; color: #0B1722; }
     .top-actions .utility-button:hover:not(:disabled) { filter: brightness(1.12); }
     .top-actions .utility-button:active { transform: translate(2px, 2px); box-shadow: inset 0 2px 0 #141815; }
     .status-strip {
@@ -5168,7 +5168,8 @@
         if (button.closest(".top-actions")) {
           const naturalLines = wrapText(label, 10000, style.font);
           context.save();
-          context.font = style.font;
+          // Keep the existing tab widths while using the more legible label font.
+          context.font = style.font.replace('"IBM Plex Sans"', '"Pixelify Sans"');
           const labelWidth = Math.max(...naturalLines.map(line => context.measureText(line).width), 0);
           context.restore();
           const borderWidth = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
