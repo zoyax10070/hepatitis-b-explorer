@@ -4128,7 +4128,9 @@
       const margin = 12;
       const third = (width - margin * 2 - gap * 2) / 3;
       const compact = width * gameScale < 500 || height * gameScale < 145;
-      const top = compact ? Math.max(22, 21 / gameScale) : Math.max(45, 40 / gameScale);
+      const top = compact ? Math.max(38, 38 / gameScale) : Math.max(45, 40 / gameScale);
+      const compactPanelTop = Math.max(38, 38 / gameScale);
+      const standardPanelTop = Math.max(42, 40 / gameScale);
       const rowGap = (compact ? 2 : 5) / gameScale;
       const available = height - top - rowGap - 5;
       const targetHeight = available * .52;
@@ -4140,11 +4142,11 @@
           x: margin + i * (third + gap), y: top, width: third, height: height - top - 12
         })),
         specimen: compact
-          ? { x: margin, y: 19 / gameScale, width: width * .27, height: height - 21 / gameScale }
-          : { x: margin, y: 42, width: width * .39, height: height - 54 },
+          ? { x: margin, y: compactPanelTop, width: width * .27, height: height - compactPanelTop - 2 / gameScale }
+          : { x: margin, y: standardPanelTop, width: width * .39, height: height - standardPanelTop - 12 / gameScale },
         details: compact
-          ? { x: width * .29 + margin, y: 19 / gameScale, width: width * .71 - margin * 2, height: height - 21 / gameScale }
-          : { x: width * .42, y: 42, width: width * .58 - margin, height: height - 54 },
+          ? { x: width * .29 + margin, y: compactPanelTop, width: width * .71 - margin * 2, height: height - compactPanelTop - 2 / gameScale }
+          : { x: width * .42, y: standardPanelTop, width: width * .58 - margin, height: height - standardPanelTop - 12 / gameScale },
         chips: [2, 0, 1].map((sample, i) => ({
           sample, x: margin + i * (third + gap), y: top, width: third, height: chipHeight
         })),
@@ -4153,6 +4155,41 @@
           width: third, height: complete ? height - top - 5 : targetHeight
         }))
       };
+    }
+
+    function drawTissueDiscoveryCounter(width, y, compact) {
+      const discovered = tissueDetective.inspected.size;
+      const label = `${discovered}/3 DISCOVERED`;
+      const size = Math.max(14, 14 / gameScale);
+      const boxSize = Math.max(9, 9 / gameScale);
+      const gap = Math.max(3, 3 / gameScale);
+      const font = `700 ${size}px "Pixelify Sans"`;
+      const indicatorWidth = boxSize * tissueSamples.length + gap * (tissueSamples.length - 1);
+      context.save();
+      context.font = font;
+      const labelWidth = context.measureText(label).width;
+      const textX = compact ? 12 : width - 12 - indicatorWidth - gap - labelWidth;
+      const textWidth = compact ? width - 24 - indicatorWidth - gap : labelWidth + 4;
+      tissueDetectiveText(label, textX, y, textWidth, 14, "#F1C15D", "Pixelify Sans");
+      context.textAlign = "left";
+      const boxY = y + (size - boxSize) / 2;
+      const firstBoxX = compact ? width - 12 - indicatorWidth : textX + labelWidth + gap;
+      tissueSamples.forEach((_, index) => {
+        const x = firstBoxX + index * (boxSize + gap);
+        const complete = tissueDetective.inspected.has(index);
+        context.fillStyle = complete ? "#75DAD2" : "#26374A";
+        context.fillRect(x, boxY, boxSize, boxSize);
+        context.strokeStyle = complete ? "#F7E08A" : "#CFABD9";
+        context.lineWidth = 2;
+        context.strokeRect(x + 1, boxY + 1, boxSize - 2, boxSize - 2);
+        if (complete) {
+          context.fillStyle = "#182839";
+          context.fillRect(x + boxSize * .2, boxY + boxSize * .48, boxSize * .22, boxSize * .2);
+          context.fillRect(x + boxSize * .39, boxY + boxSize * .63, boxSize * .22, boxSize * .2);
+          context.fillRect(x + boxSize * .58, boxY + boxSize * .27, boxSize * .2, boxSize * .48);
+        }
+      });
+      context.restore();
     }
 
     function tissueDetectiveText(text, x, y, width, size = 14, color = colors.ink, font = "Pixelify Sans", align = "left") {
@@ -4277,8 +4314,14 @@
       const secondLine = 4 + textSize * 1.2;
       const flashing = tissueDetective.feedbackAt && performance.now() - tissueDetective.feedbackAt < 420;
       if (view === "slides") {
-        tissueDetectiveText("LIVER DETECTIVE", 12, 3, width - 24, 14, "#75DAD2", "Pixelify Sans");
-        if (!layout.compact) tissueDetectiveText("Select each slide. Then select its clue.", 12, secondLine, width - 24, 14, colors.paper);
+        const allDiscovered = tissueDetective.inspected.size === tissueSamples.length;
+        const title = layout.compact && allDiscovered ? "ALL SAMPLES DISCOVERED!" : "LIVER DETECTIVE";
+        tissueDetectiveText(title, 12, 3, width - 24, 14, "#75DAD2", "Pixelify Sans");
+        drawTissueDiscoveryCounter(width, layout.compact ? secondLine : 3, layout.compact);
+        if (!layout.compact) {
+          tissueDetectiveText(allDiscovered ? "ALL SAMPLES DISCOVERED!" : "Select each slide. Then select its clue.",
+            12, secondLine, width * .48, 14, allDiscovered ? "#F1C15D" : colors.paper);
+        }
         layout.slides.forEach((rect, index) => {
           drawTissueTile(rect, index, `${tissueSamples[index].label} TISSUE`, tissueDetective.hover === `slide-${index}`);
           if (tissueDetective.inspected.has(index)) {
@@ -4293,6 +4336,11 @@
         const sample = tissueDetective.slide;
         const label = sample === 2 ? "SCARRED TISSUE (CIRRHOSIS)" : `${tissueSamples[sample].label} TISSUE`;
         tissueDetectiveText(label, 12, 5, width - 24, 14, "#75DAD2", "Pixelify Sans");
+        const allDiscovered = tissueDetective.inspected.size === tissueSamples.length;
+        drawTissueDiscoveryCounter(width, secondLine, layout.compact);
+        if (allDiscovered && !layout.compact) {
+          tissueDetectiveText("ALL SAMPLES DISCOVERED!", 12, secondLine, width * .48, 14, "#F1C15D");
+        }
         const selected = tissueDetective.hover === "specimen" || (flashing && tissueDetective.feedbackSample === sample);
         pixelZoomPanel(layout.specimen.x, layout.specimen.y, layout.specimen.width, layout.specimen.height,
           "#F5E9CE", selected ? "#F7E08A" : "#75DAD2");
@@ -4318,9 +4366,13 @@
             card.x + 12, y, card.width - 24, 14, "#75DAD2");
         }
       } else if (view === "timeline") {
+        const allDiscovered = tissueDetective.inspected.size === tissueSamples.length;
         tissueDetectiveText(layout.compact ? "ORDER A POSSIBLE TIMELINE" : "DAMAGE TIMELINE",
           12, 3, width - 24, 14, "#75DAD2", "Pixelify Sans");
-        if (!layout.compact) tissueDetectiveText("Order one possible path of long-term damage.", 12, secondLine, width - 24, 14, colors.paper);
+        drawTissueDiscoveryCounter(width, layout.compact ? secondLine : 3, layout.compact);
+        if (!layout.compact) tissueDetectiveText(
+          allDiscovered ? "ALL SAMPLES DISCOVERED!" : "Order one possible path of long-term damage.",
+          12, secondLine, width * .48, 14, allDiscovered ? "#F1C15D" : colors.paper);
         layout.slots.forEach((rect, index) => {
           const active = tissueDetective.hover === `slot-${index}` && tissueDetective.selected !== null;
           const placed = tissueDetective.placed.has(index);
@@ -4362,8 +4414,9 @@
         const [title, first, second] = pages[tissueDetective.page];
         tissueDetectiveText(title, 12, 3, width - 24, 14, "#75DAD2", "Pixelify Sans");
         const compact = width * gameScale < 500 || height * gameScale < 185;
+        drawTissueDiscoveryCounter(width, compact ? secondLine : 3, compact);
         if (compact) {
-          const top = 19 / gameScale;
+          const top = Math.max(38, 38 / gameScale);
           const inset = 4 / gameScale;
           pixelZoomPanel(12, top, width - 24, height - top - 3, "#26374A", "#CFABD9");
           tissueCompactText(`${first[1]} ${second[1]}`, 12 + inset, top + inset,
