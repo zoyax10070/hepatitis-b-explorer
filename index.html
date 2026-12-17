@@ -365,6 +365,7 @@
       border: 2px solid #18243B;
       background: #F1C15D;
       font: 700 max(15px, calc(15px / var(--game-scale, 1))) / 1.05 "Pixelify Sans", var(--mono);
+      text-align: center;
       overflow-wrap: normal;
     }
     .vaccine-summary-message {
@@ -5728,7 +5729,7 @@
         if (clinicDay.feedbackOpen) renderVaccineReaction(width, height);
         else renderVaccineWorkstation(width, height, layout, t);
       } else {
-        panel(12, 38, width - 24, height - 50);
+        panel(32, 38, width - 64, height - 50);
         drawClinicStudent(width - 150, height / 2, 100, 0, "talking");
         drawClinicStudent(width - 75, height / 2, 100, 1, "standing");
       }
