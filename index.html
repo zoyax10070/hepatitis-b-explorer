@@ -3126,84 +3126,49 @@
       const transform = context.getTransform();
       const sx = Math.abs(transform.a);
       const sy = Math.abs(transform.d);
-      const pixel = motion ? Math.max(1, Math.floor(height * sy / 36) / sy)
-        : Math.max(1, Math.floor(height * sy / 36)) / sy;
-      if (!pixel || !sx || !sy) return;
-      const x = (Math.round(transform.e + (cx - 10 * pixel) * sx) - transform.e) / sx;
-      const y = (Math.round(transform.f + (cy - 18 * pixel) * sy) - transform.f) / sy;
+      if (!sx || !sy) return;
+      const pixel = height / 38;
+      const x = cx - 10 * pixel;
+      const y = cy - 18 * pixel;
       function block(color, bx, by, bw, bh) {
         context.fillStyle = color;
-        context.fillRect(x + bx * pixel, y + by * pixel, bw * pixel, bh * pixel);
+        const left = (Math.round(transform.e + (x + bx * pixel) * sx) - transform.e) / sx;
+        const top = (Math.round(transform.f + (y + by * pixel) * sy) - transform.f) / sy;
+        const right = (Math.round(transform.e + (x + (bx + bw) * pixel) * sx) - transform.e) / sx;
+        const bottom = (Math.round(transform.f + (y + (by + bh) * pixel) * sy) - transform.f) / sy;
+        context.fillRect(left, top, right - left, bottom - top);
       }
+      const direction = motion?.direction || "down";
+      const step = motion?.walking && motion.step;
+      const talking = pose === "talking" && !zoomMotionQuery.matches &&
+        Math.floor(clinicDay.elapsed / 240) % 2 === 0;
       context.save();
-      block(colors.ink, 3, 3, 14, 13);
-      block(colors.ink, 4, 15, 12, 12);
-      block(colors.ink, 2, 16, 3, 10);
-      block(colors.ink, 15, 16, 3, 10);
-      block(colors.ink, 5, 26, 5, 8);
-      block(colors.ink, 11, 26, 5, 8);
-      block(colors.ink, 4, 33, 6, 3);
-      block(colors.ink, 11, 33, 6, 3);
-      block(c.skin, 4, 7, 12, 7);
-      block(c.skinShade, 5, 14, 10, 2);
-      block(c.hair, 4, 3, 12, 4);
-      if (student === 0) {
-        block(c.hair, 4, 6, 7, 2);
-        block(c.hair, 5, 8, 3, 1);
-        block(c.skin, 15, 8, 1, 4);
+      block(colors.ink, 0, 0, 20, 36);
+      block(c.hair, 2, 2, 16, 6);
+      block(c.skin, 3, 8, 14, 8);
+      if (direction === "up") {
+        block(c.hair, 3, 7, 14, 9);
       } else {
-        block(c.hair, 4, 6, 4, 3);
-        block(c.hair, 14, 6, 2, 9);
-        block(c.hair, 4, 8, 2, 6);
+        if (student === 0) block(c.hair, 3, 7, 8, 2);
+        else {
+          block(c.hair, 3, 7, 4, 3);
+          block(c.hair, 15, 7, 2, 8);
+          block(c.hair, 3, 9, 2, 6);
+        }
+        const eyeHeight = motion?.blink ? 1 : 2;
+        if (direction !== "right") block(colors.ink, 5, 10, 2, eyeHeight);
+        if (direction !== "left") block(colors.ink, 13, 10, 2, eyeHeight);
+        block(colors.ink, direction === "left" ? 5 : direction === "right" ? 11 : 8,
+          14, 4, talking ? 2 : 1);
       }
-      block(colors.paper, 7, 9, 2, 2);
-      block(colors.paper, 12, 9, 2, 2);
-      block(colors.ink, 8, 9, 1, 2);
-      block(colors.ink, student === 0 ? 13 : 12, 9, 1, 2);
-      if (pose === "thinking") {
-        block(colors.ink, 9, 13, 2, 1);
-      } else if (pose === "talking") {
-        block(colors.ink, 9, 12, 2, 2);
-      } else {
-        block(colors.ink, 8, 12, 4, 1);
-        block(colors.ink, 9, 13, 2, 1);
-      }
-      if (motion && motion.direction === "up") {
-        block(c.hair, 4, 6, 12, 8);
-      } else if (motion && motion.direction === "left") {
-        block(c.skin, 12, 9, 3, 3);
-        block(colors.ink, 6, 10, 2, 2);
-      } else if (motion && motion.direction === "right") {
-        block(c.skin, 6, 9, 3, 3);
-        block(colors.ink, 13, 10, 2, 2);
-      }
-      if (motion && motion.blink && motion.direction !== "up") {
-        block(c.skin, 7, 9, 2, 2);
-        block(c.skin, 12, 9, 2, 2);
-        block(colors.ink, 7, 10, 2, 1);
-        block(colors.ink, 12, 10, 2, 1);
-      }
-      block(c.shirt, 5, 16, 10, 10);
-      block(c.shirtShade, 5, 23, 10, 3);
-      block(c.shirt, 3, 17, 2, 6);
-      block(c.shirt, 15, 17, 2, 6);
-      block(c.skin, 3, 23, 2, 2);
-      block(c.skin, 15, 23, 2, 2);
-      if (pose === "talking" || pose === "thinking") {
-        block(colors.ink, 16, 13, 3, 8);
-        block(c.shirt, 16, 17, 2, 4);
-        block(c.skin, 16, 14, 2, 3);
-      }
-      block(c.pants, 6, 26, 3, 7);
-      block(c.pants, 12, 26, 3, 7);
-      block(c.shoes, 5, 33, 4, 2);
-      block(c.shoes, 12, 33, 4, 2);
-      if (motion && motion.walking) {
-        const leg = motion.step ? 5 : 12;
-        block(colors.ink, leg - 1, 31, 5, 5);
-        block(c.pants, leg, 31, 3, 2);
-        block(c.shoes, leg, 33, 4, 2);
-      }
+      block(c.shirt, 2, 17, 16, 12);
+      block(c.shirtShade, 2, 27, 16, 2);
+      block(c.skin, 2, 24, 2, 3);
+      block(c.skin, 16, talking ? 20 : 24, 2, 3);
+      block(c.pants, 3, 29, 6, step ? 4 : 5);
+      block(c.pants, 11, 29, 6, step ? 5 : 4);
+      block(c.shoes, 3, step ? 33 : 34, 6, 2);
+      block(c.shoes, 11, step ? 34 : 33, 6, 2);
       context.restore();
     }
 
@@ -3756,7 +3721,8 @@
       b(clinicDay.x - 11, clinicDay.y + 16, 22, 4, "#E0A030");
       drawClinicStudent(clinicDay.x, clinicDay.y, 38, 2, "standing", {
         direction: clinicDay.direction, walking: clinicDay.walking,
-        step: Math.floor(clinicDay.elapsed / 140) % 2
+        step: Math.floor(clinicDay.elapsed / 140) % 2,
+        blink: !zoomMotionQuery.matches && Math.floor(time * 2 + 5) % 11 === 0
       });
       if (near && !clinicDay.dialogueTarget) {
         const label = `E - ${near.kind === "person" ? "TALK TO" : "INSPECT"} ${near.name}`;
