@@ -222,8 +222,8 @@
       max-width: 60%;
       margin: 0;
       color: var(--paper);
-      font-size: max(13px, calc(13px / var(--game-scale, 1)));
-      line-height: 1.15;
+      font: 700 max(14px, calc(14px / var(--game-scale, 1))) / 1.2 "Pixelify Sans", var(--mono);
+      letter-spacing: .01em;
     }
     .action-note.clinic-progress {
       display: flex;
@@ -290,7 +290,8 @@
     .defense-info-message {
       margin: 7px 2px;
       color: #18243B;
-      font: 500 max(16px, calc(14px / var(--game-scale, 1))) / 1.3 var(--sans);
+      font: 700 max(16px, calc(14px / var(--game-scale, 1))) / 1.3 "Pixelify Sans", var(--mono);
+      letter-spacing: .01em;
     }
     .defense-info-message strong { color: #14515C; font-weight: 700; }
     .defense-info-art {
@@ -350,7 +351,8 @@
     }
     .vaccine-summary-message {
       margin: 7px 3px;
-      font: 500 max(17px, calc(14px / var(--game-scale, 1))) / 1.25 var(--sans);
+      font: 700 max(17px, calc(14px / var(--game-scale, 1))) / 1.25 "Pixelify Sans", var(--mono);
+      letter-spacing: .01em;
     }
     .vaccine-summary-message strong { color: #14515C; font-weight: 700; }
     .vaccine-summary-icons {
@@ -602,8 +604,8 @@
       background: var(--paper);
       box-shadow: 2px 2px 0 var(--ink);
       color: var(--ink);
-      font-size: max(13px, calc(13px / var(--game-scale, 1)));
-      line-height: 1.05;
+      font-size: max(14px, calc(14px / var(--game-scale, 1)));
+      line-height: 1.2;
     }
     .sr-only {
       position: absolute;
@@ -2289,7 +2291,7 @@
       const fits = () => cards.every(([title, body]) => {
         const textWidth = availableWidth - mainWidth - 28;
         const titleLines = wrapText(title, textWidth, `700 ${titleSize}px "Pixelify Sans"`);
-        const bodyLines = wrapText(body, textWidth, `500 ${bodySize}px "IBM Plex Sans"`);
+        const bodyLines = wrapText(body, textWidth, `700 ${bodySize}px "Pixelify Sans"`);
         return 28 + titleLines.length * titleSize * 1.15
           + bodyLines.length * bodySize * 1.2 <= height - contentTop;
       });
@@ -2337,7 +2339,7 @@
       const bodySize = Math.max(16, 14 / gameScale);
       const textWidth = card.width - padding * 2;
       const titleFont = `700 ${titleSize}px "Pixelify Sans"`;
-      const bodyFont = `500 ${bodySize}px "IBM Plex Sans"`;
+      const bodyFont = `700 ${bodySize}px "Pixelify Sans"`;
       const titleLines = wrapText(title, textWidth, titleFont);
       const bodyLines = wrapText(instruction, textWidth, bodyFont);
       const titleLineHeight = titleSize * 1.15;
@@ -2477,7 +2479,7 @@
         ? "The liver is an organ in the digestive system."
         : "Drag the liver onto the system it belongs to.";
       const size = Math.max(16, 14 / gameScale);
-      const lines = wrapText(message, task.width - 20, `500 ${size}px "IBM Plex Sans"`).length;
+      const lines = wrapText(message, task.width - 20, `700 ${size}px "Pixelify Sans"`).length;
       const headerHeight = Math.max(38, lines * size * 1.2 + 12);
       const itemWidth = (task.width - gap) / 2;
       const itemHeight = (task.height - headerHeight - gap - 4) / 2;
@@ -2566,7 +2568,7 @@
         pixelZoomPanel(layout.task.x, layout.task.y, layout.task.width, factHeight, colors.paper, "#E0A030");
       }
       drawZoomText(message, layout.task.x + 10, layout.task.y + 6, layout.task.width - 20,
-        16, zoomPhase.bodySolved ? colors.ink : colors.paper);
+        16, zoomPhase.bodySolved ? colors.ink : colors.paper, "Pixelify Sans", 700);
       const systems = ["DIGESTIVE", "RESPIRATORY", "CIRCULATORY", "NERVOUS"];
       const cursor = zoomPhase.selectionMode === "pointer" && pointerState.current
         ? zoomPositionFromGame(pointerState.current)
@@ -3504,7 +3506,7 @@
       hepatocyteParts.forEach(part => {
         context.font = `700 ${trayFont}px "Pixelify Sans"`;
         widestText = Math.max(widestText, context.measureText(part.label).width);
-        context.font = `600 ${trayFont}px "IBM Plex Sans"`;
+        context.font = `700 ${trayFont}px "Pixelify Sans"`;
         widestText = Math.max(widestText, context.measureText(part.role).width);
       });
       context.restore();
@@ -3737,7 +3739,7 @@
       context.font = `700 ${size}px "Pixelify Sans"`;
       drawTextWithReadableC(part.label, labelX, textY);
       if (showRole) {
-        context.font = `600 ${size}px "IBM Plex Sans"`;
+        context.font = `700 ${size}px "Pixelify Sans"`;
         drawTextWithReadableC(part.role, labelX, textY + lineHeight);
       }
     }
@@ -4047,13 +4049,13 @@
       };
     }
 
-    function tissueDetectiveText(text, x, y, width, size = 14, color = colors.ink, font = "IBM Plex Sans", align = "left") {
+    function tissueDetectiveText(text, x, y, width, size = 14, color = colors.ink, font = "Pixelify Sans", align = "left") {
       return drawZoomText(text, x, y, width, size, color, font, font === "Space Mono" || font === "Pixelify Sans" ? 700 : 500, align);
     }
 
     function tissueCompactText(text, x, y, width, color) {
       const size = Math.max(14, 14 / gameScale);
-      const font = `500 ${size}px "IBM Plex Sans"`;
+      const font = `700 ${size}px "Pixelify Sans"`;
       const lines = wrapText(text, width, font);
       context.save();
       context.font = font;
@@ -4290,8 +4292,9 @@
       }
     }
 
-    function clinicText(text, x, y, width, size = 14, color = colors.ink, font = "IBM Plex Sans", align = "left") {
-      return drawZoomText(text, x, y, width, size, color, font, font === "Space Mono" ? 700 : 500, align);
+    function clinicText(text, x, y, width, size = 14, color = colors.ink, font = "Pixelify Sans", align = "left") {
+      return drawZoomText(text, x, y, width, size, color, font,
+        font === "Space Mono" || font === "Pixelify Sans" ? 700 : 500, align);
     }
 
     function clinicTile(rect, text, selected = false, inset = 12) {
@@ -4566,7 +4569,7 @@
       const ink = "#26374A";
       const textSize = Math.max(14, 14 / gameScale);
       const lineHeight = textSize * 1.2;
-      const font = `500 ${textSize}px "IBM Plex Sans"`;
+      const font = `700 ${textSize}px "Pixelify Sans"`;
       const descriptionLines = wrapText(item.description, rect.width - 26, font);
       const descY = rect.y + rect.height - 9 - descriptionLines.length * lineHeight;
       const artY = rect.y + 11 + lineHeight;
@@ -4661,7 +4664,7 @@
         area.x + area.width - headerX - padding, 14, ink, "Pixelify Sans");
       if (compact) {
         const size = Math.max(14, 14 / gameScale);
-        const font = `500 ${size}px "IBM Plex Sans"`;
+        const font = `700 ${size}px "Pixelify Sans"`;
         const lines = wrapText(item.fact, area.width - 10 * unit, font);
         context.save();
         context.font = font;
@@ -4675,7 +4678,7 @@
       }
       const actualSize = Math.max(20, 16 / gameScale);
       const bodyWidth = area.width - 28;
-      const bodyHeight = wrapText(item.fact, bodyWidth, `500 ${actualSize}px "IBM Plex Sans"`).length * actualSize * 1.2;
+      const bodyHeight = wrapText(item.fact, bodyWidth, `700 ${actualSize}px "Pixelify Sans"`).length * actualSize * 1.2;
       const bodyTop = area.y + 16 + Math.max(headerHeight, iconSize);
       const bodyY = Math.max(bodyTop, bodyTop + (area.y + area.height - 12 - bodyTop - bodyHeight) / 2);
       clinicText(item.fact, area.x + 14, bodyY, bodyWidth, actualSize, ink);
@@ -4703,7 +4706,7 @@
         const textSize = Math.max(14, 14 / gameScale);
         const lesson = "Hepatitis B spreads through certain infected body fluids, not everyday social contact.";
         const lessonY = 14 + textSize * 1.2;
-        const lines = wrapText(lesson, width - 36, `500 ${textSize}px "IBM Plex Sans"`).length;
+        const lines = wrapText(lesson, width - 36, `700 ${textSize}px "Pixelify Sans"`).length;
         clinicText(lesson, 18, lessonY, width - 36, 14, "#F2EFE9");
         const areaTop = lessonY + lines * textSize * 1.2 + 8;
         const cardHeight = Math.max(0, Math.min(92, height - areaTop - 10));
@@ -5249,7 +5252,7 @@
         const label = `E - ${near.kind === "person" ? "TALK TO" : "INSPECT"} ${near.name}`;
         const size = Math.max(14, 14 / gameScale);
         context.save();
-        context.font = `700 ${size}px "IBM Plex Sans"`;
+        context.font = `700 ${size}px "Pixelify Sans"`;
         const bubbleWidth = Math.min(width - 16, context.measureText(label).width + 20);
         const r = near.rect;
         const x = Math.max(8, Math.min(width - bubbleWidth - 8, r.x + r.width / 2 - bubbleWidth / 2));
@@ -5313,7 +5316,7 @@
       clinicText(line.speaker, 97, y + 8, 138, 14, "#141815", "Space Mono");
       clinicText("E", width - 47, y + 8, 25, 14, "#26374A", "Space Mono");
       if (zoomMotionQuery.matches || Math.floor(time * 3) % 2 === 0) b(width - 26, y + 15, 4, 4, "#E0A030");
-      const font = `500 ${textSize}px "IBM Plex Sans"`;
+      const font = `700 ${textSize}px "Pixelify Sans"`;
       const lines = wrapText(line.text, width - 127, font);
       let remaining = zoomMotionQuery.matches || closing ? line.text.length : Math.floor((clinicDay.elapsed - clinicDay.dialogueStartedAt) / 22);
       context.save();
@@ -5391,7 +5394,7 @@
 
     function finalText(text, x, y, width, size = 14, color = colors.ink, heading = false, align = "left") {
       return drawZoomText(text, x, y, width, size, color,
-        heading ? "Pixelify Sans" : "IBM Plex Sans", heading ? 700 : 500, align);
+        "Pixelify Sans", 700, align);
     }
 
     function finalQuizLayout(width, height) {
@@ -5470,7 +5473,7 @@
           context.strokeRect(rect.x + 9, rect.y + 9, rect.width - 18, rect.height - 18);
         }
         const size = Math.max(14, 14 / gameScale);
-        const lines = wrapText(question.choices[index], rect.width - 32, `500 ${size}px "IBM Plex Sans"`);
+        const lines = wrapText(question.choices[index], rect.width - 32, `700 ${size}px "Pixelify Sans"`);
         finalText(question.choices[index], rect.x + rect.width / 2,
           rect.y + Math.max(21, (rect.height - lines.length * size * 1.2) / 2),
           rect.width - 32, 14, colors.ink, false, "center");
@@ -5556,9 +5559,9 @@
       textLine("LAB REPORT / FINAL ENTRY", cardX + 20, cardY + 16, 13, colors.green, "Space Mono", 700);
       drawWrappedText("MISSION COMPLETE", cardX + 20, cardY + 42, cardWidth - 40, 24, 18, colors.ink, "Space Mono", 700);
       drawWrappedText("You explored liver cells, tissue, and the body's defenses.",
-        cardX + 20, cardY + 74, cardWidth - 40, 19, 14);
+        cardX + 20, cardY + 74, cardWidth - 40, 19, 14, colors.ink, "Pixelify Sans", 700);
       drawWrappedText("Six badges. One strong science team.",
-        cardX + 20, cardY + 110, cardWidth - 40, 19, 14, colors.green, "IBM Plex Sans", 600);
+        cardX + 20, cardY + 110, cardWidth - 40, 19, 14, colors.green, "Pixelify Sans", 700);
       drawBadgeNotebook(cardX + 20, cardY + 154, Math.min(cardWidth - 40, 300));
     }
 
@@ -5578,9 +5581,9 @@
       const titleRows = wrapText(phase.title, textWidth, `700 ${titleFontSize}px "Space Mono"`).length;
       const placeholderY = cardY + 18 + titleRows * 23;
       const factY = placeholderY + 30;
-      const factRows = wrapText(phase.fact, textWidth, `600 ${Math.max(14, 13 / gameScale)}px "IBM Plex Sans"`).length;
+      const factRows = wrapText(phase.fact, textWidth, `700 ${Math.max(14, 13 / gameScale)}px "Pixelify Sans"`).length;
       const clueY = factY + factRows * 18 + 8;
-      const clueRows = wrapText(phase.clue, textWidth, `500 ${Math.max(14, 13 / gameScale)}px "IBM Plex Sans"`).length;
+      const clueRows = wrapText(phase.clue, textWidth, `700 ${Math.max(14, 13 / gameScale)}px "Pixelify Sans"`).length;
       const neededHeight = clueY - cardY + clueRows * 18 + 14;
       const cardHeight = Math.min(height - 20, Math.max(220, neededHeight));
       panel(cardX, cardY, cardWidth, cardHeight);
@@ -5588,8 +5591,8 @@
       context.fillStyle = colors.ink;
       context.fillRect(cardX + 16, placeholderY - 5, Math.min(112, cardWidth - 32), 2);
       drawWrappedText("PLACEHOLDER PHASE", cardX + 16, placeholderY + 2, cardWidth - 32, 18, 13, colors.red, "Space Mono", 700);
-      drawWrappedText(phase.fact, cardX + 16, factY, textWidth, 18, 14, colors.ink, "IBM Plex Sans", 600);
-      drawWrappedText(phase.clue, cardX + 16, clueY, textWidth, 18, 14, colors.green, "IBM Plex Sans", 500);
+      drawWrappedText(phase.fact, cardX + 16, factY, textWidth, 18, 14, colors.ink, "Pixelify Sans", 700);
+      drawWrappedText(phase.clue, cardX + 16, clueY, textWidth, 18, 14, colors.green, "Pixelify Sans", 700);
       if (!compact) {
         drawHexagon(cardX + cardWidth - 48, cardY + cardHeight - 44, 22, "CELL");
         drawVirus(cardX + cardWidth - 106, cardY + cardHeight - 44, 15, "HBV");
