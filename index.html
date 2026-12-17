@@ -3121,12 +3121,13 @@
         skinShade: "#B9825D", shirtShade: "#174634" }
     ];
 
-    function drawClinicStudent(cx, cy, height, student, pose = "standing") {
+    function drawClinicStudent(cx, cy, height, student, pose = "standing", motion = null) {
       const c = clinicStudentColors[student];
       const transform = context.getTransform();
       const sx = Math.abs(transform.a);
       const sy = Math.abs(transform.d);
-      const pixel = Math.max(1, Math.floor(height * sy / 36)) / sy;
+      const pixel = motion ? Math.max(1, Math.floor(height * sy / 36) / sy)
+        : Math.max(1, Math.floor(height * sy / 36)) / sy;
       if (!pixel || !sx || !sy) return;
       const x = (Math.round(transform.e + (cx - 10 * pixel) * sx) - transform.e) / sx;
       const y = (Math.round(transform.f + (cy - 18 * pixel) * sy) - transform.f) / sy;
@@ -3167,6 +3168,21 @@
         block(colors.ink, 8, 12, 4, 1);
         block(colors.ink, 9, 13, 2, 1);
       }
+      if (motion && motion.direction === "up") {
+        block(c.hair, 4, 6, 12, 8);
+      } else if (motion && motion.direction === "left") {
+        block(c.skin, 12, 9, 3, 3);
+        block(colors.ink, 6, 10, 2, 2);
+      } else if (motion && motion.direction === "right") {
+        block(c.skin, 6, 9, 3, 3);
+        block(colors.ink, 13, 10, 2, 2);
+      }
+      if (motion && motion.blink && motion.direction !== "up") {
+        block(c.skin, 7, 9, 2, 2);
+        block(c.skin, 12, 9, 2, 2);
+        block(colors.ink, 7, 10, 2, 1);
+        block(colors.ink, 12, 10, 2, 1);
+      }
       block(c.shirt, 5, 16, 10, 10);
       block(c.shirtShade, 5, 23, 10, 3);
       block(c.shirt, 3, 17, 2, 6);
@@ -3182,23 +3198,68 @@
       block(c.pants, 12, 26, 3, 7);
       block(c.shoes, 5, 33, 4, 2);
       block(c.shoes, 12, 33, 4, 2);
+      if (motion && motion.walking) {
+        const leg = motion.step ? 5 : 12;
+        block(colors.ink, leg - 1, 31, 5, 5);
+        block(c.pants, leg, 31, 3, 2);
+        block(c.shoes, leg, 33, 4, 2);
+      }
       context.restore();
     }
 
-    const clinicObjects = [
-      { name: "POSTER", rect: { x: 65, y: 48, width: 52, height: 36 },
-        text: "The vaccine uses a harmless surface antigen called HBsAg, not the whole virus." },
-      { name: "PAPERWORK", rect: { x: 180, y: 48, width: 55, height: 34 },
-        text: "Ontario's Grade 7 clinic offers hepatitis B, HPV and meningococcal vaccines." },
-      { name: "DESK", rect: { x: 310, y: 48, width: 100, height: 38 },
-        text: "The nurse can answer questions about vaccines." },
-      { name: "ALEX", rect: { x: 160, y: 96, width: 30, height: 38 },
-        text: "Alex: Let's ask the nurse how the vaccine works." },
-      { name: "SAM", rect: { x: 270, y: 96, width: 30, height: 38 },
-        text: "Sam: Let's explore the clinic together." },
-      { name: "NURSE", rect: { x: 368, y: 96, width: 30, height: 38 },
-        text: "Alex: How does the hepatitis B vaccine protect us? Nurse: It trains immune memory before exposure." }
-    ];
+    const clinicConversations = {
+      ALEX: [
+        { speaker: "ALEX", text: "Hey! Is this the Hep B clinic?" },
+        { speaker: "ALEX", text: "Let's ask the nurse how vaccines work." }
+      ],
+      SAM: [
+        { speaker: "SAM", text: "Wait, can Hep B spread through a hug?" },
+        { speaker: "SAM", text: "Let's find out together!" }
+      ],
+      NURSE: [
+        { speaker: "ALEX", text: "How does the Hep B vaccine protect us?" },
+        { speaker: "NURSE", text: "It prepares your immune system before exposure." },
+        { speaker: "NURSE", text: "It uses a harmless piece, not the whole virus." },
+        { speaker: "NURSE", text: "Your immune system learns to remember Hep B!" }
+      ],
+      POSTER: [{ speaker: "POSTER", text: "Vaccines help your immune system prepare." }],
+      PAPERWORK: [{ speaker: "CLIPBOARD", text: "Grade 7 clinics offer Hep B, HPV and meningococcal vaccines." }],
+      DESK: [{ speaker: "DESK", text: "Questions? The nurse is happy to help!" }]
+    };
+
+    function clinicWorld(width, height) {
+      const person = (name, x, y) => ({ name, kind: "person", rect: { x: x - 13, y: y - 15, width: 26, height: 30 } });
+      const objects = [
+        { name: "POSTER", kind: "object", rect: { x: 295, y: 29, width: 43, height: 21 } },
+        { name: "PAPERWORK", kind: "object", rect: { x: 438, y: 35, width: 29, height: 22 } },
+        { name: "DESK", kind: "object", rect: { x: 480, y: 30, width: 88, height: 32 } },
+        person("ALEX", 120, Math.round(height * .47)),
+        person("SAM", 350, Math.round(height * .54)),
+        person("NURSE", 600, Math.round(height * .46))
+      ];
+      const furniture = {
+        benches: [
+          { x: 28, y: height - 43, width: 76, height: 19 },
+          { x: 577, y: height - 42, width: 79, height: 18 }
+        ],
+        cabinet: { x: 642, y: 26, width: 37, height: 26 },
+        lockers: { x: 16, y: 60, width: 55, height: 19 },
+        chair: { x: 166, y: height - 42, width: 25, height: 20 },
+        table: { x: 258, y: height - 40, width: 78, height: 21 },
+        bed: { x: 385, y: height - 47, width: 79, height: 27 },
+        cart: { x: 496, y: height - 40, width: 38, height: 21 }
+      };
+      return {
+        objects,
+        furniture,
+        obstacles: [
+          ...objects.map(object => object.rect),
+          { x: 205, y: 0, width: 14, height: Math.round(height * .34) },
+          ...furniture.benches, furniture.cabinet, furniture.lockers, furniture.chair,
+          furniture.table, furniture.bed, furniture.cart
+        ]
+      };
+    }
 
     function clinicLayout(width, height) {
       const cardHeight = Math.max(54, 44 / gameScale);
@@ -3210,14 +3271,7 @@
           { x: width / 2 + 6, y: height - cardHeight - 14, width: (width - 60) / 2, height: cardHeight }
         ],
         vials: [0, 1, 2].map(i => ({ x: 12 + i * 112, y: vaccineTop, width: 106, height: height - vaccineTop - 9 })),
-        station: { x: 355, y: vaccineTop, width: width - 367, height: height - vaccineTop - 9 },
-        controls: [
-          { x: 504, y: height - 125, width: 50, height: 44 },
-          { x: 450, y: height - 79, width: 50, height: 44 },
-          { x: 504, y: height - 79, width: 50, height: 44 },
-          { x: 558, y: height - 79, width: 50, height: 44 },
-          { x: 612, y: height - 79, width: 66, height: 44 }
-        ]
+        station: { x: 355, y: vaccineTop, width: width - 367, height: height - vaccineTop - 9 }
       };
     }
 
@@ -3234,16 +3288,19 @@
       return ["Surface antigen HBsAg", "Complete virus", "Water", "Immune training station"][index];
     }
 
-    function clinicNearby() {
-      return clinicObjects.find(object => {
-        const r = object.rect;
-        const dx = Math.max(r.x - clinicDay.x, 0, clinicDay.x - r.x - r.width);
-        const dy = Math.max(r.y - clinicDay.y, 0, clinicDay.y - r.y - r.height);
-        return Math.hypot(dx, dy) < 27;
-      });
+    function clinicDistanceToObject(x, y, object) {
+      const r = object.rect;
+      return Math.hypot(Math.max(r.x - x, 0, x - r.x - r.width),
+        Math.max(r.y - y, 0, y - r.y - r.height));
     }
 
-    function drawClinicNurse(x, y) {
+    function clinicNearby() {
+      return clinicWorld(PHASE_WIDTH, tissueContentHeight()).objects
+        .map(object => ({ object, distance: clinicDistanceToObject(clinicDay.x, clinicDay.y, object) }))
+        .filter(entry => entry.distance < 30).sort((a, b) => a.distance - b.distance)[0]?.object;
+    }
+
+    function drawClinicNurse(x, y, blink = false) {
       const pixel = 1;
       context.fillStyle = colors.ink;
       context.fillRect(x - 10 * pixel, y - 18 * pixel, 20 * pixel, 36 * pixel);
@@ -3251,6 +3308,14 @@
       context.fillRect(x - 8 * pixel, y - 16 * pixel, 16 * pixel, 6 * pixel);
       context.fillStyle = "#D9A477";
       context.fillRect(x - 7 * pixel, y - 10 * pixel, 14 * pixel, 8 * pixel);
+      context.fillStyle = colors.ink;
+      context.fillRect(x - 5, y - 8, 2, blink ? 1 : 2);
+      context.fillRect(x + 3, y - 8, 2, blink ? 1 : 2);
+      context.fillRect(x - 2, y - 4, 4, 1);
+      context.fillStyle = colors.paper;
+      context.fillRect(x - 6, y - 19, 12, 4);
+      context.fillStyle = "#B99BD0";
+      context.fillRect(x - 1, y - 19, 2, 4);
       context.fillStyle = colors.paper;
       context.fillRect(x - 8 * pixel, y - pixel, 16 * pixel, 14 * pixel);
       context.fillStyle = colors.red;
@@ -3544,6 +3609,239 @@
         clinicText(label, right + 47, top + row * i, width - right - 70, 14, c.cream));
     }
 
+    function renderClinicWorld(width, height, time) {
+      clinicKeepInWorld(height);
+      const ink = "#26374A";
+      const cream = "#F2EFE9";
+      const teal = "#58B5AE";
+      const lavender = "#B99BD0";
+      const coral = "#E97865";
+      const mint = "#A5DCCC";
+      const b = vaccineBlock;
+      const world = clinicWorld(width, height);
+      b(0, 0, width, height, "#D9E5D8");
+      for (let x = 0; x < width; x += 24) {
+        for (let y = 24; y < height; y += 24) {
+          if ((x / 24 + (y - 24) / 24) % 2 === 0) b(x, y, 24, 24, "#C6DCD6");
+          b(x + 1, y + 1, 2, 2, "#ECF0DE");
+        }
+        b(8, 58, 181, height - 116, "#B7D5CD");
+        for (let x = 16; x < 185; x += 24) {
+          for (let y = 66; y < height - 58; y += 24) b(x, y, 3, 3, "#DDF0DF");
+        }
+        b(223, height - 63, width - 239, 5, "#E4C385");
+        for (let x = 233; x < width - 20; x += 35) b(x, height - 61, 13, 1, "#FFF1C9");
+      }
+      b(0, 0, width, 27, ink);
+      b(0, 0, 205, 22, "#E4A696");
+      b(219, 0, width - 219, 22, teal);
+      b(0, 20, 205, 4, "#EBD0A8");
+      b(219, 20, width - 219, 4, mint);
+      b(205, 0, 14, Math.round(height * .34), ink);
+      b(208, 0, 7, Math.round(height * .34) - 4, lavender);
+      b(205, Math.round(height * .34) - 5, 14, 5, cream);
+
+      for (const x of [25, 82, 138]) {
+        b(x, 26, 42, 24, ink); b(x + 3, 29, 36, 18, "#8FCFD0");
+        b(x + 5, 31, 31, 3, "#E2F2E2"); b(x + 19, 30, 2, 16, cream);
+        b(x + 2, 50, 38, 3, "#CF9C7E");
+      }
+      b(225, 28, 54, 25, ink); b(228, 31, 48, 19, "#E9D1A8");
+      for (let i = 0; i < 4; i++) b(231 + i * 10, 34, 7, 7, [coral, mint, lavender, "#F1C15D"][i]);
+      b(232, 44, 37, 2, "#AE816C");
+      const poster = world.objects[0].rect;
+      b(poster.x, poster.y, poster.width, poster.height, ink);
+      b(poster.x + 3, poster.y + 3, poster.width - 6, poster.height - 6, cream);
+      b(poster.x + 8, poster.y + 5, 6, 11, coral); b(poster.x + 5, poster.y + 8, 12, 5, coral);
+      b(poster.x + 21, poster.y + 6, 15, 2, teal); b(poster.x + 21, poster.y + 11, 12, 2, lavender);
+      b(358, 29, 60, 25, ink); b(361, 32, 54, 19, "#9DC8CB");
+      b(364, 35, 48, 3, cream); b(386, 33, 3, 17, cream);
+      b(576, 29, 52, 23, ink); b(579, 32, 46, 17, "#D0B9D7");
+      b(582, 44, 40, 4, "#947B99");
+      for (let i = 0; i < 4; i++) {
+        b(585 + i * 9, 35, 5, 9, [mint, coral, cream, "#F1C15D"][i]);
+        b(586 + i * 9, 33, 3, 2, ink);
+      }
+      const paper = world.objects[1].rect;
+      b(paper.x, paper.y, paper.width, paper.height, ink);
+      b(paper.x + 3, paper.y + 3, paper.width - 6, paper.height - 6, "#F5E3B8");
+      b(paper.x + 10, paper.y + 1, 9, 4, lavender);
+      b(paper.x + 6, paper.y + 8, 15, 2, teal); b(paper.x + 6, paper.y + 13, 12, 2, teal);
+      const desk = world.objects[2].rect;
+      b(desk.x + 3, desk.y + 4, desk.width, desk.height, ink);
+      b(desk.x, desk.y, desk.width, desk.height, "#BD8E79");
+      b(desk.x + 3, desk.y + 3, desk.width - 6, 8, "#F1D2A6");
+      b(desk.x + 5, desk.y + 15, 32, 12, "#DDAC8B");
+      b(desk.x + 48, desk.y + 15, 32, 12, "#DDAC8B");
+      b(desk.x + 17, desk.y + 18, 8, 2, ink); b(desk.x + 60, desk.y + 18, 8, 2, ink);
+      b(desk.x + 12, desk.y - 7, 9, 9, cream); b(desk.x + 24, desk.y - 8, 7, 10, lavender);
+      b(desk.x + 25, desk.y - 6, 5, 4, mint);
+      const cabinet = world.furniture.cabinet;
+      b(cabinet.x, cabinet.y, cabinet.width, cabinet.height, ink);
+      b(cabinet.x + 3, cabinet.y + 3, cabinet.width - 6, cabinet.height - 6, lavender);
+      b(cabinet.x + 6, cabinet.y + 6, 11, 14, cream); b(cabinet.x + 20, cabinet.y + 6, 11, 14, cream);
+      b(cabinet.x + 14, cabinet.y + 12, 2, 4, teal); b(cabinet.x + 20, cabinet.y + 12, 2, 4, teal);
+      const lockers = world.furniture.lockers;
+      b(lockers.x + 2, lockers.y + 3, lockers.width, lockers.height, ink);
+      b(lockers.x, lockers.y, lockers.width, lockers.height, "#79B4B3");
+      for (let i = 0; i < 4; i++) {
+        b(lockers.x + 3 + i * 13, lockers.y + 3, 10, 12, "#C2DCD2");
+        b(lockers.x + 9 + i * 13, lockers.y + 7, 2, 4, ink);
+      }
+      const chair = world.furniture.chair;
+      b(chair.x + 2, chair.y + 3, chair.width, chair.height, ink);
+      b(chair.x, chair.y, chair.width, chair.height, "#E4A696");
+      b(chair.x + 4, chair.y + 3, chair.width - 8, 9, "#F3C4A7");
+      b(chair.x + 5, chair.y + 14, chair.width - 10, 3, "#AE796F");
+      for (const rect of world.furniture.benches) {
+        b(rect.x + 2, rect.y + 3, rect.width, rect.height, ink);
+        b(rect.x, rect.y, rect.width, rect.height, "#8D719B");
+        b(rect.x + 4, rect.y + 3, rect.width - 8, 7, lavender);
+        b(rect.x + 5, rect.y + 12, rect.width - 10, 3, cream);
+        b(rect.x + 13, rect.y + 4, 2, 5, "#E5D2E5");
+        b(rect.x + rect.width - 16, rect.y + 4, 2, 5, "#E5D2E5");
+      }
+      const table = world.furniture.table;
+      b(table.x + 3, table.y + 3, table.width, table.height, ink);
+      b(table.x, table.y, table.width, table.height, "#C18E74");
+      b(table.x + 3, table.y + 3, table.width - 6, table.height - 7, "#F0D19E");
+      b(table.x + 7, table.y + 5, 15, 9, "#91CBC8");
+      b(table.x + 10, table.y + 6, 12, 2, cream);
+      b(table.x + 29, table.y + 5, 13, 9, "#D2938C");
+      b(table.x + 47, table.y + 4, 19, 11, cream);
+      b(table.x + 50, table.y + 7, 12, 2, teal);
+      const bed = world.furniture.bed;
+      b(bed.x + 3, bed.y + 3, bed.width, bed.height, ink);
+      b(bed.x, bed.y, bed.width, bed.height, "#789FA9");
+      b(bed.x + 4, bed.y + 3, bed.width - 8, bed.height - 7, "#F3EBDD");
+      b(bed.x + 8, bed.y + 6, 14, 14, "#A8D8D5");
+      b(bed.x + 28, bed.y + 6, bed.width - 35, 3, "#C9DFD6");
+      b(bed.x + 28, bed.y + 12, bed.width - 40, 2, "#C9DFD6");
+      const cart = world.furniture.cart;
+      b(cart.x + 2, cart.y + 3, cart.width, cart.height, ink);
+      b(cart.x, cart.y, cart.width, cart.height, "#69AFA8");
+      b(cart.x + 3, cart.y + 3, cart.width - 6, 6, cream);
+      b(cart.x + 5, cart.y + 12, 10, 5, "#E5C880");
+      b(cart.x + 19, cart.y + 12, 12, 5, "#E5C880");
+      b(cart.x + 5, cart.y - 6, 5, 7, lavender);
+      b(cart.x + 14, cart.y - 8, 6, 9, cream);
+      b(cart.x + 24, cart.y - 5, 5, 6, coral);
+      b(cart.x + 28, cart.y + 13, 3, 3, zoomMotionQuery.matches || Math.floor(time * 2) % 2 ? "#F1C15D" : mint);
+      b(116, height - 31, 46, 18, "#EBC989");
+      b(120, height - 27, 38, 10, "#F4DDAA");
+      b(126, height - 24, 26, 2, coral);
+      b(230, height - 19, 185, 3, "#F1C15D");
+      b(428, height - 19, 108, 3, "#F1C15D");
+      for (let i = 0; i < 4; i++) {
+        b(244 + i * 40, height - 14, 13, 2, cream);
+        b(445 + i * 22, height - 14, 9, 2, cream);
+      }
+      const near = clinicNearby();
+      if (near && !clinicDay.dialogueTarget) {
+        const r = near.rect;
+        context.strokeStyle = Math.floor(time * 3) % 2 ? "#F1C15D" : cream;
+        context.lineWidth = 3;
+        context.strokeRect(r.x - 4, r.y - 4, r.width + 8, r.height + 8);
+      }
+      world.objects.filter(object => object.kind === "person").forEach((object, i) => {
+        const x = object.rect.x + object.rect.width / 2;
+        const y = object.rect.y + object.rect.height / 2;
+        const talking = clinicDay.dialogueTarget && clinicConversations[clinicDay.dialogueTarget][clinicDay.dialogueIndex].speaker === object.name;
+        const bob = zoomMotionQuery.matches ? 0 : Math.round(Math.sin(time * 2 + i) * .8);
+        const blink = !zoomMotionQuery.matches && Math.floor(time * 2 + i * 3) % 11 === 0;
+        if (object.name === "NURSE") drawClinicNurse(x, y + bob, blink);
+        else drawClinicStudent(x, y + bob, 38, object.name === "ALEX" ? 0 : 1,
+          talking ? "talking" : "standing", { blink });
+      });
+      b(clinicDay.x - 11, clinicDay.y + 16, 22, 4, "#E0A030");
+      drawClinicStudent(clinicDay.x, clinicDay.y, 38, 2, "standing", {
+        direction: clinicDay.direction, walking: clinicDay.walking,
+        step: Math.floor(clinicDay.elapsed / 140) % 2
+      });
+      if (near && !clinicDay.dialogueTarget) {
+        const label = `E - ${near.kind === "person" ? "TALK TO" : "INSPECT"} ${near.name}`;
+        const size = Math.max(14, 14 / gameScale);
+        context.save();
+        context.font = `700 ${size}px "IBM Plex Sans"`;
+        const bubbleWidth = Math.min(width - 16, context.measureText(label).width + 20);
+        const r = near.rect;
+        const x = Math.max(8, Math.min(width - bubbleWidth - 8, r.x + r.width / 2 - bubbleWidth / 2));
+        const above = r.y - size * 1.2 - 13;
+        const y = above >= 62 ? above : Math.min(height - size * 1.2 - 9, r.y + r.height + 7);
+        b(x + 3, y + 3, bubbleWidth, size * 1.2 + 6, ink);
+        b(x, y, bubbleWidth, size * 1.2 + 6, "#F5E3B8");
+        clinicText(label, x + 10, y + 3, bubbleWidth - 20, 14, ink);
+        context.restore();
+      }
+      const size = Math.max(14, 14 / gameScale);
+      context.save();
+      context.font = `700 ${size}px "Space Mono"`;
+      const hintWidth = Math.max(context.measureText("WASD — MOVE").width, context.measureText("E — INTERACT").width) + 18;
+      b(5, 5, hintWidth + 4, size * 2.4 + 12, ink);
+      b(7, 7, hintWidth, size * 2.4 + 8, "#F5E3B8");
+      clinicText("WASD — MOVE", 14, 10, hintWidth - 10, 14, ink, "Space Mono");
+      clinicText("E — INTERACT", 14, 10 + size * 1.2, hintWidth - 10, 14, ink, "Space Mono");
+      context.restore();
+      if (clinicDay.dialogueTarget || clinicDay.closingDialogue) renderClinicDialogue(width, height, time);
+    }
+
+    function renderClinicDialogue(width, height, time) {
+      const closing = !clinicDay.dialogueTarget && clinicDay.closingDialogue;
+      if (closing && clinicDay.elapsed - closing.closedAt >= 160) {
+        clinicDay.closingDialogue = null;
+        return;
+      }
+      const target = closing ? closing.target : clinicDay.dialogueTarget;
+      const line = clinicConversations[target][closing ? closing.index : clinicDay.dialogueIndex];
+      context.save();
+      if (!zoomMotionQuery.matches) {
+        context.globalAlpha = closing ? 1 - (clinicDay.elapsed - closing.closedAt) / 160
+          : Math.min(1, (clinicDay.elapsed - clinicDay.dialogueOpenedAt) / 160);
+      }
+      const textSize = Math.max(14, 14 / gameScale);
+      const boxHeight = 42 + textSize * 2.4;
+      const y = height - boxHeight - 5;
+      const accents = { ALEX: "#3A9DAB", SAM: "#E97865", NURSE: "#B99BD0" };
+      const accent = accents[line.speaker] || "#2D6A4F";
+      const object = clinicWorld(width, height).objects.find(item => item.name === target);
+      const tip = Math.max(110, Math.min(width - 35, object.rect.x + object.rect.width / 2));
+      const b = vaccineBlock;
+      b(tip - 6, y - 5, 12, 8, "#26374A");
+      b(tip - 3, y - 9, 6, 8, "#26374A");
+      b(12, y + 3, width - 24, boxHeight, "#26374A");
+      b(9, y, width - 24, boxHeight, "#26374A");
+      b(13, y + 4, width - 32, boxHeight - 8, "#F2EFE9");
+      b(17, y + 8, 65, boxHeight - 16, accent);
+      b(20, y + 11, 59, boxHeight - 22, "#D9E5D8");
+      if (line.speaker === "NURSE") drawClinicNurse(49, y + boxHeight / 2 + 5);
+      else if (line.speaker === "ALEX" || line.speaker === "SAM") {
+        drawClinicStudent(49, y + boxHeight / 2 + 3, 52, line.speaker === "ALEX" ? 0 : 1, "talking");
+      } else {
+        b(34, y + boxHeight / 2 - 10, 30, 24, "#26374A");
+        b(37, y + boxHeight / 2 - 7, 24, 18, "#F5E3B8");
+        b(40, y + boxHeight / 2 - 3, 17, 3, accent);
+        b(40, y + boxHeight / 2 + 3, 13, 2, accent);
+      }
+      b(90, y + 7, 150, textSize * 1.2 + 3, accent);
+      clinicText(line.speaker, 97, y + 8, 138, 14, "#141815", "Space Mono");
+      clinicText("E", width - 47, y + 8, 25, 14, "#26374A", "Space Mono");
+      if (zoomMotionQuery.matches || Math.floor(time * 3) % 2 === 0) b(width - 26, y + 15, 4, 4, "#E0A030");
+      const font = `500 ${textSize}px "IBM Plex Sans"`;
+      const lines = wrapText(line.text, width - 127, font);
+      let remaining = zoomMotionQuery.matches || closing ? line.text.length : Math.floor((clinicDay.elapsed - clinicDay.dialogueStartedAt) / 22);
+      context.save();
+      context.font = font;
+      context.textBaseline = "top";
+      context.fillStyle = "#141815";
+      lines.forEach((text, index) => {
+        const visible = text.slice(0, Math.max(0, remaining));
+        context.fillText(visible, 96, y + 13 + textSize * 1.2 * (index + 1));
+        remaining -= text.length + 1;
+      });
+      context.restore();
+      context.restore();
+    }
+
     function renderClinicDay(width, height) {
       const offset = tissueHeaderOffset();
       context.save();
@@ -3557,45 +3855,7 @@
       const layout = clinicLayout(width, height);
       const t = zoomMotionQuery.matches ? 0 : clinicDay.elapsed / 1000;
       if (clinicDay.view === "clinic") {
-        clinicDay.x = Math.max(28, Math.min(416, clinicDay.x));
-        clinicDay.y = Math.max(70, Math.min(height - 35, clinicDay.y));
-        if (!clinicPositionValid(clinicDay.x, clinicDay.y, height)) {
-          clinicDay.x = 40;
-          clinicDay.y = Math.max(70, height - 40);
-        }
-        context.fillStyle = "#D9DDE2";
-        context.fillRect(12, 38, 420, height - 50);
-        context.fillStyle = "#A6BBAE";
-        for (let x = 12; x < 432; x += 32) for (let y = 38; y < height - 12; y += 32) {
-          if (((x - 12) / 32 + (y - 38) / 32) % 2 === 0) context.fillRect(x, y, 32, 32);
-        }
-        context.strokeStyle = colors.ink;
-        context.lineWidth = 4;
-        context.strokeRect(12, 38, 420, height - 50);
-        clinicObjects.slice(0, 3).forEach((object, i) => {
-          const r = object.rect;
-          context.fillStyle = i === 2 ? "#D9A477" : colors.paper;
-          context.fillRect(r.x, r.y, r.width, r.height);
-          context.strokeStyle = colors.ink;
-          context.lineWidth = 3;
-          context.strokeRect(r.x, r.y, r.width, r.height);
-          context.fillStyle = i === 0 ? colors.red : colors.green;
-          context.fillRect(r.x + 8, r.y + 8, r.width - 16, 5);
-          context.fillRect(r.x + 8, r.y + 19, r.width - 25, 4);
-        });
-        drawClinicStudent(175, 115, 42, 0);
-        drawClinicStudent(285, 115, 42, 1);
-        drawClinicNurse(383, 115);
-        drawClinicStudent(clinicDay.x, clinicDay.y, 40, 2, "standing");
-        clinicText("CLINIC INVESTIGATION / FIND THE NURSE", 12, 4, width - 24, 16, colors.paper, "Space Mono");
-        const near = clinicNearby();
-        clinicText(near ? `E: ${near.name}` : "WASD: WALK", 447, 42, width - 458, 14, colors.paper, "Space Mono");
-        if (clinicDay.dialogue) {
-          panel(20, 46, 404, height - 66);
-          clinicText(clinicDay.dialogue, 32, 58, 380, 14);
-        }
-        const labels = ["W", "A", "S", "D", "E"];
-        layout.controls.forEach((rect, i) => clinicTile(rect, labels[i]));
+        renderClinicWorld(width, height, t);
       } else if (clinicDay.view === "sort") {
         clinicText(`TRANSMISSION ${clinicDay.myth + 1} / 5     POINTS ${clinicDay.score}`, 12, 4, width - 24, 16, colors.paper, "Space Mono");
         let card = clinicDay.pointer && clinicDay.selected === 0
@@ -4355,44 +4615,150 @@
       if (clinicDay.frame) cancelAnimationFrame(clinicDay.frame);
       Object.assign(clinicDay, { view: "clinic", myth: 0, score: 0, answered: false,
         feedback: "", selected: null, pointerStart: null, pointer: null, focus: 0,
-        keyboardFocus: false, x: 90, y: 140, dialogue: "", talking: "", dialogueStep: 0,
+        keyboardFocus: false, x: 90, y: 140, dialogue: "", dialogueTarget: null,
+        dialogueIndex: 0, dialogueStartedAt: 0, dialogueOpenedAt: 0, closingDialogue: null,
+        direction: "down", walking: false, path: [], routeTarget: null,
         nurseVisited: false, mixed: false, rejected: false, elapsed: 0, frame: 0, lastFrame: 0,
         effect: "", effectAt: 0, effectBin: 0, feedbackOpen: false });
       clinicDay.keys.clear();
     }
 
     function clinicPositionValid(x, y, height) {
-      if (x < 28 || x > 416 || y < 70 || y > height - 35) return false;
-      return !clinicObjects.some(({ rect: r }) =>
-        x + 14 > r.x && x - 14 < r.x + r.width && y + 14 > r.y && y - 14 < r.y + r.height);
+      if (x < 14 || x > PHASE_WIDTH - 14 || y < 34 || y > height - 14) return false;
+      return !clinicWorld(PHASE_WIDTH, height).obstacles.some(r =>
+        x + 10 > r.x && x - 10 < r.x + r.width && y + 10 > r.y && y - 10 < r.y + r.height);
+    }
+
+    function clinicKeepInWorld(height) {
+      if (clinicPositionValid(clinicDay.x, clinicDay.y, height)) return;
+      let closest = null;
+      let distance = Infinity;
+      for (let y = 34; y <= height - 14; y += 4) {
+        for (let x = 14; x <= PHASE_WIDTH - 14; x += 4) {
+          const d = Math.hypot(x - clinicDay.x, y - clinicDay.y);
+          if (d < distance && clinicPositionValid(x, y, height)) {
+            closest = { x, y };
+            distance = d;
+          }
+        }
+      }
+      if (closest) {
+        clinicDay.x = closest.x;
+        clinicDay.y = closest.y;
+        clinicDay.path = [];
+        clinicDay.routeTarget = null;
+      }
+    }
+
+    function clinicRoute(point, target) {
+      clinicDay.path = [];
+      clinicDay.routeTarget = null;
+      const height = tissueContentHeight();
+      const step = 8;
+      const columns = Math.floor((PHASE_WIDTH - 28) / step) + 1;
+      const rows = Math.floor((height - 48) / step) + 1;
+      const count = columns * rows;
+      const parents = new Int32Array(count).fill(-2);
+      const coords = index => ({ x: 14 + (index % columns) * step, y: 34 + Math.floor(index / columns) * step });
+      let start = -1;
+      let startDistance = Infinity;
+      for (let i = 0; i < count; i++) {
+        const p = coords(i);
+        const d = Math.hypot(p.x - clinicDay.x, p.y - clinicDay.y);
+        if (d < startDistance && clinicPositionValid(p.x, p.y, height)) {
+          start = i;
+          startDistance = d;
+        }
+      }
+      if (start < 0) return false;
+      const queue = [start];
+      parents[start] = -1;
+      let best = start;
+      let bestDistance = Infinity;
+      for (let head = 0; head < queue.length; head++) {
+        const index = queue[head];
+        const p = coords(index);
+        const d = target ? clinicDistanceToObject(p.x, p.y, target) : Math.hypot(p.x - point.x, p.y - point.y);
+        if (d < bestDistance) { best = index; bestDistance = d; }
+        if (target ? d < 26 : d < step / 2) break;
+        const column = index % columns;
+        const row = Math.floor(index / columns);
+        for (const [dc, dr] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const c = column + dc, r = row + dr;
+          if (c < 0 || c >= columns || r < 0 || r >= rows) continue;
+          const next = r * columns + c;
+          if (parents[next] !== -2) continue;
+          const nextPoint = coords(next);
+          if (!clinicPositionValid(nextPoint.x, nextPoint.y, height)) continue;
+          parents[next] = index;
+          queue.push(next);
+        }
+      }
+      if (target && bestDistance >= 30) return false;
+      const path = [];
+      for (let index = best; index !== -1; index = parents[index]) path.push(coords(index));
+      clinicDay.path = path.reverse();
+      clinicDay.routeTarget = target ? target.name : null;
+      return true;
     }
 
     function clinicMove(dx, dy) {
       const height = tissueContentHeight();
+      const oldX = clinicDay.x;
+      const oldY = clinicDay.y;
       if (clinicPositionValid(clinicDay.x + dx, clinicDay.y, height)) clinicDay.x += dx;
       if (clinicPositionValid(clinicDay.x, clinicDay.y + dy, height)) clinicDay.y += dy;
       if (dx || dy) {
+        clinicDay.direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
         clinicDay.dialogue = "";
-        clinicDay.talking = "";
+        if (clinicDay.dialogueTarget) clinicDay.closingDialogue = {
+          target: clinicDay.dialogueTarget, index: clinicDay.dialogueIndex, closedAt: clinicDay.elapsed
+        };
+        clinicDay.dialogueTarget = null;
       }
+      return oldX !== clinicDay.x || oldY !== clinicDay.y;
     }
 
-    function clinicInteract() {
-      const nearby = clinicNearby();
-      if (!nearby) {
-        clinicDay.dialogue = "Move closer to a person or object.";
-      } else if (nearby.name === "NURSE") {
-        if (clinicDay.talking !== "NURSE") {
-          clinicDay.talking = "NURSE";
-          clinicDay.dialogue = "Alex: How does the hepatitis B vaccine protect us? Press E again.";
+    function clinicInteract(requested = null) {
+      if (clinicDay.dialogueTarget) {
+        const lines = clinicConversations[clinicDay.dialogueTarget];
+        const line = lines[clinicDay.dialogueIndex];
+        if (!zoomMotionQuery.matches && clinicDay.elapsed - clinicDay.dialogueStartedAt < line.text.length * 22) {
+          clinicDay.dialogueStartedAt = clinicDay.elapsed - line.text.length * 22;
+        } else if (clinicDay.dialogueIndex < lines.length - 1) {
+          clinicDay.dialogueIndex++;
+          clinicDay.dialogueStartedAt = clinicDay.elapsed;
+          const next = lines[clinicDay.dialogueIndex];
+          clinicDay.dialogue = `${next.speaker}: ${next.text}`;
+          liveMessage.textContent = clinicDay.dialogue;
         } else {
-          clinicDay.dialogue = "Nurse: It trains immune memory before exposure.";
-          clinicDay.nurseVisited = true;
+          if (clinicDay.dialogueTarget === "NURSE") clinicDay.nurseVisited = true;
+          clinicDay.closingDialogue = {
+            target: clinicDay.dialogueTarget, index: clinicDay.dialogueIndex, closedAt: clinicDay.elapsed
+          };
+          clinicDay.dialogueTarget = null;
+          clinicDay.dialogue = "";
+          liveMessage.textContent = clinicDay.nurseVisited ? "Investigation complete. Select Start challenge." : "Explore the clinic.";
         }
-      } else {
-        clinicDay.talking = nearby.name;
-        clinicDay.dialogue = nearby.text;
+        updateInterface();
+        return;
       }
+      const nearby = requested || clinicNearby();
+      if (!nearby) {
+        liveMessage.textContent = "Move closer to a person or object.";
+        return;
+      }
+      clinicDay.keys.clear();
+      clinicDay.path = [];
+      clinicDay.routeTarget = null;
+      clinicDay.walking = false;
+      clinicDay.dialogueTarget = nearby.name;
+      clinicDay.dialogueIndex = 0;
+      clinicDay.dialogueStartedAt = clinicDay.elapsed;
+      clinicDay.dialogueOpenedAt = clinicDay.elapsed;
+      clinicDay.closingDialogue = null;
+      const line = clinicConversations[nearby.name][0];
+      clinicDay.dialogue = `${line.speaker}: ${line.text}`;
       liveMessage.textContent = clinicDay.dialogue;
       updateInterface();
     }
@@ -4404,6 +4770,9 @@
         clinicDay.frame = 0;
         clinicDay.lastFrame = 0;
         clinicDay.keys.clear();
+        clinicDay.path = [];
+        clinicDay.routeTarget = null;
+        clinicDay.walking = false;
         return;
       }
       if (clinicDay.frame) return;
@@ -4421,7 +4790,29 @@
             - (clinicDay.keys.has("a") || clinicDay.keys.has("arrowleft") ? 1 : 0);
           const dy = (clinicDay.keys.has("s") || clinicDay.keys.has("arrowdown") ? 1 : 0)
             - (clinicDay.keys.has("w") || clinicDay.keys.has("arrowup") ? 1 : 0);
-          if (dx || dy) clinicMove(dx * dt * .12 / Math.hypot(dx, dy), dy * dt * .12 / Math.hypot(dx, dy));
+          clinicDay.walking = false;
+          if (dx || dy) {
+            clinicDay.path = [];
+            clinicDay.routeTarget = null;
+            clinicDay.walking = clinicMove(dx * dt * .12 / Math.hypot(dx, dy), dy * dt * .12 / Math.hypot(dx, dy));
+          } else if (clinicDay.path.length && dt) {
+            const next = clinicDay.path[0];
+            const x = next.x - clinicDay.x, y = next.y - clinicDay.y;
+            const distance = Math.hypot(x, y);
+            const travel = Math.min(distance, dt * .12);
+            if (distance > 0) clinicDay.walking = clinicMove(x / distance * travel, y / distance * travel);
+            if (distance <= travel) clinicDay.path.shift();
+            else if (!clinicDay.walking) {
+              clinicDay.path = [];
+              clinicDay.routeTarget = null;
+              liveMessage.textContent = "That path is blocked. Choose another spot.";
+            }
+            if (!clinicDay.path.length && clinicDay.routeTarget) {
+              const target = clinicWorld(PHASE_WIDTH, tissueContentHeight()).objects.find(item => item.name === clinicDay.routeTarget);
+              clinicDay.routeTarget = null;
+              if (target && clinicDistanceToObject(clinicDay.x, clinicDay.y, target) < 30) clinicInteract(target);
+            }
+          }
         }
         draw();
         clinicDay.frame = requestAnimationFrame(frame);
@@ -4517,14 +4908,19 @@
       if (state.screen !== "phase" || state.phase !== 4 || state.paused || document.hidden) return;
       const point = clinicPoint(event);
       if (clinicDay.view === "clinic") {
-        const controls = clinicLayout(PHASE_WIDTH, tissueContentHeight()).controls;
-        const i = controls.findIndex(rect => pointInRect(point, rect));
-        if (i === 4) clinicInteract();
-        else if (i >= 0) {
-          const [dx, dy] = [[0, -10], [-10, 0], [0, 10], [10, 0]][i];
-          clinicMove(dx, dy);
-          draw();
+        if (point.x < 0 || point.x > PHASE_WIDTH || point.y < 0 || point.y > tissueContentHeight()) return;
+        canvas.focus();
+        if (clinicDay.dialogueTarget) {
+          clinicInteract();
+          return;
         }
+        const objects = clinicWorld(PHASE_WIDTH, tissueContentHeight()).objects;
+        const target = objects.find(({ rect: r }) => pointInRect(point,
+          { x: r.x - 6, y: r.y - 6, width: r.width + 12, height: r.height + 12 }));
+        clinicDay.keys.clear();
+        if (target && clinicDistanceToObject(clinicDay.x, clinicDay.y, target) < 30) clinicInteract(target);
+        else if (!clinicRoute(point, target)) liveMessage.textContent = "That path is blocked. Choose another spot.";
+        draw();
         return;
       }
       const targets = clinicTargets(PHASE_WIDTH, tissueContentHeight());
