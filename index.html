@@ -1005,6 +1005,16 @@
           <rect x="54" y="64" width="92" height="52" rx="8" fill="#F4EFE2"/>
           <rect x="154" y="64" width="92" height="52" rx="8" fill="#F4EFE2"/>
         </pattern>
+        <pattern id="keyboard-keycaps" width="46" height="21" patternUnits="userSpaceOnUse">
+          <rect x="3" y="3" width="39" height="17" rx="3" fill="#30231F"/>
+          <rect x="1" y="1" width="39" height="16" rx="3" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
+          <path d="M5 4 H34" fill="none" stroke="#FFF8E8" stroke-width="2"/>
+        </pattern>
+        <pattern id="keyboard-function-keys" width="32" height="20" patternUnits="userSpaceOnUse">
+          <rect x="3" y="3" width="25" height="16" rx="3" fill="#30231F"/>
+          <rect x="1" y="1" width="25" height="15" rx="3" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
+          <path d="M4 4 H21" fill="none" stroke="#FFF8E8" stroke-width="2"/>
+        </pattern>
         <pattern id="screen-scanlines" width="2" height="5" patternUnits="userSpaceOnUse">
           <path d="M0 1.5 H2" fill="none" stroke="#141815" stroke-width="1"/>
         </pattern>
@@ -1327,14 +1337,6 @@
           <path d="M1498 820 Q1538 825 1540 851 T1595 880 H1648" stroke="#30231F" stroke-width="14" opacity=".55"/>
           <path d="M1498 816 Q1538 821 1540 847 T1595 876 H1648" stroke="#4D3932" stroke-width="8"/>
         </g>
-        <g id="monitor-stand">
-          <path d="M746 857 H1174 L1202 906 H718 Z" fill="#30231F" opacity=".42" transform="translate(4 4)"/>
-          <path d="M756 852 H1164 L1192 899 H728 Z" fill="#6B5148" stroke="#4D3932" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M780 862 H1140 L1152 890 H768 Z" fill="#5D453D" stroke="#30231F" stroke-width="3" stroke-linejoin="round"/>
-          <rect x="692" y="893" width="536" height="22" rx="10" fill="#30231F" opacity=".35" transform="translate(4 4)"/>
-          <rect x="688" y="889" width="536" height="22" rx="10" fill="#4D3932" stroke="#30231F" stroke-width="3"/>
-          <rect x="704" y="891" width="504" height="7" rx="3.5" fill="#6F9992"/>
-        </g>
         <g id="monitor-back">
           <path d="M450 128 H1475 C1517 128 1551 153 1551 184 V815 C1551 839 1531 857 1507 857 H418 C394 857 374 839 374 815 V184 C374 153 408 128 450 128 Z" fill="#30231F" opacity=".32" transform="translate(4 8)"/>
           <path d="M450 128 H1475 C1517 128 1551 153 1551 184 V815 C1551 839 1531 857 1507 857 H418 C394 857 374 839 374 815 V184 C374 153 408 128 450 128 Z" fill="#30231F"/>
@@ -1343,10 +1345,40 @@
         </g>
         <g id="monitor-casing">
           <path d="M444 145 H1476 Q1520 145 1520 189 V816 Q1520 860 1476 860 H444 Q400 860 400 816 V189 Q400 145 444 145 Z" fill="#30231F" opacity=".42" transform="translate(4 4)"/>
-          <path d="M444 145 H1476 Q1520 145 1520 189 V816 Q1520 860 1476 860 H444 Q400 860 400 816 V189 Q400 145 444 145 Z" fill="#4D3932" stroke="#4D3932" stroke-width="3"/>
+          <path d="M444 145 H1476 Q1520 145 1520 189 V816 Q1520 860 1476 860 H444 Q400 860 400 816 V189 Q400 145 444 145 Z" fill="#4D3932" stroke="#30231F" stroke-width="4"/>
+          <path d="M444 157 H1476 Q1508 157 1508 189 V814 Q1508 848 1476 848 H444 Q412 848 412 814 V189 Q412 157 444 157 Z" fill="none" stroke="#C49A5A" stroke-width="2"/>
           <path d="M444 151 H1476 Q1514 151 1514 189 V195 H406 V189 Q406 151 444 151 Z" fill="#6B5148"/>
           <path d="M1490 205 H1517 V817 Q1507 838 1484 844 H1464 V824 H1490 Z" fill="#5D453D" stroke="#30231F" stroke-width="3" stroke-linejoin="round"/>
           <path d="M422 811 H454 V850 Q432 848 418 834 Z" fill="#5D453D" stroke="#30231F" stroke-width="3" stroke-linejoin="round"/>
+          <g id="monitor-side-panels" stroke="#30231F" stroke-width="2">
+            <rect x="412" y="296" width="40" height="244" rx="8" fill="#30231F"/>
+            <rect x="1468" y="296" width="40" height="244" rx="8" fill="#30231F"/>
+            <rect x="417" y="301" width="30" height="234" rx="5" fill="#5D453D" stroke="#C49A5A"/>
+            <rect x="1473" y="301" width="30" height="234" rx="5" fill="#5D453D" stroke="#C49A5A"/>
+            <g fill="#30231F" stroke="none">
+              <rect x="422" y="325" width="20" height="4" rx="2"/>
+              <rect x="422" y="336" width="20" height="4" rx="2"/>
+              <rect x="422" y="347" width="20" height="4" rx="2"/>
+              <rect x="422" y="358" width="20" height="4" rx="2"/>
+              <rect x="422" y="369" width="20" height="4" rx="2"/>
+              <rect x="1480" y="427" width="16" height="4" rx="2"/>
+              <rect x="1480" y="437" width="16" height="4" rx="2"/>
+              <rect x="1480" y="447" width="16" height="4" rx="2"/>
+              <rect x="1480" y="457" width="16" height="4" rx="2"/>
+              <rect x="1480" y="467" width="16" height="4" rx="2"/>
+              <rect x="1480" y="477" width="16" height="4" rx="2"/>
+            </g>
+            <circle cx="432" cy="414" r="8" fill="#C49A5A"/>
+            <circle cx="432" cy="414" r="3" fill="#F2EFE9" stroke="none"/>
+            <rect x="422" y="440" width="20" height="13" rx="4" fill="#6F9992"/>
+            <rect x="422" y="461" width="20" height="13" rx="4" fill="#91A18A"/>
+            <circle cx="1488" cy="332" r="11" fill="#C49A5A"/>
+            <circle cx="1488" cy="332" r="6" fill="#F2EFE9"/>
+            <path d="M1488 332 L1493 324" fill="none" stroke="#30231F" stroke-width="2"/>
+            <rect x="1480" y="361" width="16" height="12" rx="3" fill="#6F9992"/>
+            <rect x="1480" y="382" width="16" height="12" rx="3" fill="#91A18A"/>
+            <rect x="1480" y="403" width="16" height="12" rx="3" fill="#C77D64"/>
+          </g>
           <g id="monitor-case-details" fill="#C49A5A" stroke="#30231F" stroke-width="2">
             <circle cx="432" cy="177" r="5"/>
             <circle cx="1488" cy="177" r="5"/>
@@ -1542,6 +1574,29 @@
           </g>
           <circle id="power-light" cx="1482" cy="815" r="12" fill="#C77D64" stroke="#4D3932" stroke-width="3"/>
           <circle cx="1478" cy="811" r="4" fill="#F2EFE9"/>
+        </g>
+        <g id="monitor-keyboard" shape-rendering="crispEdges">
+          <path d="M534 864 H1386 Q1400 864 1400 878 V987 Q1400 1001 1386 1001 H534 Q520 1001 520 987 V878 Q520 864 534 864 Z"
+            fill="#30231F" opacity=".34" transform="translate(6 7)"/>
+          <path d="M534 854 H1386 Q1400 854 1400 868 V985 Q1400 999 1386 999 H534 Q520 999 520 985 V868 Q520 854 534 854 Z"
+            fill="#4D3932" stroke="#30231F" stroke-width="4"/>
+          <path d="M548 862 H1372 Q1384 862 1384 874 V972 H536 V874 Q536 862 548 862 Z"
+            fill="#6B5148" stroke="#30231F" stroke-width="3"/>
+          <path d="M556 867 H1364 V973 H556 Z" fill="#30231F" stroke="#C49A5A" stroke-width="2"/>
+          <rect x="565" y="869" width="790" height="19" fill="url(#keyboard-function-keys)"/>
+          <rect x="565" y="889" width="790" height="21" fill="url(#keyboard-keycaps)"/>
+          <rect x="583" y="910" width="754" height="21" fill="url(#keyboard-keycaps)"/>
+          <rect x="601" y="931" width="718" height="21" fill="url(#keyboard-keycaps)"/>
+          <rect x="583" y="952" width="184" height="21" fill="url(#keyboard-keycaps)"/>
+          <rect x="1153" y="952" width="184" height="21" fill="url(#keyboard-keycaps)"/>
+          <rect x="779" y="955" width="358" height="19" rx="4" fill="#30231F"/>
+          <rect x="781" y="952" width="354" height="17" rx="4" fill="#F2EFE9" stroke="#30231F" stroke-width="2"/>
+          <path d="M789 956 H1127" fill="none" stroke="#FFF8E8" stroke-width="2"/>
+          <path d="M538 976 H1382 V986 Q1382 991 1374 991 H546 Q538 991 538 986 Z"
+            fill="#5D453D" stroke="#30231F" stroke-width="3"/>
+          <path d="M548 979 H1372" fill="none" stroke="#C49A5A" stroke-width="2"/>
+          <circle cx="548" cy="984" r="3" fill="#91A18A"/>
+          <circle cx="1372" cy="984" r="3" fill="#91A18A"/>
         </g>
       </g>
     </svg>
