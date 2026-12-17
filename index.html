@@ -1061,18 +1061,7 @@
         <rect x="1680" y="341" width="80" height="7" rx="3.5" fill="#F4EFE2"/>
         <text x="1720" y="409" text-anchor="middle" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="1">LAB FORM</text>
         <text x="1610" y="444" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">LIVER DEFENDERS</text>
-        <g stroke="#141815" stroke-width="3" fill="none">
-          <rect x="1610" y="469" width="18" height="18" rx="4"/>
-          <path d="M1645 480 H1828"/>
-          <rect x="1610" y="510" width="18" height="18" rx="4"/>
-          <path d="M1645 521 H1828"/>
-          <rect x="1610" y="551" width="18" height="18" rx="4"/>
-          <path d="M1645 562 H1828"/>
-          <rect x="1610" y="592" width="18" height="18" rx="4"/>
-          <path d="M1645 603 H1828"/>
-          <rect x="1610" y="633" width="18" height="18" rx="4"/>
-          <path d="M1645 644 H1828"/>
-        </g>
+        <g id="clipboard-badges" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700" fill="#141815"></g>
         <text x="1610" y="678" fill="#141815" font-family="IBM Plex Sans,Arial,sans-serif" font-size="20" font-weight="700">NOTES</text>
       </g>
       <g id="shelf" transform="translate(-8 0)">
@@ -1625,6 +1614,32 @@
     const progressFill = document.getElementById("progress-fill");
     const progressTrack = document.querySelector(".progress-track");
     const badgeSummary = document.getElementById("badge-summary");
+    const clipboardBadges = document.getElementById("clipboard-badges");
+    const clipboardBadgeRows = phases.map((phase, index) => {
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const row = document.createElementNS(svgNamespace, "g");
+      const box = document.createElementNS(svgNamespace, "rect");
+      const mark = document.createElementNS(svgNamespace, "path");
+      const label = document.createElementNS(svgNamespace, "text");
+      const y = 462 + index * 32;
+      box.setAttribute("x", "1610");
+      box.setAttribute("y", String(y));
+      box.setAttribute("width", "18");
+      box.setAttribute("height", "18");
+      box.setAttribute("fill", "none");
+      box.setAttribute("stroke", "#141815");
+      box.setAttribute("stroke-width", "3");
+      mark.setAttribute("d", `M1613 ${y + 9} l4 4 8 -9`);
+      mark.setAttribute("fill", "none");
+      mark.setAttribute("stroke", "#2D6A4F");
+      mark.setAttribute("stroke-width", "3");
+      label.setAttribute("x", "1640");
+      label.setAttribute("y", String(y + 16));
+      label.textContent = phase.badge || phase.title;
+      row.append(box, mark, label);
+      clipboardBadges.append(row);
+      return { row, mark, name: label.textContent };
+    });
     const actionRow = document.querySelector(".action-row");
     const actionNote = document.getElementById("action-note");
     const actionButton = document.getElementById("action-button");
@@ -6979,6 +6994,11 @@
       pauseButton.textContent = state.paused ? "Resume" : "Pause";
       pauseButton.setAttribute("aria-pressed", String(state.paused));
       const earned = state.badges.size;
+      clipboardBadgeRows.forEach(({ row, mark, name }, index) => {
+        const checked = state.badges.has(index);
+        mark.setAttribute("visibility", checked ? "visible" : "hidden");
+        row.setAttribute("aria-label", `${name}: ${checked ? "earned" : "not earned"}`);
+      });
       const currentPhase = state.screen === "complete" ? phases.length : state.screen === "title" ? 1 : state.phase + 1;
       const certificateReady = inFinalPhase && finalChallenge.view === "certificate";
       printCertificateButton.hidden = !certificateReady || state.paused;
