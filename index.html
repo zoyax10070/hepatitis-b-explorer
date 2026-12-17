@@ -2365,8 +2365,8 @@
       return drawWrappedText(text, x, y, maxWidth, size * 1.5, screenSize, color, font, weight);
     }
 
-    function drawZoomText(text, x, y, maxWidth, size = 14, color = colors.paper, font = "IBM Plex Sans", weight = 400, alignment = "left") {
-      const actualSize = Math.max(size, 14 / gameScale);
+    function drawZoomText(text, x, y, maxWidth, size = 14, color = colors.paper, font = "IBM Plex Sans", weight = 400, alignment = "left", minScreenSize = 14) {
+      const actualSize = Math.max(size, minScreenSize / gameScale);
       const fontDefinition = `${weight} ${actualSize}px "${font}"`;
       const lines = wrapText(text, maxWidth, fontDefinition);
       const lineHeight = actualSize * 1.2;
@@ -5655,9 +5655,9 @@
       context.fillRect(x + width - 16, y + 9, 7, 7);
     }
 
-    function finalText(text, x, y, width, size = 14, color = colors.ink, heading = false, align = "left") {
+    function finalText(text, x, y, width, size = 14, color = colors.ink, heading = false, align = "left", minScreenSize = 14) {
       return drawZoomText(text, x, y, width, size, color,
-        "Pixelify Sans", 700, align);
+        "Pixelify Sans", 700, align, minScreenSize);
     }
 
     function finalQuizLayout(width, height) {
@@ -5769,38 +5769,133 @@
     }
 
     function renderFinalCertificate(width, height) {
-      finalPanel(5, 5, width - 10, height - 10, "#F2EFE9", "#55C8CC");
       if (finalChallenge.view === "name") {
+        finalPanel(5, 5, width - 10, height - 10, "#F2EFE9", "#55C8CC");
         finalText("CREATE MY CERTIFICATE", 23, 24, width - 46, 20, colors.green, true);
         finalText("ENTER YOUR NAME", 23, 62, width - 46, 18, colors.ink, true);
         finalText("Type your name below (up to 36 characters), then select Generate Certificate.", 23, 92, width - 46, 14);
         if (finalChallenge.message) finalText(finalChallenge.message, 23, 135, width - 46, 14, "#B24F3D");
-      } else {
-        finalText("LIVER DEFENDER CERTIFICATE", 23, 16, width - 46, 20, colors.green, true);
-        const leftWidth = width * .62;
-        let y = 48;
-        y += finalText("Proudly awarded to:", 23, y, leftWidth - 30, 14) + 2;
-        y += finalText(finalChallenge.name, 23, y, leftWidth - 30, 19, colors.green, true) + 4;
-        finalText("For completing the mission: liver, hepatitis B, the immune system, and vaccination.",
-          23, y, leftWidth - 30, 14);
-        const rightX = leftWidth + 18;
-        const rightWidth = width - rightX - 20;
-        let detailY = 48;
-        detailY += finalText(`FINAL SCORE: ${finalChallenge.score} / 6`, rightX, detailY, rightWidth, 14, colors.ink, true) + 3;
-        detailY += finalText(finalChallenge.date, rightX, detailY, rightWidth, 14) + 3;
-        detailY += finalText("BADGES", rightX, detailY, rightWidth, 14, colors.green, true) + 4;
-        phases.forEach((_, index) => drawBadgeMark(rightX + index * 24, detailY, state.badges.has(index)));
-        const liverX = width - 73;
-        const liverY = height - 42;
-        context.fillStyle = colors.ink;
-        context.fillRect(liverX, liverY + 6, 48, 21);
-        context.fillRect(liverX + 6, liverY, 35, 30);
-        context.fillStyle = "#B9564A";
-        context.fillRect(liverX + 4, liverY + 8, 39, 13);
-        context.fillRect(liverX + 9, liverY + 4, 27, 21);
-        context.fillStyle = "#E97865";
-        context.fillRect(liverX + 10, liverY + 7, 19, 4);
+        return;
       }
+
+      const tab = { x: 5, y: 5, width: width - 10, height: height - 10 };
+      const block = (x, y, blockWidth, blockHeight, color) => {
+        context.fillStyle = color;
+        context.fillRect(Math.round(x), Math.round(y), Math.round(blockWidth), Math.round(blockHeight));
+      };
+      panel(tab.x, tab.y, tab.width, tab.height, "#F2EFE9");
+
+      const contentX = 20;
+      const contentWidth = width - 40;
+      const titleY = 17;
+      const titleHeight = Math.max(27, 17 / gameScale + 3);
+      finalPanel(contentX, titleY, contentWidth, titleHeight, "#F1C15D", "#F1C15D");
+      finalText("LIVER DEFENDER CERTIFICATE", contentX + 12, titleY + 3,
+        contentWidth - 24, 16, colors.ink, true, "center");
+
+      const rowY = titleY + titleHeight + 2;
+      const leftWidth = contentWidth * .59;
+      const rightX = contentX + leftWidth + 10;
+      const rightWidth = contentWidth - leftWidth - 10;
+      const nameWidth = leftWidth - 24;
+      const nameSizes = [
+        Math.max(16, 14 / gameScale),
+        Math.max(14, 13 / gameScale),
+        Math.max(12, 12 / gameScale)
+      ];
+      const nameSize = nameSizes.find((size) =>
+        wrapText(finalChallenge.name, nameWidth, `700 ${size}px "Pixelify Sans"`).length === 1
+      ) || nameSizes[nameSizes.length - 1];
+      const awardSize = Math.max(11, 14 / gameScale);
+      const awardHeight = awardSize * 1.2;
+      const nameLines = wrapText(finalChallenge.name, nameWidth,
+        `700 ${nameSize}px "Pixelify Sans"`);
+      const nameHeight = nameLines.length * nameSize * 1.2;
+      const rowHeight = Math.max(56, 13 + awardHeight * 2, nameHeight + 12);
+
+      finalPanel(contentX, rowY, leftWidth, rowHeight, "#D4EDE0", "#45DBDC");
+      finalText(finalChallenge.name, contentX + 12, rowY + (rowHeight - nameHeight) / 2,
+        leftWidth - 24, nameSize, colors.ink, true, "left", 12);
+
+      finalPanel(rightX, rowY, rightWidth, rowHeight, "#CFABD9", "#A780D0");
+      const trophyUnit = Math.min(Math.max(1, 1.5 / gameScale), (rowHeight - 10) / 22);
+      const trophyX = rightX + 10;
+      const trophyY = rowY + (rowHeight - 22 * trophyUnit) / 2;
+      const trophyBlock = (x, y, blockWidth, blockHeight, color) =>
+        block(trophyX + x * trophyUnit, trophyY + y * trophyUnit,
+          blockWidth * trophyUnit, blockHeight * trophyUnit, color);
+      trophyBlock(4, 0, 12, 3, colors.ink);
+      trophyBlock(2, 3, 16, 10, colors.ink);
+      trophyBlock(0, 4, 4, 7, colors.ink);
+      trophyBlock(16, 4, 4, 7, colors.ink);
+      trophyBlock(6, 13, 8, 3, colors.ink);
+      trophyBlock(4, 16, 12, 3, colors.ink);
+      trophyBlock(4, 3, 12, 8, "#F1C15D");
+      trophyBlock(2, 5, 3, 4, "#E978A4");
+      trophyBlock(15, 5, 3, 4, "#E978A4");
+      trophyBlock(7, 11, 6, 4, "#F1C15D");
+      trophyBlock(5, 17, 10, 2, "#F1C15D");
+      finalText(`FINAL SCORE: ${finalChallenge.score} / 6`, rightX + 39, rowY + 7,
+        rightWidth - 47, 12, colors.ink, true);
+      finalText(`DATE: ${finalChallenge.date}`, rightX + 39, rowY + 7 + awardHeight,
+        rightWidth - 47, 11, colors.ink);
+
+      const message = "You completed the liver defense mission.";
+      const messageSize = Math.max(14, 14 / gameScale);
+      const messageHeight = wrapText(message, contentWidth - 12,
+        `700 ${messageSize}px "Pixelify Sans"`).length * messageSize * 1.2;
+
+      const badgeTitleSize = Math.max(12, 14 / gameScale);
+      const badgeTitleHeight = badgeTitleSize * 1.2;
+      const badgeCardHeight = Math.max(24, 20 / gameScale);
+      const badgeGapY = 2;
+      const badgeLabelSize = Math.max(12, 14 / gameScale);
+      const badgeLabels = phases.map((phase) => {
+        const label = phase.badge || phase.title;
+        const labelHeight = wrapText(label, (contentWidth - 14) / 3 - 39,
+          `700 ${badgeLabelSize}px "Pixelify Sans"`).length * badgeLabelSize * 1.2;
+        return { label, labelHeight };
+      });
+      const badgeRowHeights = [0, 1].map((row) => Math.max(
+        badgeCardHeight,
+        ...badgeLabels.slice(row * 3, row * 3 + 3).map(({ labelHeight }) => labelHeight + 4)
+      ));
+      const bottom = tab.y + tab.height - 17;
+      const badgeGridHeight = badgeRowHeights.reduce((total, rowHeight) => total + rowHeight, 0)
+        + badgeGapY;
+      const badgeTitleY = bottom - badgeGridHeight - 4 - badgeTitleHeight;
+      const messageY = Math.min(rowY + rowHeight + 4, badgeTitleY - messageHeight - 4);
+      finalText(message, contentX + 6, messageY, contentWidth - 12, 14, colors.ink);
+      finalText("BADGES EARNED", contentX + 6, badgeTitleY, contentWidth - 12,
+        12, colors.green, true);
+
+      const gridY = badgeTitleY + badgeTitleHeight + 4;
+      const badgeGapX = 7;
+      const badgeWidth = (contentWidth - badgeGapX * 2) / 3;
+      const badgeColors = ["#9AF0D1", "#EF819B", "#CFABD9", "#F1C15D", "#45DBDC", "#D4EDE0"];
+      phases.forEach((phase, index) => {
+        const column = index % 3;
+        const row = Math.floor(index / 3);
+        const x = contentX + column * (badgeWidth + badgeGapX);
+        const cardHeight = badgeRowHeights[row];
+        const y = gridY + badgeRowHeights.slice(0, row).reduce((total, rowHeight) => total + rowHeight, 0)
+          + row * badgeGapY;
+        block(x + 2, y + 2, badgeWidth, cardHeight, colors.ink);
+        block(x, y, badgeWidth, cardHeight, "#18243B");
+        block(x + 2, y + 2, badgeWidth - 4, cardHeight - 4, badgeColors[index]);
+        const earned = state.badges.has(index);
+        block(x + 8, y + (cardHeight - 15) / 2, 15, 15, colors.ink);
+        if (earned) {
+          block(x + 10, y + (cardHeight - 15) / 2 + 2, 11, 11, "#F5E9CE");
+          block(x + 12, y + (cardHeight - 15) / 2 + 6, 3, 3, colors.green);
+          block(x + 14, y + (cardHeight - 15) / 2 + 8, 3, 3, colors.green);
+          block(x + 16, y + (cardHeight - 15) / 2 + 4, 3, 5, colors.green);
+        }
+        const { label, labelHeight } = badgeLabels[index];
+        finalText(label, x + 30, y + (cardHeight - labelHeight) / 2,
+          badgeWidth - 37, 12, colors.ink, true);
+      });
+
     }
 
     function renderLabReport(width, height) {
