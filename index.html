@@ -5119,25 +5119,33 @@
     function drawVaccineResultArt(effect, x, y, width, height) {
       const c = vaccineArt;
       const centerX = x + width / 2;
-      const unit = Math.max(1, Math.min(2.2, width / 18));
-      vaccineBlock(x + 2, y + 3, width - 4, height - 6, "#E4E6DD");
+      const unit = Math.max(1, Math.min(2.8, width / 24, height / 24));
+      vaccineBlock(x + 2, y + 3, width - 4, height - 6, c.outline);
       vaccineBlock(x + 5, y + 6, width - 10, height - 12, c.cream);
+      vaccineBlock(x + 8, y + 8, width - 16, 3, effect === "reject" ? c.coral : c.detail);
       if (effect === "mix") {
-        drawVaccineVial(centerX - 23, y + 5, 46, Math.min(64, height * .67), 0, 0);
-        drawVaccineSymbol("antibody", centerX - 24, y + height - 23, unit);
-        drawVaccineSymbol("memory", centerX + 5, y + height - 23, unit);
+        drawVaccineVial(centerX - 24, y + 7, 48, Math.min(72, height * .66), 0, 0);
+        const symbolY = y + height - 22;
+        vaccineBlock(centerX - 21, symbolY + 5, 42, 2, c.cyan);
+        drawVaccineSymbol("antibody", centerX - 18, symbolY, unit * .75);
+        drawVaccineSymbol("memory", centerX + 5, symbolY, unit * .75);
       } else if (effect === "reject") {
-        drawVaccineSymbol("virus", centerX - 20, y + height * .25, unit * 2.2);
-        vaccineBlock(centerX + 10, y + height * .62, 4, 17, c.coral);
-        vaccineBlock(centerX + 4, y + height * .68, 16, 4, c.coral);
-        vaccineBlock(x + 10, y + 8, 8, 3, c.gold);
+        drawVaccineSymbol("virus", centerX - 15, y + height * .2, unit * 1.65);
+        for (let step = 0; step < 6; step += 1) {
+          vaccineBlock(centerX - 25 + step * 8, y + height * .68 - step * 7, 12, 4, c.coral);
+        }
+        vaccineBlock(x + 9, y + height - 12, width - 18, 4, c.gold);
       } else {
-        drawVaccineVial(centerX - 23, y + 5, 46, Math.min(64, height * .67), 2, 0);
-        vaccineBlock(centerX - 3, y + height - 22, 6, 8, c.cyan);
-        vaccineBlock(centerX - 7, y + height - 16, 14, 7, c.cyan);
-        vaccineBlock(centerX - 3, y + height - 9, 6, 3, c.cyan);
+        drawVaccineVial(centerX - 24, y + 7, 48, Math.min(72, height * .66), 2, 0);
+        const moleculeY = y + height - 19;
+        vaccineBlock(centerX - 4, moleculeY + 2, 8, 4, c.cyan);
+        vaccineBlock(centerX - 10, moleculeY - 2, 4, 4, c.white);
+        vaccineBlock(centerX + 6, moleculeY - 2, 4, 4, c.white);
+        vaccineBlock(centerX - 6, moleculeY + 1, 3, 2, c.white);
+        vaccineBlock(centerX + 3, moleculeY + 1, 3, 2, c.white);
       }
-      vaccineBlock(x + 5, y + height - 5, width - 10, 3, effect === "reject" ? c.coral : c.detail);
+      vaccineBlock(x + 5, y + height - 5, width - 10, 3,
+        effect === "reject" ? c.coral : effect === "water" ? vaccineArt.purple : c.detail);
     }
 
     function renderVaccineResultCard(rect) {
@@ -5148,65 +5156,77 @@
       vaccineBlock(rect.x + 3, rect.y + 3, rect.width - 6, rect.height - 6, c.cream);
       vaccineBlock(rect.x + 7, rect.y + 7, 8, 3, theme.detail);
       vaccineBlock(rect.x + rect.width - 15, rect.y + 7, 8, 3, theme.detail);
-      const compact = rect.width * gameScale < 500 || rect.height * gameScale < 140;
-      const tightlyConstrained = rect.width * gameScale < 500 && rect.height * gameScale < 140;
-
-      if (tightlyConstrained) {
-        const unit = Math.max(1, 1.2 / gameScale);
-        const artX = rect.x + rect.width - 20;
-        const artY = rect.y + 5;
-        drawVaccineSymbol(clinicDay.effect === "water" ? "memory" : clinicDay.effect === "reject" ? "virus" : "antigen",
-          artX, artY, unit);
-        clinicText(clinicDay.feedback, rect.x + 10, rect.y + 8, rect.width - 36, 14, c.outline);
-        return;
-      }
-
-      const headerHeight = Math.max(26, 20 / gameScale);
+      const headerHeight = Math.max(38, 32 / gameScale);
       vaccineBlock(rect.x + 4, rect.y + 4, rect.width - 8, headerHeight, theme.accent);
       vaccineBlock(rect.x + 4, rect.y + 4 + headerHeight - 3, rect.width - 8, 3, theme.detail);
-      const iconUnit = Math.max(1, 1.3 / gameScale);
-      drawVaccineSymbol(clinicDay.effect === "water" ? "memory" : clinicDay.effect === "reject" ? "virus" : "antigen",
-        rect.x + 11, rect.y + 9, iconUnit);
-      const statusWidth = Math.min(116, rect.width * .28);
-      clinicText(theme.title, rect.x + 28, rect.y + 8, rect.width - statusWidth - 46,
+      drawZoomText("SUBSTANCE ADDED", rect.x + 12, rect.y + 7, rect.width - 24,
+        10, c.outline, "Space Mono", 700, "left", 11);
+      clinicText(theme.title, rect.x + 12, rect.y + 19, rect.width - 24,
         14, c.outline, "Space Mono");
-      clinicText(theme.status, rect.x + rect.width - 10, rect.y + 8, statusWidth,
-        12, c.outline, "Space Mono", "right");
 
-      if (compact) {
-        const bodyY = rect.y + 9 + headerHeight;
-        const bodyHeight = clinicText(clinicDay.feedback, rect.x + 10, bodyY, rect.width - 20,
-          14, c.outline);
-        if (bodyY + bodyHeight < rect.y + rect.height - 7) {
-          vaccineBlock(rect.x + 10, bodyY + bodyHeight + 5, rect.width - 20, 3, theme.detail);
-        }
-        return;
-      }
-
-      const footerHeight = Math.max(27, 21 / gameScale);
-      const bodyTop = rect.y + headerHeight + 13;
-      const footerTop = rect.y + rect.height - footerHeight - 5;
-      const artWidth = Math.min(88, rect.width * .22);
-      const artRect = { x: rect.x + 10, y: bodyTop, width: artWidth, height: Math.max(42, footerTop - bodyTop - 5) };
-      drawVaccineResultArt(clinicDay.effect, artRect.x, artRect.y, artRect.width, artRect.height);
-
-      let bodyX = artRect.x + artRect.width + 12;
-      let bodyWidth = rect.x + rect.width - bodyX - 12;
-      const fontSize = Math.max(14, 14 / gameScale);
-      const bodyFont = `700 ${fontSize}px "Pixelify Sans"`;
+      const footerCandidate = Math.max(24, 20 / gameScale);
+      const bodyWidth = rect.width - 24;
+      const bodyFontSize = Math.max(14, 14 / gameScale);
+      const bodyFont = `700 ${bodyFontSize}px "Pixelify Sans"`;
       const bodyLines = wrapText(clinicDay.feedback, bodyWidth, bodyFont);
-      const bodyHeight = bodyLines.length * fontSize * 1.2;
-      const bodyRoom = footerTop - bodyTop - 3;
-      if (bodyHeight > bodyRoom) {
-        bodyX = rect.x + 12;
-        bodyWidth = rect.width - 24;
+      const bodyHeight = bodyLines.length * bodyFontSize * 1.2;
+      const whySize = Math.max(11, 12 / gameScale);
+      const whyHeight = whySize * 1.2;
+      const contentTop = rect.y + headerHeight + 8;
+      const candidateBodyY = rect.y + rect.height - footerCandidate - 10 - bodyHeight;
+      const candidateWhyY = candidateBodyY - whyHeight - 5;
+      const candidateArtHeight = candidateWhyY - contentTop - 8;
+      const showFooter = candidateArtHeight >= 58;
+      const footerHeight = showFooter ? footerCandidate : 0;
+      const footerTop = showFooter ? rect.y + rect.height - footerHeight - 5 : rect.y + rect.height - 8;
+      const bodyY = footerTop - 5 - bodyHeight;
+      const whyY = bodyY - whyHeight - 5;
+      const artHeight = Math.min(102, Math.max(0, whyY - contentTop - 8));
+      const artWidth = Math.min(104, Math.max(66, rect.width * .3));
+      const artRect = { x: rect.x + 10, y: contentTop, width: artWidth, height: artHeight };
+      if (artHeight > 12) {
+        drawVaccineResultArt(clinicDay.effect, artRect.x, artRect.y, artRect.width, artRect.height);
       }
-      clinicText(clinicDay.feedback, bodyX, bodyTop + 4, bodyWidth, 14, c.outline);
 
-      vaccineBlock(rect.x + 8, footerTop, rect.width - 16, footerHeight, theme.detail);
-      vaccineBlock(rect.x + 11, footerTop + 3, rect.width - 22, footerHeight - 6, c.cream);
-      clinicText("Choose Continue to return.", rect.x + 16, footerTop + 6,
-        rect.width - 32, 14, c.outline);
+      const resultX = artRect.x + artRect.width + 10;
+      const resultWidth = rect.x + rect.width - 10 - resultX;
+      drawZoomText("EXPERIMENT RESULT", resultX, contentTop + 3, resultWidth,
+        11, c.navy, "Space Mono", 700, "left", 11);
+      const statusHeight = Math.min(32, Math.max(20, artHeight - 28));
+      const statusY = contentTop + 23;
+      if (artHeight >= 50) {
+        vaccineBlock(resultX, statusY, resultWidth, statusHeight, theme.detail);
+        vaccineBlock(resultX + 2, statusY + 2, resultWidth - 4, statusHeight - 4,
+          clinicDay.effect === "reject" ? "#F7D6CC" : clinicDay.effect === "water" ? "#E7DDF0" : "#D7F2E9");
+        drawVaccineSymbol(clinicDay.effect === "mix" ? "antibody" : clinicDay.effect === "reject" ? "virus" : "memory",
+          resultX + 7, statusY + (statusHeight - 10) / 2, 1);
+        drawZoomText(theme.status, resultX + 24, statusY + 5, resultWidth - 30,
+          11, c.outline, "Space Mono", 700, "left", 11);
+      } else if (artHeight >= 44) {
+        drawZoomText("EXPERIMENT RESULT", resultX, contentTop + 1, resultWidth,
+          10, c.navy, "Space Mono", 700, "left", 10);
+        drawZoomText(theme.status, resultX, contentTop + 22, resultWidth,
+          10, theme.detail, "Space Mono", 700, "left", 10);
+      } else if (artHeight >= 25) {
+        drawZoomText(theme.status, resultX, contentTop + 2, resultWidth,
+          10, theme.detail, "Space Mono", 700, "left", 10);
+      } else {
+        drawVaccineSymbol(clinicDay.effect === "mix" ? "antibody" : clinicDay.effect === "reject" ? "virus" : "memory",
+          resultX, contentTop + 2, 1);
+      }
+
+      vaccineBlock(rect.x + 9, whyY - 4, rect.width - 18, 2, theme.detail);
+      drawZoomText("WHY IT MATTERS", rect.x + 12, whyY, rect.width - 24,
+        12, theme.detail, "Space Mono", 700, "left", 12);
+      clinicText(clinicDay.feedback, rect.x + 12, bodyY, bodyWidth, 14, c.outline);
+
+      if (showFooter) {
+        vaccineBlock(rect.x + 8, footerTop, rect.width - 16, footerHeight, theme.detail);
+        vaccineBlock(rect.x + 11, footerTop + 3, rect.width - 22, footerHeight - 6, c.cream);
+        vaccineBlock(rect.x + 16, footerTop + footerHeight / 2 - 2, 8, 4, theme.accent);
+        clinicText("Choose Continue to return.", rect.x + 30, footerTop + 3,
+          rect.width - 42, 12, c.outline, "Space Mono");
+      }
     }
 
     function drawVaccineStation(rect, time) {
